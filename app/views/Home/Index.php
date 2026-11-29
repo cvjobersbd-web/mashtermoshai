@@ -118,7 +118,8 @@ $hbSlides = [
 ];
 ?>
 <style>
-    .hb { position: relative; background: #EAF6FC; overflow: hidden; }
+    /* ব্যানার পুরো ছবিটাই দেখায় (কাটে না) — বড় স্ক্রিনে মাঝখানে সীমিত চওড়ায়, গোল কোনা */
+    .hb { position: relative; width: min(1200px, calc(100% - 40px)); margin: 24px auto 8px; border-radius: 20px; background: #EAF6FC; overflow: hidden; container-type: inline-size; }
     .hb-track { position: relative; width: 100%; aspect-ratio: 1600 / 710; }
     .hb-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
     .hb-slide.on { opacity: 1; visibility: visible; transition: opacity .8s ease, visibility 0s; }
@@ -126,7 +127,7 @@ $hbSlides = [
     .hb-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; display: block; }
     /* ছবির লেখার নিচে "Find a Tutor" বাটন — জায়গা ছবির মাপের % এ, তাই সব স্ক্রিনে একই জায়গায় থাকে */
     .hb-cta { position: absolute; z-index: 1; left: var(--x); top: var(--y); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
-        padding: .75em 1.5em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(13px, 1.15vw, 19px); text-decoration: none;
+        padding: .75em 1.5em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(9px, 1.25cqw, 17px); text-decoration: none;
         box-shadow: 0 6px 16px rgba(8,34,74,.16); transition: background .2s ease, box-shadow .2s ease; }
     .hb-cta:hover { background: #00B5E0; box-shadow: 0 8px 20px rgba(8,34,74,.2); }
     .hb-dots { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
@@ -134,7 +135,7 @@ $hbSlides = [
     .hb-dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: rgba(8,34,74,.28); transition: width .3s ease, background .3s ease; }
     .hb-dots button.on::before { width: 26px; background: #08224A; }
     /* মোবাইলে ছবির বাঁ দিক (লেখার অংশ) বড় করে দেখায়, যাতে লেখা পড়া যায় */
-    @media (max-width: 640px) { .hb-track { aspect-ratio: 4 / 3; } .hb-dots { bottom: 8px; } .hb-cta { left: var(--xm); font-size: 13px; padding: .65em 1.2em; } }
+    @media (max-width: 640px) { .hb { width: calc(100% - 24px); margin: 12px auto 4px; border-radius: 14px; } .hb-dots { bottom: 2px; } .hb-dots button { width: 22px; height: 22px; } .hb-dots button::before { width: 7px; height: 7px; } .hb-dots button.on::before { width: 18px; } .hb-cta { padding: .6em 1.1em; box-shadow: 0 3px 8px rgba(8,34,74,.16); } }
     @media (prefers-reduced-motion: reduce) { .hb-slide, .hb-slide.on { transition: none; } }
 </style>
 <section class="hb" aria-roledescription="carousel" aria-label="<?= e($hxTitle) ?>">
