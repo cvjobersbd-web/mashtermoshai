@@ -21,7 +21,7 @@ partial('Game/_Styles');
 <div class="gm-page lb-wrap">
     <section class="gm-hero" style="padding:24px 24px;">
         <h1><i class="fas fa-trophy" style="color:#FACC15;"></i> <?= t('আজকের লিডারবোর্ড', 'Today\'s leaderboard') ?></h1>
-        <p><?= t('আজ রাত ১২টা থেকে যত পাজল সমাধান করেছেন তার মোট পয়েন্ট। দ্রুত শেষ করলে আর কঠিন লেভেলে বেশি পয়েন্ট।', 'Total points from puzzles solved since midnight. Faster and harder = more points.') ?></p>
+        <p><?= t('আজ রাত ১২টা থেকে যত পাজল সমাধান করেছেন তার মোট পয়েন্ট। দ্রুত শেষ করলে বেশি পয়েন্ট।', 'Total points from puzzles solved since midnight. Finish faster for more points.') ?></p>
         <div class="gm-guest" style="margin-top:14px;"><i class="far fa-clock"></i> <?= t('রিসেট হবে', 'Resets in') ?> <b data-gm-reset="<?= $rs ?>"></b> <?= t('পরে', '') ?> · <a href="/Game" style="background:#fff;color:#08224A;"><i class="fas fa-gamepad"></i> <?= t('খেলতে যান', 'Play now') ?></a></div>
     </section>
 

@@ -1,8 +1,7 @@
 <?php
 $game = $ViewBag->Game; $level = $ViewBag->Level; $m = $ViewBag->Meta;
-$lvBn = ['easy' => 'সহজ', 'medium' => 'মাঝারি', 'hard' => 'কঠিন'];
-$ViewData['Title'] = $m['name'] . ' — ' . $lvBn[$level];
-$ViewData['FullTitle'] = $m['name'] . ' (' . $lvBn[$level] . ') — ' . t('ব্রেইন গেম', 'Brain Game') . ' | ' . seo_brand();
+$ViewData['Title'] = $m['name'];
+$ViewData['FullTitle'] = $m['name'] . ' — ' . t('ব্রেইন গেম', 'Brain Game') . ' | ' . seo_brand();
 $ViewData['Description'] = $m['name'] . ' — ' . $m['tag'] . '। ' . t('মাষ্টার মশাই এ খেলুন, সময় আর পয়েন্ট দেখুন।', 'Play on Mashter Moshai.');
 $loggedIn = $ViewBag->Me !== null;
 partial('Game/_Styles');
@@ -12,10 +11,7 @@ partial('Game/_Styles');
     .gp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .gp-back { color: #334155; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid #E2E8F0; }
     .gp-title { font-size: 22px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; margin: 0; }
-    .gp-lv { display: flex; gap: 6px; margin: 14px 0 12px; }
-    .gp-lv a { flex: 1; text-align: center; padding: 8px 6px; border-radius: 10px; font-weight: 800; font-size: 14px; text-decoration: none; color: #475569; background: #fff; border: 1.5px solid #E2E8F0; }
-    .gp-lv a.on { color: #fff; border-color: var(--gc); background: var(--gc); }
-    .gp-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .gp-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; }
     .gp-timer { font-size: 22px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
     .gp-timer i { color: var(--gc); font-size: 18px; }
     .gp-btns { display: flex; gap: 6px; }
@@ -116,9 +112,6 @@ partial('Game/_Styles');
         <h1 class="gp-title"><i class="fas <?= e($m['icon']) ?>" style="color:<?= e($m['color']) ?>;"></i> <?= e($m['name']) ?></h1>
         <a href="/Game/Leaderboard" class="gp-back" title="Leaderboard"><i class="fas fa-trophy" style="color:#F59E0B;"></i></a>
     </div>
-    <div class="gp-lv">
-        <?php foreach ($lvBn as $k => $lb): ?><a href="/Game/Play/<?= $game ?>?level=<?= $k ?>" class="<?= $k === $level ? 'on' : '' ?>"><?= $lb ?></a><?php endforeach; ?>
-    </div>
     <div class="gp-bar">
         <div class="gp-timer"><i class="far fa-clock"></i> <span id="gpTime">0:00</span></div>
         <div class="gp-btns">
@@ -148,7 +141,7 @@ partial('Game/_Styles');
         <ol><?php foreach ($m['rules'] as $rl): ?><li><?= e($rl) ?></li><?php endforeach; ?></ol>
     </details>
     <p class="gp-note">
-        <?php if ($loggedIn): ?><?= t('দ্রুত শেষ করলে বেশি পয়েন্ট — কঠিন লেভেলে আরো বেশি!', 'Finish fast for more points — harder levels give more!') ?> · <a href="/Game/Leaderboard"><?= t('লিডারবোর্ড', 'Leaderboard') ?></a>
+        <?php if ($loggedIn): ?><?= t('দ্রুত শেষ করলে বেশি পয়েন্ট!', 'Finish fast for more points!') ?> · <a href="/Game/Leaderboard"><?= t('লিডারবোর্ড', 'Leaderboard') ?></a>
         <?php endif; ?>
     </p>
 </div>
@@ -159,7 +152,7 @@ partial('Game/_Styles');
         <div class="gp-rh">
             <div class="em">🎉</div>
             <h3 id="gpResT"><?= t('দারুণ! সমাধান হয়েছে', 'Solved!') ?></h3>
-            <small><?= e($m['name']) ?> · <?= $lvBn[$level] ?></small>
+            <small><?= e($m['name']) ?></small>
             <div class="gp-rt" id="gpResTime">0:00</div>
             <div id="gpResPts"></div>
         </div>
@@ -170,7 +163,7 @@ partial('Game/_Styles');
                 <button type="button" class="pri" id="gpAgain"><i class="fas fa-shuffle"></i> <?= t('আবার খেলুন — নতুন পাজল', 'Play again — new puzzle') ?></button>
                 <a class="sec" href="/Game/Leaderboard"><i class="fas fa-trophy" style="color:#F59E0B;"></i> <?= t('লিডারবোর্ড', 'Leaderboard') ?></a>
                 <button type="button" class="sec" id="gpShare"><i class="fas fa-share-nodes"></i> <?= t('শেয়ার', 'Share') ?></button>
-                <?php if (!$loggedIn): ?><a class="lg" href="/Account/Login?returnUrl=<?= rawurlencode('/Game/Play/' . $game . '?level=' . $level) ?>"><i class="fas fa-right-to-bracket"></i> <?= t('লগইন করে পয়েন্ট জিতুন', 'Log in to earn points') ?></a><?php endif; ?>
+                <?php if (!$loggedIn): ?><a class="lg" href="/Account/Login?returnUrl=<?= rawurlencode('/Game/Play/' . $game) ?>"><i class="fas fa-right-to-bracket"></i> <?= t('লগইন করে পয়েন্ট জিতুন', 'Log in to earn points') ?></a><?php endif; ?>
             </div>
         </div>
     </div>
@@ -181,8 +174,8 @@ partial('Game/_Styles');
 <script>
 (function () {
     'use strict';
-    var GAME = <?= js($game) ?>, LEVEL = <?= js($level) ?>, LOGGED = <?= $loggedIn ? 'true' : 'false' ?>, GNAME = <?= js($m['name']) ?>, LVBN = <?= js($lvBn[$level]) ?>;
-    var SHARE_URL = <?= js(site_public_url() . '/Game/Play/' . $game . '?level=' . $level) ?>;
+    var GAME = <?= js($game) ?>, LEVEL = <?= js($level) ?>, LOGGED = <?= $loggedIn ? 'true' : 'false' ?>, GNAME = <?= js($m['name']) ?>;
+    var SHARE_URL = <?= js(site_public_url() . '/Game/Play/' . $game) ?>;
     var board = document.getElementById('gpBoard'), msgEl = document.getElementById('gpMsg');
     var bn = function (s) { return String(s).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); };
     var fmt = function (s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -280,12 +273,17 @@ partial('Game/_Styles');
             if (nums[c] && nums[c] !== nextNum()) { if (!quiet) msg('আগে ' + bn(nextNum()) + ' নম্বরে যান'); return false; }
             path.push(c); return true;
         }
-        // আঙুল / মাউসের জায়গা → ঘর। ঘরের একদম কিনারায় থাকলে (কোনাকুনি ভুল এড়াতে) -১
+        // আঙুল / মাউসের জায়গা → ঘর। strict: সারি / কলাম বদলাতে লাইনের শেষ ঘরের সীমানা পেরিয়ে ঘরের ১২% ভেতরে ঢুকতে হয় —
+        // সীমানায় হাত কাঁপলে ভুল সারিতে যায় না, আবার সারির কিনারা ঘেঁষে টানলেও লাইন থেমে থাকে না
         function cellAt(x, y, strict) {
             var r = board.getBoundingClientRect(), cw = r.width / n, fx = (x - r.left) / cw, fy = (y - r.top) / cw;
             if (fx < 0 || fy < 0 || fx >= n || fy >= n) return -1;
             var cx = Math.floor(fx), cy = Math.floor(fy);
-            if (strict) { var dx = fx - cx - .5, dy = fy - cy - .5; if (Math.abs(dx) > .38 || Math.abs(dy) > .38) return -1; }
+            if (strict && path.length) {
+                var last = path[path.length - 1], lx = last % n, ly = Math.floor(last / n);
+                if (cx !== lx && (fx < lx ? lx - fx : fx - lx - 1) < .12) cx = lx;
+                if (cy !== ly && (fy < ly ? ly - fy : fy - ly - 1) < .12) cy = ly;
+            }
             return cy * n + cx;
         }
         // last থেকে c পর্যন্ত ছোট পথ (ফাঁকা ঘর দিয়ে) — দ্রুত বা কোনাকুনি টানলে মাঝের ঘরগুলো নিজে থেকে ভরে
@@ -554,7 +552,7 @@ partial('Game/_Styles');
     document.getElementById('gpResX').onclick = function () { document.getElementById('gpRes').classList.remove('show'); };
     document.getElementById('gpShare').onclick = function () {
         if (!lastRes) return;
-        var txt = 'আমি মাষ্টার মশাই-এ ' + GNAME + ' (' + LVBN + ') ' + fmt(lastRes.seconds) + ' সময়ে সমাধান করেছি! 🧠 তুমি পারবে?';
+        var txt = 'আমি মাষ্টার মশাই-এ ' + GNAME + ' ' + fmt(lastRes.seconds) + ' সময়ে সমাধান করেছি! 🧠 তুমি পারবে?';
         if (navigator.share) { navigator.share({ title: GNAME, text: txt, url: SHARE_URL }).catch(function () { }); return; }
         var all = txt + ' ' + SHARE_URL, btn = this, ok = function () { btn.innerHTML = '<i class="fas fa-check"></i> কপি হয়েছে'; };
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(all).then(ok); else { var t = document.createElement('textarea'); t.value = all; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) { } t.remove(); }
