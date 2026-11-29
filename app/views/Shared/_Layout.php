@@ -1063,7 +1063,8 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .m-logout:hover { background: rgba(231,76,60,0.22); }
             .m-cta { background: var(--primary-color); color: #08224A; border: none; }
             .m-cta:hover { background: var(--button-hover); color: #fff; }
-            .m-cta.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.35); }
+            .m-cta.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+            .m-cta.ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
             /* ছোট ফোনে ৫০% চওড়ায় সব যেন সুন্দরভাবে ধরে */
             @media (max-width: 520px) {
