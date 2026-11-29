@@ -14,6 +14,8 @@
 
 const GAME_LIST = ['zip', 'sudoku', 'patches'];
 const GAME_LEVELS = ['easy', 'medium', 'hard'];
+/** লেভেল বাছাই নেই — সব খেলা এই একটা (মাঝারি) লেভেলে। পুরোনো রাউন্ডগুলোর লেভেল ডাটাবেসে যেমন ছিল তেমনই থাকে। */
+const GAME_LEVEL = 'medium';
 
 /** গেমের নাম / বর্ণনা / রঙ (পেইজে দেখানোর জন্য) */
 function game_meta(?string $g = null): array

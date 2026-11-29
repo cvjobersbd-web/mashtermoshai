@@ -4,8 +4,8 @@ require_once APP_ROOT . '/app/core/games.php';
 /**
  * গেম — Zip, Mini Sudoku, Patches
  *  GET  /Game                      → সব গেম, আজকের পয়েন্ট, লিডারবোর্ডের ঝলক, ব্রেইন স্কোর
- *  GET  /Game/Play/{zip|sudoku|patches}?level=easy|medium|hard
- *  POST /Game/New     (game, level)            → নতুন পাজল (উত্তর ছাড়া)
+ *  GET  /Game/Play/{zip|sudoku|patches}       (লেভেল বাছাই নেই — সব সময় GAME_LEVEL; পুরোনো ?level= লিংক উপেক্ষা)
+ *  POST /Game/New     (game)                   → নতুন পাজল (উত্তর ছাড়া)
  *  POST /Game/Submit  (id, token, answer JSON) → সার্ভারে যাচাই, সময় আর পয়েন্ট
  *  GET  /Game/Leaderboard?tab=all|student|teacher
  */
@@ -54,12 +54,11 @@ class GameController extends Controller
         $this->guard(false);
         $game = strtolower((string)($GLOBALS['__route']['id'] ?? input_str('game', '')));
         if (!in_array($game, GAME_LIST, true)) redirect('/Game');
-        $level = (string)input_str('level', 'easy');
-        if (!in_array($level, GAME_LEVELS, true)) $level = 'easy';
+        $level = GAME_LEVEL;
         // খেলতে লগইন লাগবে
         if (current_user_id() === null) {
             tempdata_set('Error', 'গেম খেলতে আগে লগইন করুন।');
-            redirect('/Account/Login?returnUrl=' . rawurlencode('/Game/Play/' . $game . '?level=' . $level));
+            redirect('/Account/Login?returnUrl=' . rawurlencode('/Game/Play/' . $game));
         }
         $this->view(null, null, ['Game' => $game, 'Level' => $level, 'Meta' => game_meta($game), 'Me' => current_user_id()]);
     }
@@ -67,8 +66,8 @@ class GameController extends Controller
     public function New_POST(): void
     {
         $this->guard(true);
-        $game = (string)input_str('game', ''); $level = (string)input_str('level', 'easy');
-        if (!in_array($game, GAME_LIST, true) || !in_array($level, GAME_LEVELS, true)) json_response(['success' => false, 'message' => 'ভুল গেম।']);
+        $game = (string)input_str('game', ''); $level = GAME_LEVEL;   // ব্রাউজার যা-ই পাঠাক (পুরোনো খোলা পেইজ), লেভেল একটাই
+        if (!in_array($game, GAME_LIST, true)) json_response(['success' => false, 'message' => 'ভুল গেম।']);
         $me = current_user_id();
         if ($me === null) json_response(['success' => false, 'login' => true, 'message' => 'গেম খেলতে আগে লগইন করুন।']);
         try {

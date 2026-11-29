@@ -22,7 +22,7 @@
     .gm-card .gm-art { height: 132px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
     .gm-card h3 { margin: 0; font-size: 20px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; }
     .gm-card p { margin: 6px 0 14px; color: #64748B; font-size: 14px; line-height: 1.55; flex: 1; }
-    .gm-lv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gm-lv { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .gm-lv a { text-align: center; padding: 10px 6px; border-radius: 12px; font-weight: 800; font-size: 14px; text-decoration: none; border: 1.5px solid; transition: .15s; }
     .gm-lv a small { display: block; font-weight: 600; font-size: 11px; opacity: .8; }
     .gm-lv a:hover { transform: translateY(-2px); }

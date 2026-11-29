@@ -4,8 +4,8 @@ $ViewData['FullTitle'] = t('ব্রেইন গেম — Zip, Mini Sudoku, P
 $ViewData['Description'] = t('মাষ্টার মশাই এর ব্রেইন গেম — Zip, Mini Sudoku আর Patches খেলুন, সময় আর পয়েন্ট দেখুন, লিডারবোর্ডে নিজের র‍্যাঙ্ক দেখুন।', 'Play Zip, Mini Sudoku and Patches on Mashter Moshai — beat the clock, earn points and climb the daily leaderboard.');
 $meta = $ViewBag->Meta; $me = $ViewBag->Me; $today = $ViewBag->Today; $brain = $ViewBag->Brain; $streak = $ViewBag->Streak; $vs = $ViewBag->Vs;
 $best = $ViewBag->Best ?: [];
-$lvBn = ['easy' => 'সহজ', 'medium' => 'মাঝারি', 'hard' => 'কঠিন'];
-$lvSize = ['zip' => ['৫×৫', '৬×৬', '৭×৭'], 'sudoku' => ['১৮টা দেওয়া', '১৪টা দেওয়া', '১১টা দেওয়া'], 'patches' => ['৫×৫', '৬×৬', '৭×৭']];
+$lv = GAME_LEVEL;   // লেভেল বাছাই নেই — সব গেম মাঝারি লেভেলে
+$lvSize = ['zip' => '৬×৬', 'sudoku' => '১৪টা দেওয়া', 'patches' => '৬×৬'];
 $fmt = fn(int $s) => intdiv($s, 60) . ':' . str_pad((string)($s % 60), 2, '0', STR_PAD_LEFT);
 $rs = (int)$ViewBag->ResetIn;
 partial('Game/_Styles');
@@ -37,13 +37,10 @@ partial('Game/_Styles');
                 <h3><i class="fas <?= e($m['icon']) ?>" style="color:<?= e($m['color']) ?>;"></i> <?= e($m['name']) ?></h3>
                 <p><?= e($m['tag']) ?></p>
                 <div class="gm-lv">
-                    <?php foreach (['easy', 'medium', 'hard'] as $i => $lv): ?>
-                        <a href="<?= $me !== null ? '/Game/Play/' . $g . '?level=' . $lv : '/Account/Login?returnUrl=' . rawurlencode('/Game/Play/' . $g . '?level=' . $lv) ?>" style="color:<?= e($m['color']) ?>;border-color:<?= e($m['color']) ?>33;background:<?= e($m['bg']) ?>;"><?= $me === null ? '<i class="fas fa-lock" style="font-size:11px;"></i> ' : '' ?><?= $lvBn[$lv] ?><small><?= $lvSize[$g][$i] ?></small></a>
-                    <?php endforeach; ?>
+                    <a href="<?= $me !== null ? '/Game/Play/' . $g : '/Account/Login?returnUrl=' . rawurlencode('/Game/Play/' . $g) ?>" style="color:<?= e($m['color']) ?>;border-color:<?= e($m['color']) ?>33;background:<?= e($m['bg']) ?>;"><?= $me === null ? '<i class="fas fa-lock" style="font-size:11px;"></i> ' : '<i class="fas fa-play" style="font-size:12px;"></i> ' ?><?= t('খেলুন', 'Play') ?><small><?= $lvSize[$g] ?></small></a>
                 </div>
-                <?php if (!empty($best[$g])): ?>
-                    <div class="gm-best"><?php foreach (['easy', 'medium', 'hard'] as $lv): if (empty($best[$g][$lv])) continue; ?>
-                        <span>🏅 <?= $lvBn[$lv] ?>: <?= $fmt($best[$g][$lv]['best']) ?></span><?php endforeach; ?></div>
+                <?php if (!empty($best[$g][$lv])): ?>
+                    <div class="gm-best"><span>🏅 <?= t('আপনার সেরা সময়', 'Your best') ?>: <?= $fmt($best[$g][$lv]['best']) ?></span></div>
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
