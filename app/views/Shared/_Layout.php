@@ -859,6 +859,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .site-header .brand-sep { width: 1.5px; height: 34px; background: #94A3B8; opacity: .55; margin: 0 16px 0 14px; flex-shrink: 0; }
             .site-header .brand-word { font-family: var(--font-heading); font-size: 20px; font-weight: 700; color: #0B1F44; letter-spacing: .1px; white-space: nowrap; }
             @media (max-width: 1679px) and (min-width: 1280px) { .site-header .brand-sep, .site-header .brand-word { display: none; } }
+            /* জায়গা না ধরলে (যেমন ইংরেজিতে বা মেনু বাড়লে) ধাপে ধাপে জায়গা বাঁচায় — JS হেডার মেপে ক্লাস দেয় */
+            @media (min-width: 1680px) { #siteHeader > nav { max-width: 1680px; } }   /* বড় স্ক্রিনে হেডার একটু চওড়া — নামসহ সব এক লাইনে ধরে */
+            .site-header.hd-fit1 .nav-desktop-link { padding-left: 6px; padding-right: 6px; gap: 5px; }
+            .site-header.hd-fit1 .profile-dropdown .dropdown-toggle > span:not(.caret) { max-width: 110px; }
+            .site-header.hd-fit2 .brand-sep, .site-header.hd-fit2 .brand-word { display: none; }
+            .site-header.hd-fit3 .nav-desktop-link { padding-left: 4px; padding-right: 4px; font-size: 12.5px; }
+            .site-header.hd-fit3 .nav-desktop-link i { display: none; }
             @media (max-width: 420px) { .site-header .brand-sep { margin: 0 10px; height: 28px; } .site-header .brand-word { font-size: 16px; } }
             @media (max-width: 359px) { .site-header .brand-sep, .site-header .brand-word { display: none; } }
             /* লগইন থাকলে মোবাইলে Messages + Bell + মেনু বাটনের জায়গা লাগে — তখন শুধু লোগো */
@@ -1815,6 +1822,21 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 document.addEventListener('touchstart', function (e) { var a = pick(e); if (a) window.mmPrefetch(a.href); }, { passive: true, capture: true });
                 var tm = null;
                 document.addEventListener('mouseover', function (e) { var a = pick(e); clearTimeout(tm); if (a) tm = setTimeout(function () { window.mmPrefetch(a.href); }, 80); }, { passive: true });
+            })();
+
+            // ===== হেডার এক লাইনে ধরানো: উপচে পড়লে ধাপে ধাপে ছোট করে (নাম / মেনু বাইরে চলে যায় না) =====
+            (function () {
+                var h = document.getElementById('siteHeader'); if (!h) return;
+                var row = h.querySelector('nav > div'); if (!row) return;
+                var fit = function () {
+                    h.classList.remove('hd-fit1', 'hd-fit2', 'hd-fit3');
+                    if (window.innerWidth < 1280) return;   // ছোট স্ক্রিনে মোবাইল মেনু
+                    for (var i = 1; i <= 3 && row.scrollWidth > row.clientWidth + 1; i++) h.classList.add('hd-fit' + i);
+                };
+                fit();
+                window.addEventListener('resize', fit);
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+                window.addEventListener('load', fit);
             })();
 
             // ===== SMOOTH PAGE TRANSITION =====

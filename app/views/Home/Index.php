@@ -107,230 +107,175 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
     @media (prefers-reduced-motion: reduce) { .hx-anim *, .hx-anim .ly { animation: none !important; } .hx-ink path { stroke-dashoffset: 0; } }
 </style>
 <?php $hx = hero_texts(); $hxTitle = trim(html_entity_decode(strip_tags(str_replace('<br>', ' ', $hx['hx_title_html'])), ENT_QUOTES, 'UTF-8')); ?>
-<section class="hx" aria-label="<?= e($hxTitle) ?>">
-    <div class="hx-in">
-        <div class="hx-text">
-            <h1><?= $hx['hx_title_html'] /* sanitize_rich_html করা */ ?></h1>
-            <p class="hx-p"><?= $hx['hx_desc_html'] /* sanitize_rich_html করা */ ?></p>
-            <div class="hx-search">
-                <a class="fld" href="<?= e($hx['hx_btn_link']) ?>" aria-label="<?= e($hx['hx_marquee'] !== '' ? $hx['hx_marquee'] : $hx['hx_btn']) ?>">
-                    <?php if ($hx['hx_marquee'] !== ''): ?><span class="hx-mq" aria-hidden="true"><span class="hx-mq-track"><?= e($hx['hx_marquee']) ?></span></span><?php endif; ?>
+<?php
+// ✅ হিরো: দুটো ব্যানার ছবি — ৫ সেকেন্ড পরপর বদলায় (uploads/hero)
+$hbLogged = session_get('UserName') !== null;
+$hbTeachHref = !$hbLogged ? '/Account/Register' : (session_get('UserRole') === 'Teacher' ? '/Teacher/TeacherDashboard' : '/Teacher/RequestForm');
+$hbSlides = [
+    // শেষের দুটো সংখ্যা: বাটনের জায়গা (ছবির 1600×710 মাপে বাঁ / উপর থেকে px)
+    ['/uploads/hero/hero-student', '/Tutors', 138, 530, t('আপনার পছন্দের টিউটর, আপনার শর্তে — বিষয়, ক্লাস, এলাকা আর বাজেট দিয়ে খুঁজে নিন যাচাই করা টিউটর।', 'Your preferred tutor, on your terms — find verified tutors by subject, class, area and budget.')],
+    ['/uploads/hero/hero-teacher', $hbTeachHref, 178, 498, t('পড়াতে চান? আপনার প্রোফাইল তৈরি করুন — টিউশনের সুযোগ পান, নিজের শিক্ষার্থী, ক্লাস ও পেমেন্ট ম্যানেজ করুন।', 'Want to teach? Create your profile — get tuition opportunities and manage your students, classes and payments.')],
+];
+?>
+<style>
+    .hb { position: relative; background: #EAF6FC; overflow: hidden; }
+    .hb-track { position: relative; width: 100%; aspect-ratio: 1600 / 710; }
+    .hb-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
+    .hb-slide.on { opacity: 1; visibility: visible; transition: opacity .8s ease, visibility 0s; }
+    .hb-slide .hb-img { position: absolute; inset: 0; display: block; }
+    .hb-slide img { width: 100%; height: 100%; object-fit: cover; object-position: left center; display: block; }
+    /* ছবির লেখার নিচে "Find a Tutor" বাটন — জায়গা ছবির মাপের % এ, তাই সব স্ক্রিনে একই জায়গায় থাকে */
+    .hb-cta { position: absolute; z-index: 1; left: var(--x); top: var(--y); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
+        padding: .75em 1.5em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(13px, 1.15vw, 19px); text-decoration: none;
+        box-shadow: 0 6px 16px rgba(8,34,74,.16); transition: background .2s ease, box-shadow .2s ease; }
+    .hb-cta:hover { background: #00B5E0; box-shadow: 0 8px 20px rgba(8,34,74,.2); }
+    .hb-dots { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
+    .hb-dots button { width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .hb-dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: rgba(8,34,74,.28); transition: width .3s ease, background .3s ease; }
+    .hb-dots button.on::before { width: 26px; background: #08224A; }
+    /* মোবাইলে ছবির বাঁ দিক (লেখার অংশ) বড় করে দেখায়, যাতে লেখা পড়া যায় */
+    @media (max-width: 640px) { .hb-track { aspect-ratio: 4 / 3; } .hb-dots { bottom: 8px; } .hb-cta { left: var(--xm); font-size: 13px; padding: .65em 1.2em; } }
+    @media (prefers-reduced-motion: reduce) { .hb-slide, .hb-slide.on { transition: none; } }
+</style>
+<section class="hb" aria-roledescription="carousel" aria-label="<?= e($hxTitle) ?>">
+    <h1 class="sr-only"><?= e($hxTitle) ?></h1>
+    <div class="hb-track">
+        <?php foreach ($hbSlides as $i => [$img, $href, $bx, $by, $alt]): ?>
+            <div class="hb-slide<?= $i === 0 ? ' on' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= ($i + 1) . ' / ' . count($hbSlides) ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?>
+                style="--x:<?= round($bx / 16, 2) ?>%;--y:<?= round($by / 7.1, 2) ?>%;--xm:<?= round($bx / 9.4667, 2) ?>%;">
+                <a class="hb-img" href="<?= e($href) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>>
+                    <img src="<?= $img ?>.webp" srcset="<?= $img ?>-900.webp 900w, <?= $img ?>.webp 1600w" sizes="100vw" width="1600" height="710" alt="<?= e($alt) ?>"<?= $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> />
                 </a>
-                <a class="hx-btn" href="<?= e($hx['hx_btn_link']) ?>"><?= e($hx['hx_btn']) ?></a>
+                <a class="hb-cta" href="/FindTutor"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find a Tutor</a>
             </div>
-        </div>
-
-        <div class="hx-art<?= $heroSlider ? ' slider' : '' ?>">
-            <?php if ($heroSlider): ?>
-                <?php foreach ($heroImages as $idx => $img): ?>
-                    <img src="<?= e($img) ?>" alt="<?= $idx === 0 ? t('শিক্ষক শিক্ষার্থীকে পড়াচ্ছেন', 'A teacher teaching a student') : '' ?>" class="hero-slide" style="opacity:<?= $idx === 0 ? '1' : '0' ?>;" data-index="<?= (int)$idx ?>"<?= $idx === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> />
-                <?php endforeach; ?>
-                <div class="hx-dotsnav">
-                    <?php foreach ($heroImages as $idx => $img): ?><button type="button" class="slider-dot<?= $idx === 0 ? ' on' : '' ?>" data-index="<?= (int)$idx ?>" aria-label="ছবি <?= $idx + 1 ?>"></button><?php endforeach; ?>
-                </div>
-            <?php elseif ($heroAnimated): ?>
-                <div class="hx-anim" role="img" aria-label="শিক্ষক শিক্ষার্থীকে পড়াচ্ছেন">
-                    <img class="base" src="<?= $hxA ?>base.webp" alt="<?= t('শিক্ষক শিক্ষার্থীকে পড়াচ্ছেন', 'A teacher teaching a student') ?>" width="1200" height="858" fetchpriority="high" />
-                    <span class="ly plant"><img src="<?= $hxA ?>plant_l.webp" alt="<?= e(t('ক্লাসরুমের গাছের ছবি', 'Classroom plant illustration')) ?>" /></span>
-                    <span class="ly vine"><img src="<?= $hxA ?>vine.webp" alt="<?= e(t('লতাপাতার নকশা', 'Leaf decoration')) ?>" /></span>
-                    <span class="hx-glow"></span>
-                    <span class="ly t-arm"><img src="<?= $hxA ?>t_arm.webp" alt="<?= e(t('শিক্ষক পড়াচ্ছেন', 'Teacher teaching')) ?>" /></span>
-                    <span class="ly t-head"><img src="<?= $hxA ?>t_head.webp" alt="<?= e(t('শিক্ষক', 'Teacher')) ?>" />
-                        <i class="lid" style="left:52.3%;top:55.8%;width:15.5%;height:12%;"></i><i class="lid" style="left:80.3%;top:48.2%;width:14.5%;height:13%;"></i></span>
-                    <span class="ly s-head"><img src="<?= $hxA ?>s_head.webp" alt="<?= e(t('শিক্ষার্থী', 'Student')) ?>" />
-                        <i class="lid" style="left:11.6%;top:50.9%;width:10%;height:15%;"></i><i class="lid" style="left:30.7%;top:59%;width:12%;height:12.7%;"></i></span>
-                    <svg class="hx-ink" viewBox="0 0 60 16" aria-hidden="true"><path d="M2 6 q4 -4 8 0 t8 0 t8 0 t8 0"/><path d="M2 13 q4 -4 8 0 t8 0 t8 0 t8 0 t8 0"/></svg>
-                    <span class="ly s-hand"><img src="<?= $hxA ?>s_hand.webp" alt="<?= e(t('শিক্ষার্থী হাত তুলছে', 'Student raising hand')) ?>" /></span>
-                    <span class="hx-spark a"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 0c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10Z"/></svg></span>
-                    <span class="hx-spark b"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 0c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10Z"/></svg></span>
-                    <span class="hx-spark c"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 0c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10Z"/></svg></span>
-                </div>
-            <?php else: ?>
-                <img src="<?= e($heroImages[0]) ?>" alt="শিক্ষক শিক্ষার্থীকে পড়াচ্ছেন" fetchpriority="high" />
-            <?php endif; ?>
-        </div>
+        <?php endforeach; ?>
+    </div>
+    <div class="hb-dots" role="tablist">
+        <?php foreach ($hbSlides as $i => $_): ?><button type="button" role="tab" class="<?= $i === 0 ? 'on' : '' ?>" data-i="<?= $i ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" aria-label="<?= t('ছবি', 'Slide') . ' ' . ($i + 1) ?>"></button><?php endforeach; ?>
     </div>
 </section>
-
-<?php if ($heroSlider): ?>
-    <script>
-        (function () {
-            var slides = document.querySelectorAll('.hx-art .hero-slide'), dots = document.querySelectorAll('.hx-dotsnav .slider-dot');
-            var cur = 0, ms = <?= (int)($settings->SliderIntervalSeconds > 0 ? $settings->SliderIntervalSeconds : 5) ?> * 1000, timer = null;
-            function show(i) { if (i === cur) return; slides.forEach(function (s, k) { s.style.opacity = k === i ? '1' : '0'; }); dots.forEach(function (d, k) { d.classList.toggle('on', k === i); }); cur = i; }
-            function start() { stop(); timer = setInterval(function () { show((cur + 1) % slides.length); }, ms); }
-            function stop() { if (timer) { clearInterval(timer); timer = null; } }
-            start();
-            dots.forEach(function (d) { d.addEventListener('click', function () { show(parseInt(d.getAttribute('data-index'), 10)); start(); }); });
-            var box = document.querySelector('.hx-art'); box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', start);
-        })();
-    </script>
-<?php endif; ?>
+<script>
+(function () {
+    var box = document.querySelector('.hb'); if (!box) return;
+    var slides = box.querySelectorAll('.hb-slide'), dots = box.querySelectorAll('.hb-dots button'), cur = 0, timer = null;
+    if (slides.length < 2) return;
+    function show(i) {
+        slides.forEach(function (s, k) {
+            var on = k === i; s.classList.toggle('on', on);
+            if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+            s.querySelectorAll('a').forEach(function (a) { if (on) a.removeAttribute('tabindex'); else a.setAttribute('tabindex', '-1'); });
+        });
+        dots.forEach(function (d, k) { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+        cur = i;
+    }
+    function start() { stop(); timer = setInterval(function () { show((cur + 1) % slides.length); }, 5000); }   // ৫ সেকেন্ড পরপর
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    dots.forEach(function (d) { d.addEventListener('click', function () { show(+d.getAttribute('data-i')); start(); }); });
+    box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', start);
+    box.addEventListener('focusin', stop); box.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    start();
+})();
+</script>
 <?php endif; /* home_section: hero */ ?>
 
 <?php if (home_section_on('how')): ?>
 <!-- ========================================= -->
-<!-- ✅ HOW IT WORKS — ধাপে ধাপে (Parents / Students) -->
+<!-- ✅ সাইটের আসল সংখ্যা — মোট ইউজার / টিচার / শিক্ষার্থী (লগইন পেজের মতো একই হিসাব) -->
 <!-- ========================================= -->
 <?php
-    $hwLoggedIn = session_get('UserName') !== null;
-    $hwSteps = [
-        ['fa-user-plus',   t('অ্যাকাউন্ট খুলুন', 'Create Account'), t('ফ্রিতে সাইন আপ করুন আর এক মিনিটে প্রোফাইল পূরণ করুন।', 'Sign up for free and complete your profile in a minute.'),
-            $hwLoggedIn ? '/Profile' : '/Account/Register'],
-        ['fa-file-pen',    t('আপনার চাহিদা পোস্ট করুন', 'Post Your Requirement'), t('Tuition Circular এ ক্লাস, বিষয়, এলাকা আর বাজেট লিখে পোস্ট করুন।', 'Post class, subjects, area & budget on the Tuition Circular.'),
-            '/Tuition/Circular'],
-        ['fa-id-card',     t('টিউটরদের আবেদন পান', 'Get Tutor Applications'), t('যাচাই করা টিউটররা আবেদন করবেন, তাদের প্রোফাইল, শিক্ষাগত যোগ্যতা দেখুন।', 'Verified tutors apply, see their profile, education & contact.'),
-            $hwLoggedIn ? '/User/Dashboard?section=applications' : '/Account/Login?returnUrl=' . rawurlencode('/User/Dashboard?section=applications')],
-        ['fa-circle-check',t('আপনার টিউটর বেছে নিন', 'Select Your Tutor'), t('পছন্দের টিউটরকে গ্রহণ করুন আর পড়াশোনা শুরু করুন।', 'Call or WhatsApp, accept your favourite one & start learning.'),
-            '/FindTutor'],
-    ];
+$hcN = ['all' => 0, 'tch' => 0, 'stu' => 0];
+try {
+    foreach (db()->all("SELECT `Role`, COUNT(*) AS N FROM `Users` GROUP BY `Role`") as $r) {
+        $hcN['all'] += (int)$r->N;
+        if ($r->Role === 'Teacher') $hcN['tch'] += (int)$r->N;
+        elseif ($r->Role !== 'Admin') $hcN['stu'] += (int)$r->N;
+    }
+} catch (Throwable $e) { }
+$hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
 ?>
 <style>
-    .hw-section { padding: 56px 16px 64px; }
-    .hw-wrap { max-width: 1180px; margin: 0 auto; }
-    .hw-title {
-        font-family: var(--font-heading); font-weight: 700; color: #08224A; text-align: center;
-        font-size: 40px; line-height: 1.2; margin: 0 0 10px;
-    }
-    .hw-title .hl { color: #0277B6; }
-    .hw-sub { text-align: center; color: #64748B; font-size: 16px; margin: 0 0 54px; }
-
-    .hw-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
-    .hw-step {
-        position: relative; text-align: center; text-decoration: none; color: inherit;
-        padding: 0 8px; opacity: 0; transform: translateY(18px);
-        transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1);
-    }
-    .hw-step.in { opacity: 1; transform: none; }
-    .hw-step:nth-of-type(2) { transition-delay: .12s; } .hw-step:nth-of-type(3) { transition-delay: .24s; } .hw-step:nth-of-type(4) { transition-delay: .36s; }
-
-    .hw-icon-wrap { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; }
-    .hw-icon {
-        position: relative; z-index: 2;
-        width: 86px; height: 86px; border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        background: #02B8F5; color: #08224A; font-size: 30px;
-        border: 5px solid #fff; box-shadow: 0 10px 26px rgba(2,184,245,0.28);
-        transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s, background .3s;
-    }
-    .hw-num {
-        position: absolute; top: -6px; right: -6px; width: 28px; height: 28px; border-radius: 50%;
-        background: #FFB300; color: #08224A; font-size: 13px; font-weight: 800; font-family: inherit;
-        display: flex; align-items: center; justify-content: center; border: 3px solid #fff;
-    }
-    .hw-step:hover .hw-icon { scale(1.04); background: #0099D6; box-shadow: 0 16px 30px rgba(2,184,245,0.38); }
-
-    /* বাঁকা ড্যাশ তীর — JS দিয়ে আসল বৃত্তের অবস্থান মেপে আঁকা (এক বৃত্তের কিনারা থেকে পরেরটার কিনারায়) */
-    .hw-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; opacity: 0; transition: opacity .6s ease .3s; }
-    .hw-lines.on { opacity: 1; }
-    .hw-lines path.l { fill: none; stroke: #8FD8F2; stroke-width: 2; stroke-dasharray: 7 7; stroke-linecap: round; animation: hwDash 1.2s linear infinite; }
-    @keyframes hwDash { to { stroke-dashoffset: -28; } }
-
-    .hw-step h3 { margin: 18px 0 10px; font-size: 20px; font-weight: 700; color: #08224A; }
-    .hw-step p { margin: 0 auto; max-width: 250px; font-size: 14.5px; line-height: 1.65; color: #64748B; }
-    .hw-step .hw-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #03758A; opacity: 0; transform: translateY(4px); transition: .25s; }
-    .hw-step:hover .hw-go { opacity: 1; transform: none; }
-
-    /* ট্যাবলেট: ২ কলাম, তীর লুকানো */
-    @media (max-width: 1024px) {
-        .hw-steps { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
-        .hw-lines { display: none; }
-        .hw-icon-wrap { height: 110px; }
-    }
-    /* মোবাইল: উপর-নিচে টাইমলাইন */
-    @media (max-width: 640px) {
-        .hw-section { padding: 40px 16px 44px; }
-        .hw-title { font-size: 28px; }
-        .hw-sub { margin-bottom: 30px; font-size: 14.5px; }
-        .hw-steps { grid-template-columns: 1fr; gap: 0; }
-        .hw-step {
-            display: grid; grid-template-columns: 76px 1fr; column-gap: 16px; text-align: left; padding: 0 0 26px;
-        }
-        .hw-step:not(:last-child)::before {
-            content: ''; position: absolute; left: 37px; top: 72px; bottom: 0;
-            border-left: 2px dashed #8FD8F2;
-        }
-        .hw-icon-wrap { height: auto; grid-row: span 3; align-items: flex-start; }
-        .hw-icon { width: 70px; height: 70px; font-size: 24px; border-width: 4px; }
-        .hw-num { width: 24px; height: 24px; font-size: 11px; }
-        .hw-step h3 { margin: 10px 0 6px; font-size: 18px; }
-        .hw-step p { margin: 0; max-width: none; font-size: 14px; }
-        .hw-step .hw-go { opacity: 1; transform: none; margin-top: 8px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .hw-step { opacity: 1; transform: none; transition: none; }
-        .hw-lines path.l { animation: none; }
+    /* লগইন পেজের মতো (আইকন + বড় সংখ্যা + লেবেল), কিন্তু হোমের নিজস্ব: সংখ্যার নিচে রঙিন দাগ ভরে ওঠে, মাঝে পাতলা বিভাজক */
+    .hc { padding: 56px 0 60px; }
+    .hc-in { max-width: 980px; margin: 0 auto; padding: 0 20px; text-align: center; }
+    .hc-h { margin: 0 0 34px; font-family: var(--font-heading); font-weight: 700; color: #08224A; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; }
+    .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hc-item { padding: 6px 18px; display: flex; flex-direction: column; align-items: center; }
+    .hc-item + .hc-item { border-left: 1px solid #DCE7F2; }
+    .hc-item i { width: 34px; height: 34px; color: var(--c); }
+    .hc-item i svg { width: 100%; height: 100%; display: block; }
+    .hc-item b { margin-top: 10px; font-size: clamp(40px, 5vw, 64px); font-weight: 800; line-height: 1; color: #0B1F44; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .hc-item .ln { margin-top: 12px; width: 56px; height: 4px; border-radius: 2px; background: var(--c); transform-origin: center; }
+    .hc-item > span { margin-top: 10px; font-size: 16px; color: #475569; }
+    .hc-item.u { --c: #1769CF; } .hc-item.t { --c: #0E9F6E; } .hc-item.s { --c: #7C3AED; }
+    /* ===== অ্যানিমেশন: আইকন নিজে নিজে আঁকা হয় → সংখ্যা গাড়ির মিটারের মতো ঘুরে থামে → রঙিন দাগ ভরে ওঠে ===== */
+    .hc.js .hc-item { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .7s cubic-bezier(.22,1,.36,1); }
+    .hc.js.in .hc-item { opacity: 1; transform: none; }
+    .hc.js.in .hc-item.t { transition-delay: .1s; } .hc.js.in .hc-item.s { transition-delay: .2s; }
+    .hc.js .hc-item i svg * { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1) .15s; }
+    .hc.js.in .hc-item i svg * { stroke-dashoffset: 0; }
+    .hc.js.in .hc-item.t i svg * { transition-delay: .3s; } .hc.js.in .hc-item.s i svg * { transition-delay: .45s; }
+    .od { display: inline-flex; align-items: flex-start; }
+    .od .dg { display: inline-block; height: 1.12em; overflow: hidden; }
+    .od .col { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.8s cubic-bezier(.16,1,.3,1); }
+    .od .col > span, .od .sep { display: block; height: 1.12em; line-height: 1.12em; }
+    .hc-item b { line-height: 1.12; }
+    .hc.js .hc-item .ln { transform: scaleX(0); transition: transform 1s cubic-bezier(.22,1,.36,1) .9s; }
+    .hc.js.in .hc-item .ln { transform: scaleX(1); }
+    .hc.js.in .hc-item.t .ln { transition-delay: 1.05s; } .hc.js.in .hc-item.s .ln { transition-delay: 1.2s; }
+    /* হাত/মাউস রাখলে আইকন একটু নড়ে ওঠে */
+    .hc-item:hover i { animation: hcNod .6s ease; }
+    @keyframes hcNod { 30% { transform: translateY(-4px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
+    @media (prefers-reduced-motion: reduce) { .hc-item:hover i { animation: none; } }
+    @media (max-width: 560px) {
+        .hc { padding: 40px 0 44px; } .hc-h { margin-bottom: 24px; }
+        .hc-item { padding: 4px 6px; } .hc-item i { width: 26px; height: 26px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
     }
 </style>
-
-<section id="how-it-works" class="hw-section" style="background-color:<?= e($settings->SecondaryColor) ?>;">
-    <div class="hw-wrap">
-        <h2 class="hw-title"><?php if (site_lang() === 'en'): ?>The ways <span class="hl">Parents / Students</span> find a tutor.<?php else: ?><span class="hl">অভিভাবক / শিক্ষার্থীরা</span> যেভাবে টিউটর খুঁজে পান<?php endif; ?></h2>
-        <p class="hw-sub"><?= t('মাত্র ৪টি সহজ ধাপে আপনার পছন্দের টিউটর খুঁজে নিন', 'Find your preferred tutor in just 4 easy steps') ?></p>
-
-        <div class="hw-steps" id="hwSteps">
-            <svg class="hw-lines" id="hwLines" aria-hidden="true">
-                <defs><marker id="hwHead" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
-                    <path d="M2 2 L10 6 L2 10" fill="none" stroke="#5CC8EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
-            </svg>
-            <?php foreach ($hwSteps as $i => [$icon, $title, $desc, $href]): ?>
-                <a class="hw-step" href="<?= e($href) ?>">
-                    <div class="hw-icon-wrap">
-                        <span class="hw-icon"><i class="fas <?= e($icon) ?>"></i><span class="hw-num"><?= $i + 1 ?></span></span>
-                    </div>
-                    <h3><?= e($title) ?></h3>
-                    <p><?= e($desc) ?></p>
-                    <span class="hw-go"><?= t('শুরু করুন', 'Get started') ?> <i class="fas fa-arrow-right"></i></span>
-                </a>
-            <?php endforeach; ?>
+<section class="hc" id="site-count" style="background-color:<?= e($settings->SecondaryColor) ?>;" aria-labelledby="hcH">
+    <div class="hc-in">
+        <h2 class="hc-h" id="hcH"><?= t('মাষ্টার মশাই পরিবারে এখন', 'The Mashter Moshai family today') ?></h2>
+        <div class="hc-grid">
+            <div class="hc-item u"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle pathLength="1" cx="9" cy="8" r="3.5"/><path pathLength="1" d="M2.5 20c.6-3.6 3.3-5.8 6.5-5.8s5.9 2.2 6.5 5.8"/><circle pathLength="1" cx="17" cy="9" r="2.6"/><path pathLength="1" d="M16.5 14.4c2.8.2 4.6 2.2 5 5.1"/></svg></i><b data-n="<?= (int)$hcN['all'] ?>"><?= $hcNum($hcN['all']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('মোট ইউজার', 'Total users') ?></span></div>
+            <div class="hc-item t"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect pathLength="1" x="9" y="3" width="12.5" height="9" rx="1.5"/><path pathLength="1" d="M12 15.5 17 12"/><circle pathLength="1" cx="6" cy="8" r="2.8"/><path pathLength="1" d="M1.8 21c.4-3.6 2-6 4.2-6s3 1.2 4.2 2.4L13 15"/></svg></i><b data-n="<?= (int)$hcN['tch'] ?>"><?= $hcNum($hcN['tch']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('টিচার', 'Teachers') ?></span></div>
+            <div class="hc-item s"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M12 4 1.8 9 12 14l10.2-5L12 4Z"/><path pathLength="1" d="M5.6 11v4.6c0 1.6 2.9 3.4 6.4 3.4s6.4-1.8 6.4-3.4V11"/><path pathLength="1" d="M22.2 9v5.5"/></svg></i><b data-n="<?= (int)$hcN['stu'] ?>"><?= $hcNum($hcN['stu']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('শিক্ষার্থী', 'Students') ?></span></div>
         </div>
     </div>
 </section>
 <script>
-    (function () {
-        var steps = document.querySelectorAll('.hw-step');
-        if (!('IntersectionObserver' in window)) { steps.forEach(function (s) { s.classList.add('in'); }); return; }
-        var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-        }, { threshold: 0.2 });
-        steps.forEach(function (s) { io.observe(s); });
-    })();
-    // তীর আঁকা: প্রতিটা বৃত্তের কেন্দ্র মেপে, একটা উপরে বাঁকা, পরেরটা নিচে — পালাক্রমে
-    (function () {
-        var box = document.getElementById('hwSteps'), svg = document.getElementById('hwLines'); if (!box || !svg) return;
-        var NS = 'http://www.w3.org/2000/svg';
-        function pos(el) { // transform বাদ দিয়ে লেআউটের আসল অবস্থান (fade-in এর সময়ও ঠিক থাকে)
-            var x = 0, y = 0, e = el;
-            while (e && e !== box) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
-            if (e !== box) { var r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top }; }
-            return { x: x, y: y };
-        }
-        function draw() {
-            svg.querySelectorAll('path.l').forEach(function (p) { p.remove(); });
-            if (getComputedStyle(svg).display === 'none') return;
-            var icons = box.querySelectorAll('.hw-icon');
-            for (var i = 0; i < icons.length - 1; i++) {
-                var a = icons[i], b = icons[i + 1], pa = pos(a), pb = pos(b);
-                var ra = a.offsetWidth / 2, rb = b.offsetWidth / 2;
-                var ca = { x: pa.x + ra, y: pa.y + a.offsetHeight / 2 }, cb = { x: pb.x + rb, y: pb.y + b.offsetHeight / 2 };
-                if (Math.abs(ca.y - cb.y) > 20) continue; // একই লাইনে না থাকলে তীর নয়
-                var up = i % 2 === 0, s = up ? -1 : 1, gap = 10, ang = 40 * Math.PI / 180;
-                var sx = ca.x + (ra + gap) * Math.cos(ang), sy = ca.y + s * (ra + gap) * Math.sin(ang);
-                var ex = cb.x - (rb + gap) * Math.cos(ang), ey = cb.y + s * (rb + gap) * Math.sin(ang);
-                var d = ex - sx, h = Math.min(70, Math.max(34, d * 0.32));
-                var p = document.createElementNS(NS, 'path');
-                p.setAttribute('class', 'l');
-                p.setAttribute('d', 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' C ' + (sx + d * 0.22).toFixed(1) + ' ' + (sy + s * h).toFixed(1) + ', '
-                    + (ex - d * 0.22).toFixed(1) + ' ' + (ey + s * h).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
-                p.setAttribute('marker-end', 'url(#hwHead)');
-                svg.appendChild(p);
-            }
-            svg.classList.add('on');
-        }
-        var t; function later() { clearTimeout(t); t = setTimeout(draw, 80); }
-        draw(); window.addEventListener('resize', later); window.addEventListener('load', draw);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    })();
+(function () {
+    var sec = document.getElementById('site-count'); if (!sec || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var bn = <?= js(site_lang() !== 'en') ?>;
+    var fmt = function (n) { var s = n.toLocaleString('en-US'); return bn ? s.replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : s; };
+    var D = bn ? '০১২৩৪৫৬৭৮৯' : '0123456789';
+    sec.classList.add('js');
+    // প্রতিটা অঙ্কের জন্য ০–৯ এর একটা কলাম (দুই পাক), দেখা গেলে ঘুরে আসল অঙ্কে থামে
+    sec.querySelectorAll('[data-n]').forEach(function (el) {
+        var txt = fmt(+el.getAttribute('data-n')); el.setAttribute('aria-label', txt); el.textContent = '';
+        var od = document.createElement('span'); od.className = 'od'; od.setAttribute('aria-hidden', 'true');
+        txt.split('').forEach(function (ch) {
+            var k = D.indexOf(ch);
+            if (k < 0) { var sp = document.createElement('span'); sp.className = 'sep'; sp.textContent = ch; od.appendChild(sp); return; }
+            var dg = document.createElement('span'); dg.className = 'dg';
+            var col = document.createElement('span'); col.className = 'col'; col.setAttribute('data-k', k);
+            for (var r = 0; r < 20; r++) { var c = document.createElement('span'); c.textContent = D[r % 10]; col.appendChild(c); }
+            dg.appendChild(col); od.appendChild(dg);
+        });
+        el.appendChild(od);
+    });
+    var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; io.disconnect(); sec.classList.add('in');
+        sec.querySelectorAll('.od').forEach(function (od, oi) {
+            var cols = od.querySelectorAll('.col');
+            cols.forEach(function (col, ci) {
+                col.style.transitionDelay = (0.25 + oi * 0.12 + (cols.length - 1 - ci) * 0.08) + 's';
+                col.style.transform = 'translateY(' + (-(10 + +col.getAttribute('data-k')) * 1.12) + 'em)';
+            });
+        });
+    }, { threshold: .35 });
+    io.observe(sec);
+})();
 </script>
 <?php endif; /* home_section: how */ ?>
 
