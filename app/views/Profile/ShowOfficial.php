@@ -41,7 +41,7 @@ if ($photo !== '') $ViewData['OgImage'] = $photo;
     .ofp-cv-mv { left: 14px; right: 14px; justify-content: flex-end; }
     .ofp-cv-mv span { margin-right: auto; background: rgba(15,23,42,.65); color: #fff; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; }
     .ofp-cv-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 9px; border: none; background: rgba(255,255,255,.92); color: #0F172A; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-    .ofp-cv-btn:hover { background: #fff; } .ofp-cv-btn.pri { background: #00CFFF; color: #fff; }
+    .ofp-cv-btn:hover { background: #fff; } .ofp-cv-btn.pri { background: #00CFFF; color: #08224A; }
     .ofp-cv-btn[hidden], .ofp-cv-mv[hidden], .ofp-cv-acts[hidden] { display: none; }
     @media (max-width: 640px) { .ofp-cv-btn span { display: none; } .ofp-cv-acts { right: 8px; bottom: auto; top: 8px; } }
     .ofp-id { display: flex; align-items: flex-end; gap: 22px; padding: 0 24px 20px; margin-top: -64px; position: relative; flex-wrap: wrap; }
@@ -50,14 +50,14 @@ if ($photo !== '') $ViewData['OgImage'] = $photo;
     .ofp-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .ofp-name { flex: 1; min-width: 220px; padding-bottom: 6px; }
     .ofp-name h1 { margin: 0; font-family: var(--font-heading); font-size: 30px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .ofp-name h1 .vf { color: #00CFFF; font-size: 22px; }
+    .ofp-name h1 .vf { color: #0277B6; font-size: 22px; }
     .ofp-name .sub { margin-top: 4px; color: #64748B; font-size: 14.5px; }
     .ofp-name .sub b { color: #0F172A; }
     .ofp-actions { display: flex; gap: 10px; padding-bottom: 8px; flex-wrap: wrap; }
     .ofp-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid #DCE5EF; background: #fff; color: #0F172A; cursor: pointer; font-family: inherit; }
     .ofp-btn:hover { background: #F1F5F9; color: #0F172A; }
-    .ofp-btn.pri { background: #00CFFF; border-color: #00CFFF; color: #fff; }
-    .ofp-btn.pri:hover { background: #00B5E0; color: #fff; }
+    .ofp-btn.pri { background: #00CFFF; border-color: #00CFFF; color: #08224A; }
+    .ofp-btn.pri:hover { background: #00B5E0; color: #08224A; }
     .ofp-tabs { display: flex; gap: 6px; padding: 0 20px; border-top: 1px solid #EEF2F7; }
     .ofp-tabs span { padding: 14px 10px; font-weight: 700; font-size: 14.5px; color: #0F172A; border-bottom: 3px solid #00CFFF; }
     .ofp-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; margin-top: 22px; align-items: start; }
@@ -69,8 +69,8 @@ if ($photo !== '') $ViewData['OgImage'] = $photo;
     .ofp-stats b { display: block; font-size: 22px; color: #0F172A; }
     .ofp-stats span { font-size: 12.5px; color: #64748B; font-weight: 600; }
     .ofp-links a { display: flex; align-items: center; gap: 10px; padding: 9px 0; color: #334155; text-decoration: none; font-size: 14px; font-weight: 600; }
-    .ofp-links a:hover { color: #00A8D6; }
-    .ofp-links i { width: 18px; text-align: center; color: #00CFFF; }
+    .ofp-links a:hover { color: #0277B6; }
+    .ofp-links i { width: 18px; text-align: center; color: #0277B6; }
     .ofp-side { position: sticky; top: 96px; }
     @media (max-width: 900px) {
         .ofp-grid { grid-template-columns: minmax(0, 1fr); }

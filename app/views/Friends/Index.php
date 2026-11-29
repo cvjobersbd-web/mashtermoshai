@@ -4,7 +4,7 @@ $ViewData['Title'] = 'Friends';
 if ($Model->IsAdmin): ?>
     <div style="background:#F5FBFF; padding:60px 16px; min-height:60vh;">
         <div style="max-width:520px; margin:0 auto; background:#fff; border-radius:18px; padding:36px 26px; text-align:center; box-shadow:0 6px 24px rgba(8,34,74,.06);">
-            <i class="fas fa-user-shield" style="font-size:40px; color:#028EA5;"></i>
+            <i class="fas fa-user-shield" style="font-size:40px; color:#03758A;"></i>
             <h4 style="color:#08224A; font-weight:700; margin:14px 0 8px;">অ্যাডমিন অ্যাকাউন্টে ফ্রেন্ড সিস্টেম নেই</h4>
             <p style="color:#64748B; margin:0;">ফ্রেন্ড রিকোয়েস্ট শুধু স্টুডেন্ট আর টিচারদের মধ্যে চলে।</p>
         </div>
@@ -64,7 +64,7 @@ $tabs = [
         white-space: nowrap; transition: background .2s, color .2s;
     }
     .fp-tab:hover { background: #F5FBFF; color: #08224A; }
-    .fp-tab.active { background: #02B8F5; color: #fff; box-shadow: 0 6px 14px rgba(2,184,245,.28); }
+    .fp-tab.active { background: #02B8F5; color: #08224A; box-shadow: 0 6px 14px rgba(2,184,245,.28); }
     .fp-count {
         min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; font-size: 11.5px; font-weight: 800;
         display: inline-flex; align-items: center; justify-content: center; background: #EEF5FA; color: #08224A;
@@ -83,7 +83,7 @@ $tabs = [
 
     /* Search */
     .fp-search { position: relative; flex: 1 1 280px; max-width: 420px; }
-    .fp-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #7A8CA0; font-size: 14px; }
+    .fp-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #5E6B7D; font-size: 14px; }
     .fp-search input {
         width: 100%; height: 44px; border: 1.5px solid #DCECF5; border-radius: 12px; padding: 0 14px 0 40px;
         font-size: 14.5px; background: #fff; outline: none; color: #08224A; transition: border-color .2s, box-shadow .2s;
@@ -97,7 +97,7 @@ $tabs = [
         font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .fp-chip.active { background: #08224A; border-color: #08224A; color: #fff; }
-    .fp-hint { font-size: 12.5px; color: #7A8CA0; margin: -6px 0 14px; }
+    .fp-hint { font-size: 12.5px; color: #5E6B7D; margin: -6px 0 14px; }
     .fp-loading { opacity: .45; pointer-events: none; transition: opacity .2s; }
     .fp-nomatch { display: none; }
 

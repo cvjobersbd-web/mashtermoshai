@@ -139,7 +139,7 @@ if (!isset($sgGroups[$sgCur])) $sgCur = '';
         gap: 8px;
         padding: 12px 24px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border-radius: 10px;
         font-weight: 600;
         font-size: 13.5px;
@@ -163,7 +163,7 @@ if (!isset($sgGroups[$sgCur])) $sgCur = '';
         gap: 8px;
         padding: 13px 40px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border-radius: 10px;
         font-weight: 700;
         font-size: 14px;
@@ -402,7 +402,7 @@ if (!isset($sgGroups[$sgCur])) $sgCur = '';
         width: 40px;
         height: 40px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -519,13 +519,13 @@ if (!isset($sgGroups[$sgCur])) $sgCur = '';
     .bt-prev-badge:empty { display: none; }
     .bt-prev-kicker { font-size: 14px; color: #334155; }
     .bt-prev-big { font-family: var(--font-heading); font-weight: 800; font-size: 38px; line-height: 1; color: #08224A; }
-    .bt-prev-big .hl { color: #02B8F5; }
+    .bt-prev-big .hl { color: #0277B6; }
     .bt-prev-tag { font-size: 16px; font-weight: 600; color: #08224A; line-height: 1.5; }
     .bt-prev-tag .l2 { display: block; padding-left: 40px; color: #028EA5; }
     .bt-prev-tag .hl { background: linear-gradient(transparent 60%, rgba(255,179,0,.4) 60%); }
     .bt-prev-perks { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #64748B; }
     .bt-prev-perks li::before { content: '✔'; color: #2ecc71; margin-right: 4px; }
-    .bt-prev-btn { display: inline-flex; align-items: center; gap: 6px; background: #02B8F5; color: #fff; padding: 9px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; }
+    .bt-prev-btn { display: inline-flex; align-items: center; gap: 6px; background: #02B8F5; color: #08224A; padding: 9px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; }
     .bt-prev-off { display: none; text-align: center; color: #7A8CA0; font-size: 13px; padding: 10px; }
     .bt-prev-wrap.off .bt-prev { opacity: .35; filter: grayscale(1); }
     .bt-prev-wrap.off .bt-prev-off { display: block; }

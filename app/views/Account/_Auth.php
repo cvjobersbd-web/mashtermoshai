@@ -23,11 +23,11 @@ $auNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
 $authImg = $authT['auth_img'];
 ?>
 <style>
-    .au { --au-blue: #1677E5; --au-cyan: #00CFFF; --au-ink: #0B1F44; --au-dur: .75s; --au-ease: cubic-bezier(.65,.05,.25,1);
+    .au { --au-blue: #1769CF; --au-cyan: #00CFFF; --au-ink: #0B1F44; --au-dur: .75s; --au-ease: cubic-bezier(.65,.05,.25,1);
         position: relative; overflow: hidden; min-height: calc(100vh - 80px); display: flex; align-items: center;
         background: radial-gradient(1200px 500px at -10% 110%, #CFE6FB 0, transparent 60%), radial-gradient(900px 420px at 110% -10%, #D7ECFD 0, transparent 60%), linear-gradient(180deg, #F4F9FE, #EAF4FD);
         padding: 36px 0 60px; }
-    .au::before, .au::after { content: ''; position: absolute; width: 120px; height: 66px; background-image: radial-gradient(#BCD6EE 2.2px, transparent 2.6px); background-size: 22px 22px; pointer-events: none; }
+    .au::before, .au::after { content: none; }   /* সাজানোর ডট-গ্রিড বাদ */
     .au::before { top: 40px; left: 3vw; } .au::after { bottom: 34px; right: 5vw; }
     .au-wave { position: absolute; left: 0; right: 0; bottom: -2px; height: 130px; pointer-events: none; }
     .au-stage { position: relative; width: min(1320px, 100% - 32px); margin: 0 auto; min-height: 640px; }
@@ -60,9 +60,9 @@ $authImg = $authT['auth_img'];
     .au-stat b { display: block; font-size: 38px; font-weight: 800; line-height: 1.05; color: var(--au-ink); letter-spacing: -.5px; }
     .au-stat span { display: block; margin-top: 6px; font-size: 15px; color: #64748B; }
     .au-stat { display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .au-stat i { width: 52px; height: 52px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; box-shadow: 0 8px 22px rgba(22,119,229,.12); }
+    .au-stat i { display: block; margin-bottom: 8px; font-size: 18px; }   /* আইকন-টাইল বাদ — শুধু আইকন */
     .au-stat i svg { width: 26px; height: 26px; }
-    .au-stat i.u { color: #1677E5; } .au-stat i.t { color: #0E9F6E; } .au-stat i.s { color: #7C3AED; }
+    .au-stat i.u { color: #1769CF; } .au-stat i.t { color: #0E9F6E; } .au-stat i.s { color: #7C3AED; }
     .au[data-mode="register"] .au-stats { justify-content: center; }
     @media (max-width: 1200px) { .au-stats { gap: 30px; } .au-stat b { font-size: 32px; } }
     @media (max-width: 1200px) { .au-feats { grid-template-columns: repeat(3, 128px); gap: 12px; } .au-feat { font-size: 13.5px; } }
@@ -86,7 +86,7 @@ $authImg = $authT['auth_img'];
     .au-in select.is-invalid, .au-in input.is-invalid { border-color: #E5484D; }
     .au-in select.is-invalid ~ .au-fb, .au-f.err .au-fb { display: block; }
     [hidden].au-f { display: none !important; }
-    .au-in input::placeholder { color: #7B8798; }
+    .au-in input::placeholder { color: #6B7280; }
     .au-in input:focus { border-color: var(--au-blue); box-shadow: 0 0 0 4px rgba(22,119,229,.10); }
     .au-in input.is-invalid { border-color: #E5484D; box-shadow: 0 0 0 4px rgba(229,72,77,.08); }
     .au-in input.is-valid { border-color: #22A35A; }
@@ -97,16 +97,16 @@ $authImg = $authT['auth_img'];
     .au-f .au-role > label { display: block; width: 100%; margin: 0; cursor: pointer; font-weight: 400; }
     .au-role input { position: absolute; opacity: 0; pointer-events: none; }
     .au-role span { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border: 1.5px solid #DCE7F0; border-radius: 14px; background: #F8FBFF; text-align: center; transition: .15s; }
-    .au-role span i { font-size: 22px; color: #94A3B8; margin-bottom: 3px; } .au-role span b { font-size: 15px; color: var(--au-ink); } .au-role span small { font-size: 12px; color: #64748B; }
+    .au-role span i { font-size: 22px; color: #6B7280; margin-bottom: 3px; } .au-role span b { font-size: 15px; color: var(--au-ink); } .au-role span small { font-size: 12px; color: #64748B; }
     .au-role input:checked + span { border-color: var(--au-blue); background: #EAF4FF; box-shadow: 0 0 0 3px rgba(22,119,229,.12); } .au-role input:checked + span i { color: var(--au-blue); }
     .au-role-f.err .au-role span { border-color: #E5484D; }
     .au-in input.is-invalid ~ .au-fb, .au-f .is-invalid + .au-fb { display: block; }
     .au-f.err .au-fb { display: block; }
     .au-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .au-hint { font-size: 12.5px; color: #64748B; margin: -8px 0 16px; }
-    .au-btn { width: 100%; height: 52px; border: none; border-radius: 12px; background: linear-gradient(135deg, #1677E5, #1E88F0); color: #fff; font-weight: 700; font-size: 17px; cursor: pointer; font-family: inherit;
+    .au-btn { width: 100%; height: 52px; border: none; border-radius: 12px; background: linear-gradient(135deg, #1769CF, #1C74DC); color: #fff; font-weight: 700; font-size: 17px; cursor: pointer; font-family: inherit;
         display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 10px 24px rgba(22,119,229,.28); transition: transform .15s, box-shadow .2s, background .2s; margin-top: 6px; }
-    .au-btn:hover { background: linear-gradient(135deg, #0F63C8, #1677E5); box-shadow: 0 12px 28px rgba(22,119,229,.34); }
+    .au-btn:hover { background: linear-gradient(135deg, #0F63C8, #1769CF); box-shadow: 0 12px 28px rgba(22,119,229,.34); }
     .au-btn:active { transform: translateY(1px); }
     .au-rem { display: inline-flex; align-items: center; gap: 10px; margin: -4px 0 14px; cursor: pointer; user-select: none; color: #475569; font-size: 15px; font-weight: 600; }
     .au-rem input { width: 20px; height: 20px; margin: 0; accent-color: var(--au-blue); cursor: pointer; flex-shrink: 0; }
@@ -260,7 +260,7 @@ $authImg = $authT['auth_img'];
                             if (!isset($refOpts[$hhSel])) $hhSel = ''; ?>
                         <?php if ($refOpts): ?>
                         <div class="au-f" id="hhBox">
-                            <label for="howHeard"><?= t('কোথা থেকে জেনে এসেছেন?', 'How did you hear about us?') ?> <span style="font-weight:500;color:#94A3B8;"><?= t('(ঐচ্ছিক)', '(optional)') ?></span></label>
+                            <label for="howHeard"><?= t('কোথা থেকে জেনে এসেছেন?', 'How did you hear about us?') ?> <span style="font-weight:500;color:#6B7280;"><?= t('(ঐচ্ছিক)', '(optional)') ?></span></label>
                             <div class="au-in"><i class="fas fa-bullhorn"></i><select name="howHeard" id="howHeard">
                                 <option value=""><?= t('— বাছাই করুন (ঐচ্ছিক) —', '— Select (optional) —') ?></option>
                                 <?php foreach ($refOpts as $k => $o): ?><option value="<?= e($k) ?>"<?= $hhSel === $k ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?>
@@ -269,7 +269,7 @@ $authImg = $authT['auth_img'];
                         </div>
                         <?php endif; ?>
                         <div class="au-f">
-                            <label for="refCode"><?= t('রেফারেন্স কোড', 'Reference Code') ?> <span style="font-weight:500;color:#94A3B8;"><?= t('(ঐচ্ছিক)', '(optional)') ?></span></label>
+                            <label for="refCode"><?= t('রেফারেন্স কোড', 'Reference Code') ?> <span style="font-weight:500;color:#6B7280;"><?= t('(ঐচ্ছিক)', '(optional)') ?></span></label>
                             <div class="au-in"><i class="fas fa-ticket"></i><input name="refCode" id="refCode" type="text" maxlength="20" placeholder="<?= t('কোড থাকলে লিখুন', 'Enter code if you have one') ?>" autocomplete="off" value="<?= e($pfRef) ?>" style="text-transform:uppercase;" /></div>
                         </div>
                         <div id="formError" class="au-alert err" style="display:none;"></div>

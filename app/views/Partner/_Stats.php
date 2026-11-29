@@ -12,7 +12,7 @@ $pct = fn(int $a, int $b) => $b > 0 ? round($a * 100 / $b, 1) . '%' : '—';
     .pr-k small { display: flex; align-items: center; gap: 6px; color: #64748B; font-size: 12px; font-weight: 700; }
     .pr-k small i { color: var(--c); }
     .pr-k b { display: block; font-size: 24px; color: #0F172A; line-height: 1.25; margin-top: 4px; }
-    .pr-k span { display: block; font-size: 12px; color: #94A3B8; font-weight: 600; }
+    .pr-k span { display: block; font-size: 12px; color: #6B7280; font-weight: 600; }
     .pr-funnel { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: #475569; font-weight: 700; margin: -6px 0 18px; }
     .pr-funnel i { color: #CBD5E1; font-size: 11px; }
     .pr-funnel em { font-style: normal; background: #F1F5F9; border-radius: 999px; padding: 3px 10px; }
@@ -29,7 +29,7 @@ $pct = fn(int $a, int $b) => $b > 0 ? round($a * 100 / $b, 1) . '%' : '—';
     .pr-money { color: #15803D; font-weight: 800; }
     .pr-bar { height: 6px; border-radius: 999px; background: #F1F5F9; margin-top: 5px; overflow: hidden; min-width: 80px; }
     .pr-bar > div { height: 100%; border-radius: 999px; }
-    .pr-empty { text-align: center; color: #94A3B8; padding: 22px 0; }
+    .pr-empty { text-align: center; color: #6B7280; padding: 22px 0; }
     @media (max-width: 1200px) { .pr-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .pr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pr-k b { font-size: 20px; } }
 </style>
@@ -84,7 +84,7 @@ $pct = fn(int $a, int $b) => $b > 0 ? round($a * 100 / $b, 1) . '%' : '—';
             <thead><tr><th>তারিখ</th><th>ক্লিক</th><th>সাইনআপ</th><th>কিনেছে</th><th>বিক্রি</th><th>অপেক্ষমাণ</th></tr></thead>
             <tbody>
             <?php foreach (array_slice($R['daily'], 0, 90, true) as $d => $x): ?>
-                <tr><td><b><?= e(fmt_date($d, 'd M Y')) ?></b> <small style="color:#94A3B8;"><?= e(date('D', strtotime($d))) ?></small></td>
+                <tr><td><b><?= e(fmt_date($d, 'd M Y')) ?></b> <small style="color:#6B7280;"><?= e(date('D', strtotime($d))) ?></small></td>
                     <td><?= number_format($x['clicks']) ?></td><td><?= number_format($x['signups']) ?></td><td><?= number_format($x['buyers']) ?></td>
                     <td class="pr-money">৳<?= number_format($x['revenue']) ?></td><td><?= number_format($x['pending']) ?></td></tr>
             <?php endforeach; ?>

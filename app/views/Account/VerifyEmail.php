@@ -11,8 +11,8 @@ $wait = (int)($ViewBag->Wait ?? 0);
     .otp-boxes.bad input { border-color: #e74c3c; }
     .otp-mail { display: inline-block; margin-top: 6px; font-weight: 700; color: #08224A; word-break: break-all; }
     .otp-resend { text-align: center; margin-top: 16px; font-size: 14px; color: #64748B; }
-    .otp-resend button { border: none; background: none; color: #028EA5; font-weight: 700; cursor: pointer; padding: 0; }
-    .otp-resend button:disabled { color: #94A3B8; cursor: default; }
+    .otp-resend button { border: none; background: none; color: #03758A; font-weight: 700; cursor: pointer; padding: 0; }
+    .otp-resend button:disabled { color: #6B7280; cursor: default; }
     .otp-tip { font-size: 12.5px; color: #64748B; text-align: center; margin-top: 10px; }
     @media (max-width: 380px) { .otp-boxes { gap: 5px; } .otp-boxes input { width: 40px; height: 50px; font-size: 21px; } }
 </style>

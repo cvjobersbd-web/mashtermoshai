@@ -37,7 +37,7 @@ $classes = tuition_options()['classes'] ?? [];
     .rq-err { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #FEF2F2; color: #B91C1C; font-size: 13.5px; font-weight: 600; }
     .rq-err.show { display: block; }
     .rq-err a { color: #B91C1C; font-weight: 800; }
-    .rq-send { margin-top: 16px; width: 100%; height: 48px; border: none; border-radius: 12px; background: #00CFFF; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .rq-send { margin-top: 16px; width: 100%; height: 48px; border: none; border-radius: 12px; background: #00CFFF; color: #08224A; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .rq-send:disabled { opacity: .65; }
     .rq-ok { text-align: center; padding: 18px 6px 6px; }
     .rq-ok .ic { width: 64px; height: 64px; border-radius: 50%; background: #DCFCE7; color: #16A34A; font-size: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }

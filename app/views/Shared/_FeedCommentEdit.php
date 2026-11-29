@@ -10,7 +10,7 @@
     .fbc-edit textarea { width: 100%; min-width: 220px; min-height: 38px; max-height: 160px; border: 1.5px solid #9EC2FA; border-radius: 14px; padding: 8px 12px;
         font: inherit; font-size: 14.5px; line-height: 1.4; resize: none; outline: none; background: #fff; }
     .fbc-edit .row-b { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #65676B; flex-wrap: wrap; }
-    .fbc-edit .row-b button { border: none; background: none; padding: 0; font: inherit; font-weight: 700; cursor: pointer; color: #1D7FE5; }
+    .fbc-edit .row-b button { border: none; background: none; padding: 0; font: inherit; font-weight: 700; cursor: pointer; color: #1A6FD8; }
     .fbc-edit .row-b button.cx { color: #65676B; }
     .fbc-edit .fbc-mention-tag { align-self: flex-start; }
     .fbc.removing { opacity: 0; transform: scale(.98); transition: opacity .25s, transform .25s; }

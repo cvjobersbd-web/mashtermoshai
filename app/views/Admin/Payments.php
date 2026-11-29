@@ -5,7 +5,7 @@ $ViewData['Title'] = $pgTitle;
 $list = is_array($Model) ? $Model : [];
 $st = $ViewBag->Status ?? 'Pending';
 $stats = $ViewBag->Stats ?? ['Pending' => 0, 'Approved' => 0, 'Rejected' => 0, 'Total' => 0, 'Revenue' => 0];
-$tabs = ['Pending' => ['যাচাই বাকি', 'fa-hourglass-half'], 'Approved' => ['Accepted', 'fa-circle-check'], 'Rejected' => ['Rejected', 'fa-circle-xmark'], 'all' => ['সব', 'fa-list']];
+$tabs = ['all' => ['সব পেমেন্ট', 'fa-list'], 'Approved' => ['সফল / চালু', 'fa-circle-check'], 'Pending' => ['যাচাই বাকি (আগের রিসিট)', 'fa-hourglass-half'], 'Rejected' => ['Rejected', 'fa-circle-xmark']];
 $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
 ?>
 <style>
@@ -16,7 +16,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     .ap-head a { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 10px; border: 1.5px solid #DCECF5; background: #fff; color: #08224A; font-weight: 600; font-size: 13.5px; text-decoration: none; }
     .ap-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
     .ap-stat { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 16px rgba(0,0,0,.06); border-left: 4px solid #F59E0B; }
-    .ap-stat.g { border-left-color: #22C55E; } .ap-stat.r { border-left-color: #EF4444; } .ap-stat.b { border-left-color: #1D7FE5; }
+    .ap-stat.g { border-left-color: #22C55E; } .ap-stat.r { border-left-color: #EF4444; } .ap-stat.b { border-left-color: #1A6FD8; }
     .ap-stat .n { font-size: 26px; font-weight: 800; color: #08224A; line-height: 1.2; }
     .ap-stat .l { font-size: 13px; color: #64748B; }
     .ap-aud { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -29,7 +29,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     .ap-jl { color: #64748B; font-weight: 700; white-space: nowrap; }
     .ap-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .ap-tab { padding: 9px 18px; border-radius: 30px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1.5px solid #DCECF5; color: #475569; background: #fff; display: inline-flex; gap: 7px; align-items: center; }
-    .ap-tab.on { background: #1D7FE5; border-color: #1D7FE5; color: #fff; }
+    .ap-tab.on { background: #1A6FD8; border-color: #1A6FD8; color: #fff; }
     .ap-tab .c { background: rgba(0,0,0,.08); border-radius: 10px; padding: 0 8px; font-size: 11px; }
     .ap-tab.on .c { background: rgba(255,255,255,.25); }
 
@@ -64,7 +64,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     .ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 16px; margin-top: 14px; }
     .ap-grid div small { display: block; font-size: 11.5px; color: #94A3B8; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
     .ap-grid div b { font-size: 14px; color: #0F172A; word-break: break-all; }
-    .ap-grid .amt b { font-size: 18px; color: #1D7FE5; }
+    .ap-grid .amt b { font-size: 18px; color: #1A6FD8; }
     .ap-grid .txn b { font-family: ui-monospace, Menlo, Consolas, monospace; background: #F1F5F9; border-radius: 6px; padding: 1px 6px; }
     .ap-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #F8FAFC; font-size: 13.5px; color: #334155; white-space: pre-wrap; }
     .ap-note.adm { background: #FEF2F2; color: #991B1B; }
@@ -96,7 +96,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     <div class="ap-head">
         <div>
             <h2><i class="fas fa-money-bill-wave me-2" style="color:#22C55E;"></i><?= e($pgTitle) ?></h2>
-            <p>ইউজারদের জমা দেওয়া পেমেন্টের প্রমাণ দেখুন — টাকা এসেছে নিশ্চিত হলে Accept করুন, তাহলেই তার প্যাকেজ চালু হবে।</p>
+            <p>পেমেন্টের হিস্টোরি — EPS এ পেমেন্ট সফল হলেই প্যাকেজ নিজে থেকে চালু হয়ে যায়, Accept করতে হয় না। শুধু আগের নিয়মে (রিসিট দিয়ে) জমা হওয়া পেমেন্ট যাচাই বাকি থাকলে সেগুলোতে Accept / Reject বাটন থাকে।</p>
         </div>
         <a href="/Admin/PaymentMethods"><i class="fas fa-wallet"></i> Payment Methods &amp; QR</a>
     </div>
@@ -104,9 +104,9 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
 
     <div class="ap-stats">
         <div class="ap-stat"><div class="n"><?= e($stats['Pending']) ?></div><div class="l"><i class="fas fa-hourglass-half"></i> যাচাই বাকি</div></div>
-        <div class="ap-stat g"><div class="n"><?= e($stats['Approved']) ?></div><div class="l"><i class="fas fa-circle-check"></i> Accepted</div></div>
+        <div class="ap-stat g"><div class="n"><?= e($stats['Approved']) ?></div><div class="l"><i class="fas fa-circle-check"></i> সফল / চালু</div></div>
         <div class="ap-stat r"><div class="n"><?= e($stats['Rejected']) ?></div><div class="l"><i class="fas fa-circle-xmark"></i> Rejected</div></div>
-        <div class="ap-stat b"><div class="n"><?= e(taka($stats['Revenue'])) ?></div><div class="l"><i class="fas fa-sack-dollar"></i> মোট আয় (Accepted)</div></div>
+        <div class="ap-stat b"><div class="n"><?= e(taka($stats['Revenue'])) ?></div><div class="l"><i class="fas fa-sack-dollar"></i> মোট আয়</div></div>
     </div>
 
     <?php $for = (string)($ViewBag->For ?? 'all'); $cnt = $ViewBag->Counts ?? []; ?>
@@ -124,13 +124,35 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     </div>
 
     <?php if ($list) partial('Admin/_ListSearch', ['items' => '.ap-item', 'ph' => 'নাম, ইউজারনেম, ইমেইল, মোবাইল বা TxnID দিয়ে খুঁজুন']); ?>
+    <?php if ($list): ?>
+    <div class="ap-sel" id="apSel">
+        <label><input type="checkbox" id="apAll" /> সব বাছাই করুন <small>(খোঁজার ফলাফলে যেগুলো দেখা যাচ্ছে)</small></label>
+        <span class="n" id="apN">০টা বাছাই করা</span>
+        <button type="button" class="ap-btn del" id="apDelSel" disabled><i class="fas fa-trash"></i> বাছাই করা হিস্টোরি ডিলিট</button>
+    </div>
+    <style>
+        .ap-sel { position: sticky; top: 84px; z-index: 5; display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; box-shadow: 0 4px 14px rgba(0,0,0,.05); }
+        .ap-sel label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #0F172A; margin: 0; cursor: pointer; font-size: 14px; }
+        .ap-sel label small { font-weight: 500; color: #94A3B8; font-size: 12px; }
+        .ap-sel input, .ap-ck input { width: 18px; height: 18px; accent-color: #DC2626; cursor: pointer; }
+        .ap-sel .n { font-size: 13px; font-weight: 700; color: #B91C1C; }
+        .ap-sel #apDelSel { margin-left: auto; background: #DC2626; color: #fff; border-color: #DC2626; }
+        .ap-sel #apDelSel:disabled { opacity: .45; cursor: default; }
+        .ap-item { position: relative; }
+        .ap-ck { position: absolute; top: 10px; left: 10px; z-index: 2; background: #fff; border-radius: 6px; padding: 3px; display: flex; box-shadow: 0 1px 4px rgba(0,0,0,.15); cursor: pointer; }
+        .ap-item.picked { outline: 2px solid #FCA5A5; }
+    </style>
+    <?php endif; ?>
     <?php if (!$list): ?>
         <div class="ap-empty"><i class="fas fa-inbox"></i><h5 style="color:#08224A;">কোনো পেমেন্ট নেই</h5><p style="margin:0;">ইউজার প্যাকেজ নিয়ে পেমেন্টের প্রমাণ জমা দিলে এখানে দেখাবে।</p></div>
     <?php endif; ?>
 
     <?php foreach ($list as $p): ?>
         <div class="ap-item <?= e($p->Status) ?>" id="ap-<?= (int)$p->Id ?>" data-s="<?= e(mb_strtolower(implode(' ', [(string)$p->FullName, (string)$p->UserName, '@' . $p->UserName, (string)$p->Email, (string)($p->MobileNumber ?? ''), (string)$p->TxnId, (string)$p->PackageName, (string)($p->RefCode ?? '')]))) ?>">
-            <?php if ((string)$p->ReceiptUrl === ''): ?>
+            <label class="ap-ck" title="ডিলিট করতে বাছাই করুন"><input type="checkbox" class="ap-pick" value="<?= (int)$p->Id ?>" /></label>
+            <?php if ((string)$p->ReceiptUrl === '' && (string)$p->MethodName === 'EPS'): ?>
+                <span class="ap-rc" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#F0FDF4;color:#166534;font-weight:700;font-size:12.5px;text-align:center;padding:8px;"><i class="fas fa-shield-halved" style="font-size:26px;color:#15803D;"></i>EPS-এ পরিশোধিত ও যাচাই করা — রিসিট লাগেনি<?php if (str_contains((string)$p->Note, 'SANDBOX')): ?><b style="color:#B45309;">SANDBOX টেস্ট</b><?php endif; ?></span>
+            <?php elseif ((string)$p->ReceiptUrl === ''): ?>
                 <span class="ap-rc" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FFFBEB;color:#92400E;font-weight:700;font-size:12.5px;text-align:center;padding:8px;"><i class="fas fa-gift" style="font-size:26px;color:#F59E0B;"></i>রিসিট লাগেনি — পুরো দাম রেফারেল ব্যালেন্স থেকে</span>
             <?php elseif ($p->IsPdf): ?>
                 <a class="ap-rc" href="<?= e($p->ReceiptUrl) ?>" target="_blank" rel="noopener"><span class="pdf"><i class="fas fa-file-pdf"></i> PDF রিসিট খুলুন</span></a>
@@ -148,7 +170,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
                     </div>
                     <?php if ($p->Role): ?><span class="ap-role <?= e($p->Role) ?>"><?= e(role_label($p->Role, $p->UserId)) ?></span><?php endif; ?>
                     <?php if ($p->Audience === 'Teacher' && $p->Role === 'User'): ?><a class="ap-role apply" href="/Admin/Kyc?k=teacher" title="এখনো শিক্ষার্থী অ্যাকাউন্ট — টিচার হওয়ার আবেদন করে শিক্ষক প্যাকেজ কিনেছেন। Teacher Verification Approve + পেমেন্ট Accept হলে টিচার হয়ে যাবেন।"><i class="fas fa-chalkboard-user"></i> শিক্ষক হওয়ার আবেদনকারী</a><?php endif; ?>
-                    <span class="ap-pill <?= e($p->Status) ?>"><?= e($p->Status === 'Approved' ? 'Accepted' : $p->Status) ?></span>
+                    <span class="ap-pill <?= e($p->Status) ?>"><?= e($p->Status === 'Approved' ? 'সফল · চালু' : ($p->Status === 'Pending' ? 'যাচাই বাকি' : $p->Status)) ?></span>
                 </div>
                 <div class="ap-joined"><span class="ap-jl"><i class="fas fa-route"></i> কিভাবে এসেছে:</span><?= $p->FullName ? joined_via_full((int)$p->UserId) : '<span style="color:#94A3B8;">—</span>' ?></div>
                 <div class="ap-grid">
@@ -167,6 +189,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
                     <div class="ap-tapp <?= $ap['req'] === 'Approved' ? 'ok' : ($kOk ? 'ok' : ($ap['kyc'] === 'Rejected' ? 'no' : 'warn')) ?>">
                         <i class="fas fa-user-check"></i>
                         <?php if ($ap['req'] === 'Approved'): ?>নতুন টিচার আবেদন — <b>Approved</b>, ইউজার এখন টিচার।
+                        <?php elseif ($p->Status === 'Approved'): ?>পেমেন্ট সফল, প্যাকেজ চালু · Teacher Verification: <b><?= e(['Pending' => 'যাচাই বাকি', 'Rejected' => 'Rejected', 'None' => 'ফর্ম নেই'][$ap['kyc']] ?? $ap['kyc']) ?></b> — <a href="/Admin/Kyc?k=teacher">Verification পেজে</a> Approve করলেই টিচার হয়ে যাবেন।
                         <?php elseif ($ap['kyc'] === 'Approved'): ?>নতুন টিচার আবেদন · Teacher Verification: <b>Approved ✅</b> — পেমেন্ট Accept করলেই টিচার হয়ে যাবেন।
                         <?php elseif ($ap['kyc'] === 'None'): ?>নতুন টিচার আবেদন (Teacher Verification চালুর আগের) — পেমেন্ট Accept করলেই টিচার হয়ে যাবেন।
                         <?php elseif ($ap['kyc'] === 'Rejected'): ?>নতুন টিচার আবেদন · Teacher Verification: <b>Rejected</b> — নতুন Teacher Verification জমা দিয়ে Approve না হওয়া পর্যন্ত Accept করা যাবে না। <a href="/Admin/Kyc?k=teacher&amp;s=all">Teacher Verification দেখুন</a>
@@ -188,8 +211,10 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
                         <?php $blockAcc = (($ap = $apps[(int)$p->Id] ?? null) && $ap['req'] === 'Pending' && !in_array($ap['kyc'], ['Approved', 'None'], true)) || in_array(($ViewBag->StuKyc ?? [])[(int)$p->Id] ?? 'None', ['Pending', 'Rejected'], true); ?>
                         <button type="button" class="ap-btn ok" data-ap="approve" data-id="<?= (int)$p->Id ?>"<?= $blockAcc ? ' disabled title="আগে Teacher Verification Approve করুন"' : '' ?>><i class="fas fa-check"></i> Accept</button>
                         <button type="button" class="ap-btn no" data-ap="reject" data-id="<?= (int)$p->Id ?>"><i class="fas fa-times"></i> Reject</button>
+                    <?php elseif ($p->Status === 'Approved' && (string)$p->MethodName === 'EPS'): ?>
+                        <span style="font-size:12.5px;color:#166534;font-weight:700;"><i class="fas fa-bolt"></i> EPS — নিজে থেকে চালু হয়েছে: <?= e($fmt($p->ReviewedAt)) ?></span>
                     <?php else: ?>
-                        <span style="font-size:12.5px;color:#64748B;"><i class="far fa-clock"></i> যাচাই: <?= e($fmt($p->ReviewedAt)) ?></span>
+                        <span style="font-size:12.5px;color:#64748B;"><i class="far fa-clock"></i> <?= $p->Status === 'Approved' ? 'চালু হয়েছে' : 'যাচাই' ?>: <?= e($fmt($p->ReviewedAt)) ?></span>
                         <?php if ($p->Status === 'Rejected'): ?><button type="button" class="ap-btn del" data-ap="delete" data-id="<?= (int)$p->Id ?>"><i class="fas fa-trash"></i> Delete</button><?php endif; ?>
                     <?php endif; ?>
                 </div>
@@ -236,6 +261,33 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
         } catch (x) { alert('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।'); b.disabled = false; }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.hidden = true; });
+    // ===== বাছাই করে হিস্টোরি ডিলিট =====
+    var all = document.getElementById('apAll'), delBtn = document.getElementById('apDelSel'), nEl = document.getElementById('apN');
+    if (all) {
+        var bn = function (n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); };
+        var visible = function (i) { var it = i.closest('.ap-item'); return it && it.offsetParent !== null; };
+        var picks = function () { return Array.prototype.filter.call(document.querySelectorAll('.ap-pick'), function (i) { return i.checked; }); };
+        var sync = function () {
+            var p = picks(); nEl.textContent = bn(p.length) + 'টা বাছাই করা'; delBtn.disabled = !p.length;
+            document.querySelectorAll('.ap-pick').forEach(function (i) { i.closest('.ap-item').classList.toggle('picked', i.checked); });
+            var vis = Array.prototype.filter.call(document.querySelectorAll('.ap-pick'), visible);
+            all.checked = vis.length > 0 && vis.every(function (i) { return i.checked; });
+        };
+        document.addEventListener('change', function (e) { if (e.target.classList.contains('ap-pick')) sync(); });
+        all.addEventListener('change', function () { document.querySelectorAll('.ap-pick').forEach(function (i) { if (visible(i)) i.checked = all.checked; }); sync(); });
+        delBtn.addEventListener('click', async function () {
+            var ids = picks().map(function (i) { return i.value; });
+            if (!ids.length) return;
+            if (!confirm(bn(ids.length) + 'টা পেমেন্টের হিস্টোরি (আর রিসিট) মুছে ফেলবেন? এটা আর ফেরত আনা যাবে না।\n\nইউজারের চালু প্যাকেজ বন্ধ হবে না — শুধু হিস্টোরি থেকে মুছে যাবে।')) return;
+            delBtn.disabled = true;
+            try {
+                var d = await post('/Admin/DeletePayments', { ids: ids.join(',') });
+                if (!d.success) { alert(d.message || 'মুছে ফেলা যায়নি।'); delBtn.disabled = false; return; }
+                location.reload();
+            } catch (x) { alert('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।'); delBtn.disabled = false; }
+        });
+        sync();
+    }
 })();
 </script>
 <?php section_end(); ?>

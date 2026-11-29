@@ -98,7 +98,7 @@ $post = $ViewBag->Post;
         }
 
             .ap-post-meta span i {
-                color: #028EA5;
+                color: #03758A;
                 font-size: 13px;
             }
 
@@ -124,7 +124,7 @@ $post = $ViewBag->Post;
 
         .ap-form-header i {
             font-size: 20px;
-            color: #028EA5;
+            color: #03758A;
         }
 
         .ap-form-header h3 {
@@ -190,14 +190,14 @@ $post = $ViewBag->Post;
 
         .ap-field .hint {
             font-size: 12px;
-            color: #7A8CA0;
+            color: #5E6B7D;
             margin-top: 6px;
             display: block;
             line-height: 1.5;
         }
 
             .ap-field .hint i {
-                color: #028EA5;
+                color: #03758A;
                 margin-right: 3px;
             }
 
@@ -246,7 +246,7 @@ $post = $ViewBag->Post;
         width: 100%;
         padding: 15px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 12px;
         font-weight: 700;
@@ -261,8 +261,7 @@ $post = $ViewBag->Post;
     }
 
         .ap-btn-submit:hover {
-            background: #0099D6;
-            transform: translateY(-2px);
+            background: #0099D6; 
             box-shadow: 0 8px 20px rgba(2,184,245,0.25);
         }
 
@@ -528,7 +527,7 @@ $post = $ViewBag->Post;
                      COVER NOTE
                      ====================== -->
                 <div class="ap-field">
-                    <label>Cover Note <span style="color:#7A8CA0; font-weight:400;">(Optional)</span></label>
+                    <label>Cover Note <span style="color:#5E6B7D; font-weight:400;">(Optional)</span></label>
                     <textarea name="CoverNote" id="CoverNote" rows="4"
                               placeholder="আপনার অভিজ্ঞতা, qualification, বা অন্য কোনো তথ্য সংক্ষেপে লিখুন..."><?= e($Model->CoverNote) ?></textarea>
                     <span class="hint">

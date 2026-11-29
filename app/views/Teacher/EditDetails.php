@@ -11,7 +11,7 @@ $me = (int)current_user_id();
     .ted .acts { display: flex; gap: 12px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
     .ted .acts a, .ted .acts button { height: 46px; padding: 0 24px; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: none; cursor: pointer; font-family: inherit; }
     .ted .acts a { background: #F1F5F9; color: #334155; }
-    .ted .acts button { background: #00CFFF; color: #fff; }
+    .ted .acts button { background: #00CFFF; color: #08224A; }
     .ted .acts button:hover { background: #00B5E0; }
     @media (max-width: 640px) { .ted { padding: 18px 14px; border-radius: 0; } }
 </style>

@@ -63,7 +63,7 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
     .cd-foot { display: flex; justify-content: flex-end; margin-top: 18px; }
     .cd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 6px; border: none; cursor: pointer;
         background: #1E293B; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s, transform .15s; font-family: inherit; }
-    .cd-btn:hover { background: #0F172A; color: #fff; transform: translateY(-1px); }
+    .cd-btn:hover { background: #0F172A; color: #fff;  }
     .cd-btn.sky { background: #02B8F5; } .cd-btn.sky:hover { background: #0099D6; }
 
     /* ===== সেকশন শিরোনাম + ক্যারোসেল ===== */
@@ -91,7 +91,7 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
     .cd-tutor b { font-size: 16px; color: #1E293B; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cd-tutor small { display: block; color: #64748B; font-size: 12.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
     .cd-tutor .loc { color: #475569; font-size: 12.5px; margin-top: 6px; }
-    .cd-tutor .loc i { color: #02B8F5; margin-right: 4px; }
+    .cd-tutor .loc i { color: #0277B6; margin-right: 4px; }
     .cd-tutor .stars { color: #F5A623; font-size: 12px; margin-top: 4px; }
     .cd-see { display: block; background: #1E293B; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px; transition: background .2s; }
     .cd-see:hover { background: #0F172A; color: #fff; }
@@ -102,7 +102,7 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
     .cd-cta { margin-top: 56px; background: #fff; border: 1px solid #E3E9F1; border-radius: 10px; padding: 28px 22px; text-align: center; box-shadow: 0 2px 10px rgba(15,27,45,.05); }
     .cd-cta .cd-btn { height: 46px; padding: 0 30px; border-radius: 999px; font-size: 15px; }
     .cd-cta p { margin: 16px auto 0; max-width: 720px; border: 1px solid #E3E9F1; border-radius: 6px; padding: 10px 14px; color: #475569; font-size: 14px; }
-    .cd-cta p a { color: #028EA5; font-weight: 600; }
+    .cd-cta p a { color: #03758A; font-weight: 600; }
     .cd-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: #08224A; color: #fff; padding: 11px 18px; border-radius: 10px;
         font-size: 14px; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 3000; }
     .cd-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -198,7 +198,7 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
                 <div class="cd-nav" data-nav hidden><button type="button" data-dir="-1" aria-label="Previous"><i class="fas fa-chevron-left"></i></button><button type="button" data-dir="1" aria-label="Next"><i class="fas fa-chevron-right"></i></button></div>
             <?php else: ?>
                 <div class="cd-empty"><i class="fas fa-chalkboard-user"></i>এই ক্যাটাগরিতে এখনো কোনো টিউটর যুক্ত হননি।<br>
-                    <a href="<?= e($hireHref) ?>" style="color:#028EA5;font-weight:600;">আপনার প্রয়োজন পোস্ট করুন</a> — উপযুক্ত টিউটররা আপনার সাথে যোগাযোগ করবেন।</div>
+                    <a href="<?= e($hireHref) ?>" style="color:#03758A;font-weight:600;">আপনার প্রয়োজন পোস্ট করুন</a> — উপযুক্ত টিউটররা আপনার সাথে যোগাযোগ করবেন।</div>
             <?php endif; ?>
         </section>
 

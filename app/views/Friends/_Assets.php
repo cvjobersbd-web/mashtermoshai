@@ -38,7 +38,7 @@
         content: ''; position: absolute; inset: 0 0 auto 0; height: 58px;
         background: linear-gradient(135deg, #E3F6FD 0%, #F5FBFF 100%);
     }
-    .fr-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(8,34,74,.09); }
+    .fr-card:hover {  box-shadow: 0 10px 26px rgba(8,34,74,.09); }
     .fr-card.fr-gone { opacity: 0; transform: scale(.96); }
     .fr-card-link { display: flex; flex-direction: column; align-items: center; text-decoration: none; position: relative; min-width: 0; max-width: 100%; }
     .fr-avatar {
@@ -53,7 +53,7 @@
         margin-top: 10px; font-size: 15.5px; font-weight: 700; color: var(--fr-navy);
         max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .fr-card-link:hover .fr-name { color: #028EA5; }
+    .fr-card-link:hover .fr-name { color: #03758A; }
     .fr-role {
         margin-top: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
         padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;
@@ -61,8 +61,8 @@
     .fr-role.teacher { background: #E7F8EF; color: #157347; }
     .fr-role.student { background: #E3F2FD; color: #1565C0; }
     .fr-sub { margin-top: 8px; font-size: 12.5px; color: var(--fr-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fr-meta { margin-top: 4px; font-size: 12px; color: #7A8CA0; min-height: 18px; }
-    .fr-meta i { color: #028EA5; margin-right: 3px; }
+    .fr-meta { margin-top: 4px; font-size: 12px; color: #5E6B7D; min-height: 18px; }
+    .fr-meta i { color: #03758A; margin-right: 3px; }
     .fr-actions { margin-top: 14px; display: flex; gap: 8px; width: 100%; }
     .fr-actions > * { flex: 1 1 0; min-width: 0; }
 
@@ -76,7 +76,7 @@
         background: var(--fr-ice); color: #7FBCD6; font-size: 30px;
     }
     .fr-empty h5 { color: var(--fr-navy); font-weight: 700; margin: 0 0 6px; }
-    .fr-empty p { color: #7A8CA0; font-size: 14px; margin: 0 auto; max-width: 420px; }
+    .fr-empty p { color: #5E6B7D; font-size: 14px; margin: 0 auto; max-width: 420px; }
     .fr-empty-btn { margin-top: 18px; }
 
     /* ===== Toast ===== */

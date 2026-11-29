@@ -29,7 +29,7 @@ $qs = fn(array $o) => '/Admin/ActivityLog?' . http_build_query(array_filter(arra
 <?php partial('Shared/_AdminSidebar'); ?>
 <div class="admin-main-content">
     <div class="al-head">
-        <h2><i class="fas fa-clock-rotate-left me-2" style="color:#1D7FE5;"></i>Activity Log</h2>
+        <h2><i class="fas fa-clock-rotate-left me-2" style="color:#1A6FD8;"></i>Activity Log</h2>
         <p>কোন অ্যাডমিন কখন কী পরিবর্তন করেছেন — পেমেন্ট Approve, প্যাকেজের দাম বদল, ইউজার বন্ধ ইত্যাদি সব এখানে থাকে।</p>
     </div>
     <form class="al-filter" method="get" action="/Admin/ActivityLog">

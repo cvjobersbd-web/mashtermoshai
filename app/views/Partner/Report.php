@@ -18,7 +18,7 @@ $nf = !empty($ViewBag->NotFound);
     .rp-btn.ghost { background: #F1F5F9; color: #334155; }
     .rp-nf { max-width: 520px; margin: 60px auto; text-align: center; background: #fff; border-radius: 18px; padding: 36px 24px; box-shadow: 0 4px 16px rgba(0,0,0,.06); color: #475569; }
     .rp-nf i { font-size: 40px; color: #CBD5E1; margin-bottom: 12px; display: block; }
-    .rp-note { color: #94A3B8; font-size: 12.5px; text-align: center; margin-top: 8px; }
+    .rp-note { color: #6B7280; font-size: 12.5px; text-align: center; margin-top: 8px; }
 </style>
 <?php if ($nf): ?>
     <div class="rp"><div class="rp-nf"><i class="fas fa-link-slash"></i><h2 style="font-size:20px;color:#0F172A;">রিপোর্ট লিংকটি কাজ করছে না</h2><p>লিংকটি ভুল অথবা পরিবর্তন করা হয়েছে। নতুন লিংকের জন্য মাষ্টার মশাই এর সাথে যোগাযোগ করুন।</p></div></div>

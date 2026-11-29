@@ -30,7 +30,7 @@ $baseQs = function (array $over) use ($subject, $q, $tab) {
 <?php partial('Feed/_Styles'); ?>
 <style>
     .efp { background: #F0F3F8; min-height: 80vh; padding: 0 0 60px; }
-    .efp-hero { background: radial-gradient(circle at 85% 0%, rgba(2,184,245,.35), transparent 45%), linear-gradient(120deg, #08224A 0%, #134856 70%, #0F6E86 100%); color: #fff; padding: 30px 0 34px; }
+    .efp-hero { background: #0B2E52; color: #fff; padding: 30px 0 34px; }
     .efp-wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
     .efp-hero h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(26px, 3.6vw, 38px); font-weight: 700; color: #fff; display: flex; gap: 12px; align-items: center; }
     .efp-hero p { margin: 8px 0 0; opacity: .88; font-size: 15px; max-width: 680px; }
@@ -51,9 +51,9 @@ $baseQs = function (array $over) use ($subject, $q, $tab) {
     /* ডান পাশ */
     .efp-side { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 16px; }
     .efs { background: #fff; border: 1px solid #E3E9F1; border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 12px rgba(15,27,45,.05); }
-    .efs h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: #08224A; display: flex; gap: 8px; align-items: center; }
+    .efs h2, .efs h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: #08224A; display: flex; gap: 8px; align-items: center; }
     .efs form { position: relative; }
-    .efs form i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; }
+    .efs form i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #6B7280; font-size: 13px; }
     .efs input { width: 100%; height: 40px; border: 1px solid #DCE5EF; border-radius: 10px; padding: 0 12px 0 34px; font-size: 14px; outline: none; font-family: inherit; }
     .efs input:focus { border-color: #02B8F5; }
     .efs-chips { display: flex; gap: 7px; flex-wrap: wrap; }
@@ -128,12 +128,12 @@ $baseQs = function (array $over) use ($subject, $q, $tab) {
 
             <aside class="efp-side">
                 <div class="efs">
-                    <h3><i class="fas fa-magnifying-glass" style="color:#02B8F5;"></i> খুঁজুন</h3>
+                    <h2><i class="fas fa-magnifying-glass" style="color:#02B8F5;"></i> খুঁজুন</h2>
                     <form action="/Feed" method="get" role="search"><i class="fas fa-magnifying-glass"></i><input type="search" name="q" value="<?= e($q) ?>" maxlength="60" placeholder="বিষয়, লেখা বা নাম..." aria-label="Feed খুঁজুন" /></form>
                 </div>
                 <?php if ($subjects): ?>
                     <div class="efs">
-                        <h3><i class="fas fa-book-open" style="color:#22C55E;"></i> বিষয় অনুযায়ী</h3>
+                        <h2><i class="fas fa-book-open" style="color:#22C55E;"></i> বিষয় অনুযায়ী</h2>
                         <div class="efs-chips">
                             <a href="/Feed" class="<?= $subject === '' && $tab === 'all' ? 'on' : '' ?>">All</a>
                             <?php foreach ($subjects as $s): ?><a href="/Feed?subject=<?= rawurlencode($s) ?>" class="<?= $s === $subject ? 'on' : '' ?>"><?= e($s) ?></a><?php endforeach; ?>
@@ -141,7 +141,7 @@ $baseQs = function (array $over) use ($subject, $q, $tab) {
                     </div>
                 <?php endif; ?>
                 <div class="efs">
-                    <h3><i class="fas fa-circle-info" style="color:#F5A623;"></i> কীভাবে কাজ করে</h3>
+                    <h2><i class="fas fa-circle-info" style="color:#F5A623;"></i> কীভাবে কাজ করে</h2>
                     <ol>
                         <li><?= $isAdmin ? 'লেখা, ছবি, ভিডিও, YouTube বা Facebook ভিডিওর লিংক দিয়ে পোস্ট করুন।' : 'লেখা আর ছবি দিয়ে পোস্ট করুন।' ?></li>
                         <li>অ্যাডমিন পোস্টটি রিভিউ করবেন।</li>
@@ -149,7 +149,7 @@ $baseQs = function (array $over) use ($subject, $q, $tab) {
                     </ol>
                 </div>
                 <div class="efs">
-                    <h3><i class="fas fa-shield-halved" style="color:#1D63E0;"></i> পোস্টের নিয়ম</h3>
+                    <h2><i class="fas fa-shield-halved" style="color:#1D63E0;"></i> পোস্টের নিয়ম</h2>
                     <ul>
                         <li><i class="fas fa-check" style="color:#22C55E;"></i>নোট, টিপস, প্রশ্ন সমাধান, শিক্ষামূলক ভিডিও</li>
                         <li><i class="fas fa-check" style="color:#22C55E;"></i>নিজের তৈরি বা শেয়ার করার অনুমতি আছে এমন কনটেন্ট</li>

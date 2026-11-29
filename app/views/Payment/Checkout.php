@@ -10,10 +10,15 @@ $methods = $ViewBag->Methods ?? [];
 $block = $ViewBag->BlockReason;
 $pending = (int)($ViewBag->PendingCount ?? 0);
 $today = date('Y-m-d');
+// EPS অনলাইন পেমেন্ট — config এ চালু থাকলেই দেখায়
+$epsOn = (function () { try { require_once APP_ROOT . '/app/core/Eps.php'; return Eps::availableFor(current_user_id() === null ? null : (int)current_user_id()); } catch (Throwable $e) { return false; } })();
+// EPS চালু থাকলে শুধু EPS — নিজে টাকা পাঠিয়ে রিসিট জমা দেওয়ার মেথড (bKash / Nagad / Rocket / Upay এজেন্ট, Bank Transfer) দেখায় না।
+// EPS বন্ধ থাকলে (বা এই ইউজারের জন্য চালু না থাকলে) আগের মতো এগুলো দেখায়, যাতে পেমেন্ট আটকে না যায়।
+if ($epsOn) $methods = [];
 $jsMethods = array_map(function ($m) {
     return ['id' => $m->Id, 'name' => $m->Name, 'kind' => $m->Kind, 'txnRequired' => $m->TxnRequired, 'instructions' => (string)$m->Instructions,
         'logo' => (string)($m->LogoUrl ?? ''), 'color' => (string)$m->Color,
-        'accounts' => array_map(fn($a) => ['id' => $a->Id, 'title' => $a->Title, 'accountName' => (string)$a->AccountName, 'accountNumber' => (string)$a->AccountNumber,
+        'accounts' => array_map(fn($a) => ['id' => $a->Id, 'title' => $a->Title, 'accountName' => (string)$a->AccountName, 'accountNumber' => (string)$a->AccountNumber, 'mobile' => (string)($a->MobileNumber ?? ''),
             'bankName' => (string)$a->BankName, 'branch' => (string)$a->Branch, 'routing' => (string)$a->RoutingNumber, 'accountType' => (string)$a->AccountType,
             'qr' => (string)$a->QrImageUrl], $m->Accounts)];
 }, $methods);
@@ -22,7 +27,7 @@ $jsMethods = array_map(function ($m) {
 <style>
     .co-wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 60px; }
     .co-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: #475569; text-decoration: none; margin-bottom: 14px; }
-    .co-back:hover { color: #1D7FE5; }
+    .co-back:hover { color: #1A6FD8; }
     .co-h1 { font-size: clamp(22px, 3vw, 28px); font-weight: 800; color: #08224A; margin: 0 0 4px; }
     .co-lead { color: #64748B; font-size: 14.5px; margin: 0 0 20px; }
     .co-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
@@ -49,13 +54,13 @@ $jsMethods = array_map(function ($m) {
     .co-bal-res { margin-top: 10px; font-size: 14px; color: #0F172A; font-weight: 600; }
     .co-bal-res b { color: #15803D; font-size: 16px; }
     .co-step { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 16.5px; font-weight: 800; color: #08224A; }
-    .co-step b { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .co-step b { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
     .co-methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .co-m { position: relative; border: 2px solid #E2E8F0; background: #fff; border-radius: 14px; padding: 14px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 70px; transition: border-color .2s, box-shadow .2s, transform .15s; }
     .co-m:hover { border-color: #9EC2FA; }
-    .co-m.on { border-color: #1D7FE5; box-shadow: 0 0 0 4px rgba(29,127,229,.12); }
-    .co-m.on::after { content: '\f00c'; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free'; font-weight: 900; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #1D7FE5; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .co-m.on { border-color: #1A6FD8; box-shadow: 0 0 0 4px rgba(29,127,229,.12); }
+    .co-m.on::after { content: '\f00c'; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free'; font-weight: 900; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #1A6FD8; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 
     /* এজেন্ট নম্বর (Cash Out) ওয়ালেট */
     .co-methods.has-agent { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -64,8 +69,8 @@ $jsMethods = array_map(function ($m) {
     .co-m.agent .lg img { height: 100%; width: auto; max-width: 130px; object-fit: contain; }
     .co-m.agent .num { font-size: 15.5px; font-weight: 800; color: #0F172A; letter-spacing: .3px; font-family: var(--font-heading); }
     .co-m.agent small { font-size: 12px; color: #64748B; margin-top: -6px; }
-    .co-m.agent.on { border-color: var(--wc, #1D7FE5); background: color-mix(in srgb, var(--wc, #1D7FE5) 7%, #fff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wc, #1D7FE5) 14%, transparent); }
-    .co-m.agent.on::after { background: var(--wc, #1D7FE5); }
+    .co-m.agent.on { border-color: var(--wc, #1A6FD8); background: color-mix(in srgb, var(--wc, #1A6FD8) 7%, #fff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wc, #1A6FD8) 14%, transparent); }
+    .co-m.agent.on::after { background: var(--wc, #1A6FD8); }
     .co-m.plain { grid-column: span 2; min-height: 64px; }
     .co-agent { border-radius: 16px; padding: 18px; background: #FBF7F3; border: 1px solid #EFE3D6; }
     .co-agent .lg img { height: 34px; width: auto; max-width: 150px; object-fit: contain; display: block; }
@@ -82,11 +87,11 @@ $jsMethods = array_map(function ($m) {
     .co-qr-img { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; border: 1px solid #DCECF5; background: #fff; padding: 8px; cursor: zoom-in; overflow: hidden; }
     .co-qr-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .co-qr-acts { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
-    .co-qr-acts a, .co-qr-acts button { font-size: 12.5px; font-weight: 700; color: #1D7FE5; background: #EFF6FF; border: none; border-radius: 9px; padding: 7px 12px; text-decoration: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-    .co-noqr { padding: 30px 12px; border: 2px dashed #DCECF5; border-radius: 16px; color: #94A3B8; font-size: 13px; }
+    .co-qr-acts a, .co-qr-acts button { font-size: 12.5px; font-weight: 700; color: #1A6FD8; background: #EFF6FF; border: none; border-radius: 9px; padding: 7px 12px; text-decoration: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .co-noqr { padding: 30px 12px; border: 2px dashed #DCECF5; border-radius: 16px; color: #6B7280; font-size: 13px; }
     .co-accsel { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .co-accsel button { border: 1.5px solid #DCECF5; background: #fff; border-radius: 30px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
-    .co-accsel button.on { border-color: #1D7FE5; background: #EFF6FF; color: #1D7FE5; }
+    .co-accsel button.on { border-color: #1A6FD8; background: #EFF6FF; color: #1A6FD8; }
     .co-amount { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #08224A, #134856); color: #fff; margin-bottom: 12px; }
     .co-amount small { display: block; font-size: 12px; color: #CFF2FC; }
     .co-amount b { font-size: 26px; font-weight: 800; font-family: var(--font-heading); }
@@ -106,17 +111,17 @@ $jsMethods = array_map(function ($m) {
     .co-f label .req { color: #DC2626; }
     .co-f input[type=text], .co-f input[type=date], .co-f textarea { width: 100%; border: 1.5px solid #DCECF5; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; outline: none; background: #F8FBFE; font-family: inherit; }
     .co-f .co-sel { width: 100%; border: 1.5px solid #DCECF5; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; outline: none; background: #F8FBFE; font-family: inherit; cursor: pointer; }
-    .co-f .co-sel:focus { border-color: #1D7FE5; background: #fff; }
+    .co-f .co-sel:focus { border-color: #1A6FD8; background: #fff; }
     .co-f .bad .co-sel { border-color: #DC2626 !important; }
     .co-f input[hidden] { display: none; }
-    .co-f input:focus, .co-f textarea:focus { border-color: #1D7FE5; background: #fff; box-shadow: 0 0 0 3px rgba(29,127,229,.10); }
+    .co-f input:focus, .co-f textarea:focus { border-color: #1A6FD8; background: #fff; box-shadow: 0 0 0 3px rgba(29,127,229,.10); }
     .co-f .bad input, .co-f .bad .co-drop { border-color: #DC2626 !important; }
     .co-f textarea { min-height: 80px; resize: vertical; }
     .co-hint { margin-top: 6px; font-size: 12.5px; color: #64748B; line-height: 1.55; }
     .co-hint.warn { color: #9A5B00; background: #FFF8E6; border-radius: 9px; padding: 7px 10px; }
     .co-f .co-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 130px; border: 2px dashed #B9D6E6; border-radius: 14px; background: #F8FBFE; cursor: pointer; text-align: center; padding: 14px; transition: border-color .2s, background .2s; }
-    .co-drop:hover, .co-drop.drag { border-color: #1D7FE5; background: #EFF6FF; }
-    .co-drop i.big { font-size: 28px; color: #1D7FE5; }
+    .co-drop:hover, .co-drop.drag { border-color: #1A6FD8; background: #EFF6FF; }
+    .co-drop i.big { font-size: 28px; color: #1A6FD8; }
     .co-drop b { font-size: 14px; color: #08224A; }
     .co-drop small { color: #64748B; font-size: 12.5px; }
     .co-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -128,26 +133,37 @@ $jsMethods = array_map(function ($m) {
     .co-prev button { border: none; background: #FEF2F2; color: #DC2626; border-radius: 9px; padding: 7px 11px; cursor: pointer; font-weight: 700; font-size: 12.5px; }
     .co-err { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: #FEF2F2; color: #B91C1C; font-size: 13.5px; font-weight: 600; }
     .co-err.show { display: block; }
-    .co-submit { margin-top: 18px; width: 100%; border: none; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #1D7FE5, #02B8F5); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 10px 24px rgba(29,127,229,.25); }
+    .co-submit { margin-top: 18px; width: 100%; border: none; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #1A6FD8, #02B8F5); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 10px 24px rgba(29,127,229,.25); }
     .co-submit:disabled { opacity: .65; cursor: default; }
+    .co-agree { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: #64748B; } .co-agree a { color: #0284C7; font-weight: 700; }
 
     .co-sum { position: sticky; top: 96px; }
     .co-sum h3 { font-size: 15px; font-weight: 800; color: #08224A; margin: 0 0 12px; }
     .co-pkg { padding: 14px; border-radius: 14px; background: #F5F9FF; border: 1px solid #DCE9FB; }
-    .co-pkg .aud { font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #1D7FE5; }
+    .co-pkg .aud { font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #1A6FD8; }
     .co-pkg .nm { font-size: 19px; font-weight: 800; color: #08224A; margin-top: 2px; }
     .co-pkg .du { font-size: 13px; color: #64748B; margin-top: 2px; }
     .co-line { display: flex; justify-content: space-between; font-size: 14px; color: #475569; padding: 10px 0; border-bottom: 1px dashed #E2E8F0; }
     .co-line.tot { border: none; font-size: 16px; color: #08224A; font-weight: 800; }
-    .co-line s { color: #94A3B8; }
+    .co-line s { color: #6B7280; }
     .co-how { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
     .co-how li { display: flex; gap: 10px; font-size: 13px; color: #475569; line-height: 1.5; }
-    .co-how li i { color: #1D7FE5; width: 16px; margin-top: 3px; }
+    .co-how li i { color: #1A6FD8; width: 16px; margin-top: 3px; }
     .co-alert { padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.6; display: flex; gap: 10px; margin-bottom: 16px; }
     .co-alert.warn { background: #FFF8E6; border: 1px solid #F8E1A5; color: #7A4B00; }
     .co-alert.info { background: #EFF6FF; border: 1px solid #CFE0FB; color: #1E3A8A; }
     .co-alert a { font-weight: 700; }
 
+    .co-eps { display: block; width: 100%; border: 2px solid #E2E8F0; background: #fff; border-radius: 16px; padding: 12px 14px 12px; cursor: pointer; text-align: left; position: relative; font-family: inherit; transition: border-color .2s, box-shadow .2s; }
+    .co-eps:hover { border-color: #9EC2FA; }
+    .co-eps.on { border-color: #15803D; box-shadow: 0 0 0 4px rgba(21,128,61,.12); }
+    .co-eps.on::after { content: '\f00c'; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free'; font-weight: 900; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #15803D; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .co-eps img { display: block; width: 100%; max-width: 520px; height: auto; }
+    .co-eps span { display: block; margin-top: 8px; font-size: 13px; color: #334155; font-weight: 600; line-height: 1.5; }
+    .co-eps span b { color: #15803D; }
+    .co-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #6B7280; font-size: 12.5px; font-weight: 700; }
+    .co-or::before, .co-or::after { content: ''; flex: 1; height: 1px; background: #E2E8F0; }
+    .co-how[hidden] { display: none; }
     .co-lb { position: fixed; inset: 0; z-index: 3000; background: rgba(2,6,23,.82); display: flex; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; }
     .co-lb[hidden] { display: none; }
     .co-lb img { max-width: min(520px, 100%); max-height: 90vh; border-radius: 16px; background: #fff; padding: 10px; }
@@ -183,7 +199,7 @@ $jsMethods = array_map(function ($m) {
 
     <div class="co-grid">
         <div>
-            <?php if (!$methods): ?>
+            <?php if (!$methods && !$epsOn): ?>
                 <div class="co-card" style="text-align:center;color:#64748B;"><i class="fas fa-wallet fa-2x"></i><p style="margin:10px 0 0;">এখনো কোনো পেমেন্ট মেথড যোগ করা হয়নি। Helpdesk-এ যোগাযোগ করুন।</p></div>
             <?php else: ?>
             <form id="coForm" novalidate>
@@ -216,19 +232,28 @@ $jsMethods = array_map(function ($m) {
 
                 <div class="co-card">
                     <h2 class="co-step"><b>1</b> পেমেন্ট মেথড বাছাই করুন</h2>
+                    <?php if ($epsOn): ?>
+                    <button type="button" class="co-eps" id="coEpsBtn" role="radio" aria-checked="false">
+                        <img src="/uploads/eps/pay-with-eps.png" alt="Pay with EPS — Visa, Mastercard, American Express, bKash, Nagad, Rocket ও আরও" width="900" height="155" />
+                        <span>কার্ড, bKash, Nagad, Rocket সহ অনলাইনে পেমেন্ট — <b>সাথে সাথে যাচাই, রিসিট বা Transaction ID লাগবে না</b></span>
+                    </button>
+                    <?php if ($methods): ?><div class="co-or">অথবা নিজে টাকা পাঠিয়ে রিসিট জমা দিন</div><?php endif; ?>
+                    <?php endif; ?>
+                    <?php if ($methods): ?>
                     <?php $hasAgent = (bool)array_filter($methods, fn($m) => $m->Kind === 'agent'); ?>
                     <div class="co-methods<?= $hasAgent ? ' has-agent' : '' ?>" role="radiogroup" aria-label="Payment method">
                         <?php foreach ($methods as $i => $m): $acc0 = $m->Accounts[0] ?? null; ?>
                             <?php if ($m->Kind === 'agent'): ?>
                                 <button type="button" class="co-m agent" style="--wc:<?= e($m->Color) ?>;" role="radio" aria-checked="false" data-method="<?= (int)$m->Id ?>" title="<?= e($m->Name) ?>">
                                     <span class="lg"><?php if (!is_blank($m->LogoUrl ?? null)): ?><img src="<?= e($m->LogoUrl) ?>" alt="<?= e($m->Name) ?>" loading="lazy" onerror="this.parentNode.innerHTML='<?= e(addslashes(strip_tags($m->Name))) ?>'" /><?php else: ?><?= payment_logo_html($m, 30) ?><?php endif; ?></span>
-                                    <span class="num"><?= e(bn_num((string)($acc0->AccountNumber ?? ''))) ?></span><small>এজেন্ট নম্বর</small>
+                                    <span class="num"><?= e((string)($acc0->AccountNumber ?? '')) ?></span><small>এজেন্ট নম্বর</small>
                                 </button>
                             <?php else: ?>
                                 <button type="button" class="co-m<?= $hasAgent ? ' plain' : '' ?>" role="radio" aria-checked="false" data-method="<?= (int)$m->Id ?>" title="<?= e($m->Name) ?>"><?= payment_logo_html($m, 36) ?><?= $hasAgent && $m->Kind === 'bank' ? '<small style="margin-left:10px;color:#64748B;font-size:12.5px;">QR স্ক্যান করে</small>' : '' ?></button>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="co-card" id="coPayCard" hidden>
@@ -247,7 +272,7 @@ $jsMethods = array_map(function ($m) {
                 </div>
 
                 <div class="co-card" id="coDetails" hidden>
-                    <h2 class="co-step"><b>3</b> Payment details</h2>
+                    <h2 class="co-step"><b id="coDetNum">3</b> Payment details</h2>
                     <div class="co-f">
                         <div class="full" data-f="txnId">
                             <label for="coTxn">Transaction ID<span class="req" id="coTxnReq">*</span></label>
@@ -276,7 +301,7 @@ $jsMethods = array_map(function ($m) {
                         <?php $refOpts = $ViewBag->RefOptions ?? []; [$rk, $rn] = $ViewBag->RefSel ?? ['', '']; if (!isset($refOpts[$rk])) { $rk = ''; $rn = ''; } ?>
                         <?php if ($refOpts): ?>
                         <div class="full" data-f="reference">
-                            <label for="coRef">কোথা থেকে জেনে কিনছেন? <span style="font-weight:500;color:#94A3B8;">(ঐচ্ছিক)</span></label>
+                            <label for="coRef">কোথা থেকে জেনে কিনছেন? <span style="font-weight:500;color:#6B7280;">(ঐচ্ছিক)</span></label>
                             <select id="coRef" name="reference" class="co-sel">
                                 <option value="">— বাছাই করুন (ঐচ্ছিক) —</option>
                                 <?php foreach ($refOpts as $k => $o): ?><option value="<?= e($k) ?>"<?= $rk === $k ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?>
@@ -286,7 +311,7 @@ $jsMethods = array_map(function ($m) {
                         <?php $rfOn = false; try { $rfOn = db()->ReferralSettings()['enabled'] && (int)$pkg->Price > 0 && empty($pkg->IsApply); } catch (Throwable $e) { } ?>
                         <?php if ($rfOn): $preCode = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)input_str('code', ''))); ?>
                         <div class="full" data-f="refCode">
-                            <label for="coRefCode"><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল কোড <span style="font-weight:500;color:#94A3B8;">(ঐচ্ছিক)</span></label>
+                            <label for="coRefCode"><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল কোড <span style="font-weight:500;color:#6B7280;">(ঐচ্ছিক)</span></label>
                             <input type="text" id="coRefCode" name="refCode" maxlength="14" autocomplete="off" placeholder="কেউ কোড দিয়ে থাকলে লিখুন — যেমন MM7K2QXA" value="<?= e($preCode) ?>" style="text-transform:uppercase;letter-spacing:.5px;" />
                             <div class="co-hint" id="coRefMsg"><i class="fas fa-info-circle"></i> যে আপনাকে কোড দিয়েছে, পেমেন্ট Accept হলে সে বোনাস পাবে। আপনার দামে কোনো পরিবর্তন হবে না।</div>
                         </div>
@@ -298,6 +323,7 @@ $jsMethods = array_map(function ($m) {
                     </div>
                     <div class="co-err" id="coErr" role="alert"></div>
                     <button type="submit" class="co-submit" id="coSubmit"<?= $block ? ' disabled' : '' ?>><i class="fas fa-paper-plane"></i> Submit payment request</button>
+                    <p class="co-agree"><?= t('পেমেন্ট করে আপনি আমাদের <a href="/Home/Terms" target="_blank">শর্তাবলি</a> আর <a href="/Home/Refund" target="_blank">রিফান্ড নীতি</a> মেনে নিচ্ছেন।', 'By paying you agree to the <a href="/Home/Terms" target="_blank">Terms</a> and the <a href="/Home/Refund" target="_blank">Refund Policy</a>.') ?></p>
                 </div>
             </form>
             <?php endif; ?>
@@ -317,7 +343,14 @@ $jsMethods = array_map(function ($m) {
             <div class="co-line" id="coSumCp" hidden><span><i class="fas fa-ticket" style="color:#7C3AED;"></i> কুপন <b id="coSumCpC"></b></span><span style="color:#157347;" id="coSumCpV"></span></div>
             <div class="co-line" id="coSumDisc" hidden><span><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল ব্যালেন্স থেকে ছাড়</span><span style="color:#157347;" id="coSumDiscV"></span></div>
             <div class="co-line tot"><span id="coSumTotL">মোট</span><span id="coSumTot"><?= e(taka($pkg->Price)) ?></span></div>
-            <ul class="co-how">
+            <?php if ($epsOn): ?>
+            <ul class="co-how" id="coHowEps" hidden>
+                <li><i class="fas fa-lock"></i><span>“Pay with EPS” চাপলে EPS এর নিরাপদ পেমেন্ট পেজ খুলবে</span></li>
+                <li><i class="fas fa-credit-card"></i><span>কার্ড, bKash, Nagad, Rocket বা অন্য যেকোনো মাধ্যমে পরিশোধ করুন</span></li>
+                <li><i class="fas fa-circle-check"></i><span>পেমেন্ট সাথে সাথে যাচাই হয় — অ্যাডমিন Accept করলেই চালু, নোটিফিকেশন পাবেন</span></li>
+            </ul>
+            <?php endif; ?>
+            <ul class="co-how" id="coHowManual">
                 <li><i class="fas fa-mobile-screen-button"></i><span>এজেন্ট নম্বরে Cash Out করে (বা Bank QR স্ক্যান করে) ঠিক <span id="coHowAmt"><?= e(taka($pkg->Price)) ?></span> পাঠান</span></li>
                 <li><i class="fas fa-camera"></i><span>পেমেন্ট সফল হওয়ার স্ক্রিনশট নিন</span></li>
                 <li><i class="fas fa-file-arrow-up"></i><span>যে নম্বর থেকে পাঠিয়েছেন আর স্ক্রিনশট জমা দিন</span></li>
@@ -334,12 +367,33 @@ $jsMethods = array_map(function ($m) {
 (function () {
     var form = document.getElementById('coForm'); if (!form) return;
     var METHODS = <?= js($jsMethods) ?>;
+    var EPS = <?= $epsOn ? 'true' : 'false' ?>, epsMode = false, epsBtn = document.getElementById('coEpsBtn'), subBtn = document.getElementById('coSubmit'), subHtml = subBtn.innerHTML;
     var cur = null, curAcc = null, file = null, AMOUNT = <?= js(taka($pkg->Price)) ?>, PRICE = <?= (int)$pkg->Price ?>, FULL = false;
     function toBn(s) { return String(s).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
     function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+    // EPS বাছাই করলে: টাকা পাঠানোর ধাপ, Transaction ID, তারিখ, রিসিট লাগে না
+    function applyMode() {
+        var hide = FULL || epsMode;
+        ['txnId', 'sender', 'payDate', 'receipt'].forEach(function (f) { var x = form.querySelector('[data-f="' + f + '"]'); if (x) x.style.display = hide ? 'none' : ''; });
+        var dn = document.getElementById('coDetNum'); if (dn) dn.textContent = hide ? '2' : '3';
+        if (epsBtn) { epsBtn.classList.toggle('on', epsMode); epsBtn.setAttribute('aria-checked', epsMode ? 'true' : 'false'); }
+        var he = document.getElementById('coHowEps'), hm = document.getElementById('coHowManual');
+        if (he) { he.hidden = !(epsMode && !FULL); hm.hidden = epsMode && !FULL; }
+        if (!subBtn.disabled) subBtn.innerHTML = epsMode && !FULL ? '<i class="fas fa-lock"></i> Pay with EPS — ' + esc(AMOUNT) : subHtml;
+    }
+    function pickEps() {
+        epsMode = true; cur = null; curAcc = null;
+        document.querySelectorAll('.co-m').forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+        document.getElementById('coMethodId').value = ''; document.getElementById('coAccountId').value = '';
+        document.getElementById('coPayCard').hidden = true; document.getElementById('coDetails').hidden = false;
+        applyMode();
+    }
+    if (epsBtn) epsBtn.addEventListener('click', pickEps);
+
     function pickMethod(id) {
         cur = METHODS.find(function (m) { return m.id === id; }); if (!cur) return;
+        epsMode = false;
         document.querySelectorAll('.co-m').forEach(function (b) { var on = +b.getAttribute('data-method') === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
         document.getElementById('coMethodId').value = id;
         var sel = document.getElementById('coAccSel');
@@ -356,6 +410,7 @@ $jsMethods = array_map(function ($m) {
         document.getElementById('coSenderBox').hidden = !agent;
         document.querySelector('label[for="coTxn"]').firstChild.textContent = agent ? 'Transaction ID (ঐচ্ছিক)' : 'Transaction ID';
         document.getElementById('coPayCard').hidden = false; document.getElementById('coDetails').hidden = false;
+        applyMode();
     }
     function row(label, val) {
         if (!val) return '';
@@ -368,7 +423,7 @@ $jsMethods = array_map(function ($m) {
         var agentBox = document.getElementById('coAgent'), qrBox = document.getElementById('coPayQr');
         if (cur.kind === 'agent') {
             // এজেন্ট নম্বর + ধাপগুলো (অ্যাডমিনের লেখা নিয়ম, প্রতি লাইন একটা ধাপ)
-            var num = curAcc.accountNumber || '', bnNum = toBn(num);
+            var num = curAcc.accountNumber || '', bnNum = num;
             var steps = (cur.instructions || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
             agentBox.innerHTML = '<div class="lg">' + (cur.logo ? '<img src="' + esc(cur.logo) + '" alt="' + esc(cur.name) + '" />' : '<b>' + esc(cur.name) + '</b>') + '</div>'
                 + '<div class="lbl">' + esc(cur.name) + ' এজেন্ট নম্বর</div>'
@@ -389,7 +444,7 @@ $jsMethods = array_map(function ($m) {
         document.getElementById('coRows').innerHTML = [
             '<div class="co-row"><span>অ্যাকাউন্ট</span><b>' + esc(curAcc.title) + '</b></div>',
             row(bankish ? 'Bank' : 'প্রতিষ্ঠান', curAcc.bankName), row(bankish ? 'Account Name' : 'নাম', curAcc.accountName),
-            row(bankish ? 'Account No' : 'নম্বর', curAcc.accountNumber), row('Branch', curAcc.branch), row('Routing', curAcc.routing), row('ধরন', curAcc.accountType)
+            row(bankish ? 'Account No' : 'নম্বর', curAcc.accountNumber), row('মোবাইল', curAcc.mobile), row('Branch', curAcc.branch), row('Routing', curAcc.routing), row('ধরন', curAcc.accountType)
         ].join('');
     }
     document.querySelectorAll('.co-m').forEach(function (b) { b.addEventListener('click', function () { pickMethod(+b.getAttribute('data-method')); }); });
@@ -449,8 +504,9 @@ $jsMethods = array_map(function ($m) {
         document.getElementById('coSumTot').textContent = AMOUNT; document.getElementById('coSumTotL').textContent = d > 0 ? 'পাঠাতে হবে' : 'মোট';
         var first = form.querySelector('.co-card:not(#coBalCard):not(#coCpCard)');
         if (first) first.hidden = FULL;
-        ['txnId', 'sender', 'payDate', 'receipt'].forEach(function (f) { var x = form.querySelector('[data-f="' + f + '"]'); if (x) x.style.display = FULL ? 'none' : ''; });
+        applyMode();
         if (FULL) { document.getElementById('coPayCard').hidden = true; document.getElementById('coDetails').hidden = false; }
+        else if (epsMode) { document.getElementById('coPayCard').hidden = true; document.getElementById('coDetails').hidden = false; }
         else if (cur) { document.getElementById('coPayCard').hidden = false; pickAccount(curAcc ? curAcc.id : cur.accounts[0].id); }
         else document.getElementById('coDetails').hidden = true;
     }
@@ -496,6 +552,15 @@ $jsMethods = array_map(function ($m) {
             } catch (x) { showErr('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।'); b0.disabled = false; b0.innerHTML = h0; }
             return;
         }
+        if (epsMode) {
+            var fe = new FormData(form); fe.delete('receipt');
+            var be = document.getElementById('coSubmit'); be.disabled = true; var hE = be.innerHTML; be.innerHTML = '<i class="fas fa-spinner fa-spin"></i> EPS পেজে নেওয়া হচ্ছে...';
+            try { var de = await (await fetch('/Payment/EpsStart', { method: 'POST', body: fe, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
+                if (!de.success) { showErr(de.message || 'পেমেন্ট শুরু করা যায়নি।', de.field); be.disabled = false; be.innerHTML = hE; return; }
+                location.href = de.redirect;
+            } catch (x) { showErr('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।'); be.disabled = false; be.innerHTML = hE; }
+            return;
+        }
         if (!cur) return showErr('পেমেন্ট মেথড বাছাই করুন।');
         var txn = form.txnId.value.trim();
         if (cur.txnRequired && !txn) return showErr('Transaction ID দিন।', 'txnId');
@@ -528,7 +593,7 @@ $jsMethods = array_map(function ($m) {
     if (rc) { rc.addEventListener('input', function () { clearTimeout(rcT); rcT = setTimeout(rcCheck, 450); }); if (rc.value) rcCheck(); }
     var coRef = document.getElementById('coRef');
     if (coRef) coRef.addEventListener('change', function () { markBad(null); });
-    if (METHODS.length) pickMethod(METHODS[0].id);
+    if (EPS) pickEps(); else if (METHODS.length) pickMethod(METHODS[0].id);
 })();
 </script>
 <?php section_end(); ?>

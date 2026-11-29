@@ -69,7 +69,7 @@ $moreNews = is_array($ViewBag->MoreNews) ? $ViewBag->MoreNews : [];
 
             .topbar-badge.category.workshop {
                 background: #02B8F5;
-                color: white;
+                color: #08224A;
             }
 
             .topbar-badge.category.course {
@@ -146,7 +146,7 @@ $moreNews = is_array($ViewBag->MoreNews) ? $ViewBag->MoreNews : [];
     }
 
         .article-meta i {
-            color: #028EA5;
+            color: #03758A;
         }
 
     .article-content {
@@ -192,7 +192,7 @@ $moreNews = is_array($ViewBag->MoreNews) ? $ViewBag->MoreNews : [];
         }
 
             .more-news-header h4 i {
-                color: #028EA5;
+                color: #03758A;
                 font-size: 18px;
             }
 
@@ -296,7 +296,7 @@ $moreNews = is_array($ViewBag->MoreNews) ? $ViewBag->MoreNews : [];
         }
 
             .mn-content .mn-date i {
-                color: #028EA5;
+                color: #03758A;
                 font-size: 11px;
             }
 
@@ -314,7 +314,7 @@ $moreNews = is_array($ViewBag->MoreNews) ? $ViewBag->MoreNews : [];
 
             .mn-content .mn-badge.workshop {
                 background: #02B8F5;
-                color: white;
+                color: #08224A;
             }
 
             .mn-content .mn-badge.course {
@@ -340,7 +340,7 @@ $moreNews = is_array($ViewBag->MoreNews) ? $ViewBag->MoreNews : [];
     .mn-empty {
         text-align: center;
         padding: 40px 20px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         font-size: 13.5px;
     }
 

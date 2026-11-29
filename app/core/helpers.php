@@ -1178,12 +1178,151 @@ function default_tuition_classes(): array
         'University (Honours)', 'Masters', 'IELTS', 'Job Preparation'];
 }
 
+/** Admission Help গ্রুপের নতুন ক্যাটাগরি (মেডিকেল, ইঞ্জিনিয়ারিং, ঢাবি-রাবি-চবি-জাবি-জবি, গুচ্ছ ...) — [নাম, আইকন, ধরন, কিওয়ার্ড] */
+function admission_extra_items(): array
+{
+    return [
+        ['Medical & Dental', 'fa-tooth', 'class', ['Medical Admission', 'Dental Admission', 'Medical & Dental']],
+        ['Engineering', 'fa-gears', 'class', ['Engineering Admission', 'BUET', 'CKRUET']],
+        ['Dhaka, Rajshahi, Chittagong, Jahangirnagar and Jagannath', 'fa-building-columns', 'class', ['University Admission', 'DU', 'RU', 'CU', 'JU', 'JnU']],
+        ['Other General Universities', 'fa-landmark', 'class', ['University Admission', 'General University']],
+        ['GST Cluster (Guccho)', 'fa-layer-group', 'class', ['University Admission', 'GST', 'Guccho']],
+        ['Science & Technology Universities', 'fa-microscope', 'class', ['University Admission', 'Science & Technology']],
+        ['Subject Practice', 'fa-pen-to-square', 'class', ['University Admission', 'Medical Admission', 'Engineering Admission', 'Subject Practice']],
+    ];
+}
+
 function default_tuition_subjects(): array
 {
     return ['All Subjects', 'Bangla', 'English', 'Mathematics', 'General Math', 'Higher Math', 'Science', 'Physics', 'Chemistry', 'Biology', 'ICT',
         'Bangladesh & Global Studies', 'Religion', 'Islam Studies', 'Hindu Religion', 'Accounting', 'Finance & Banking', 'Business Studies', 'Economics',
         'Agriculture', 'Geography', 'History', 'Civics', 'Statistics', 'Arabic', 'Quran', 'Computer Science', 'Programming', 'Spoken English', 'IELTS',
         'Drawing', 'Music'];
+}
+
+/**
+ * মিডিয়াম অনুযায়ী বিষয় — টিচারের ফর্মে যে মিডিয়াম বাছাই করবে শুধু সেই বিষয়গুলো দেখায়।
+ * 'common' = সব মিডিয়ামেই দেখায়।
+ */
+function td_subject_groups(): array
+{
+    return [
+        'Bangla Medium' => ['Bangla', 'English', 'Mathematics', 'General Math', 'Higher Math', 'Science', 'Physics', 'Chemistry', 'Biology', 'ICT',
+            'Bangladesh & Global Studies', 'Islam Studies', 'Hindu Religion', 'Accounting', 'Finance & Banking', 'Business Studies', 'Economics',
+            'Agriculture', 'Geography', 'History', 'Civics', 'Statistics', 'Logic', 'Sociology', 'Psychology'],
+        'English Medium' => ['English', 'Bangla', 'Mathematics', 'Science', 'Social Studies', 'ICT', 'Islam Studies', 'Hindu Religion', 'Arabic',
+            'General Knowledge', 'Art & Craft', 'Physics', 'Chemistry', 'Biology', 'Accounting', 'Economics', 'Business Studies'],
+        'British Curriculum' => ['English Language', 'English Literature', 'Mathematics', 'Additional Mathematics', 'Further Mathematics', 'Physics',
+            'Chemistry', 'Biology', 'Combined Science', 'Computer Science', 'ICT', 'Accounting', 'Economics', 'Business Studies', 'Commerce',
+            'Bengali', 'Islamiyat', 'Sociology', 'Psychology', 'Law', 'Statistics', 'Geography', 'History', 'Global Perspectives'],
+        'Madrasa' => ['Quran', 'Hadith', 'Fiqh', 'Aqaid', 'Tafsir', 'Arabic', 'Islamic History', 'Bangla', 'English', 'Mathematics', 'General Math',
+            'Science', 'Physics', 'Chemistry', 'Biology', 'ICT', 'Bangladesh & Global Studies'],
+        'common' => ['All Subjects', 'Spoken English', 'IELTS', 'Programming', 'Drawing', 'Music'],
+    ];
+}
+
+/** টিচারের "নিজের পরিচয়" আর "কেন আপনাকে নেবে" এখন একটাই ঘর — পুরোনো দুই লেখা একসাথে */
+function td_preface(array $d): string
+{
+    $p = trim((string)($d['preface'] ?? '')); $w = trim((string)($d['whyHire'] ?? ''));
+    if ($w === '' || ($p !== '' && mb_strpos($p, $w) !== false)) return $p;
+    return $p === '' ? $w : $p . "\n\n" . $w;
+}
+
+/**
+ * অনার্স / মাস্টার্স (বাংলাদেশের বিশ্ববিদ্যালয় ও ন্যাশনাল ইউনিভার্সিটি) — অনুষদ => [বিষয় => [বাংলা নাম, আইকন]]
+ * টিচারের ফর্মে আর Categories পেইজে একই নাম, তাই ফিল্টার মেলে।
+ */
+function honours_subjects(): array
+{
+    return [
+        'science' => ['অনার্স / মাস্টার্স — বিজ্ঞান ও ইঞ্জিনিয়ারিং', [
+            'Mathematics' => ['গণিত', 'fa-square-root-variable'], 'Physics' => ['পদার্থবিজ্ঞান', 'fa-atom'], 'Chemistry' => ['রসায়ন', 'fa-flask'],
+            'Botany' => ['উদ্ভিদবিজ্ঞান', 'fa-leaf'], 'Zoology' => ['প্রাণিবিজ্ঞান', 'fa-paw'], 'Statistics' => ['পরিসংখ্যান', 'fa-chart-column'],
+            'Microbiology' => ['অণুজীববিজ্ঞান', 'fa-bacteria'], 'Biochemistry' => ['প্রাণরসায়ন', 'fa-dna'], 'Pharmacy' => ['ফার্মেসি', 'fa-pills'],
+            'Geography & Environment' => ['ভূগোল ও পরিবেশ', 'fa-earth-asia'], 'Psychology' => ['মনোবিজ্ঞান', 'fa-brain'],
+            'Computer Science & Engineering' => ['কম্পিউটার সায়েন্স (CSE)', 'fa-laptop-code'], 'Electrical & Electronic Engineering' => ['ইলেকট্রিক্যাল (EEE)', 'fa-bolt'],
+            'Civil Engineering' => ['সিভিল ইঞ্জিনিয়ারিং', 'fa-helmet-safety'], 'Mechanical Engineering' => ['মেকানিক্যাল ইঞ্জিনিয়ারিং', 'fa-gears'],
+        ]],
+        'business' => ['অনার্স / মাস্টার্স — ব্যবসায় শিক্ষা', [
+            'Accounting' => ['হিসাববিজ্ঞান', 'fa-calculator'], 'Management' => ['ব্যবস্থাপনা', 'fa-people-roof'], 'Marketing' => ['মার্কেটিং', 'fa-bullhorn'],
+            'Finance & Banking' => ['ফিন্যান্স ও ব্যাংকিং', 'fa-building-columns'], 'Economics' => ['অর্থনীতি', 'fa-chart-line'],
+            'BBA (All Subjects)' => ['বিবিএ (BBA)', 'fa-briefcase'],
+        ]],
+        'arts' => ['অনার্স / মাস্টার্স — কলা ও সামাজিক বিজ্ঞান', [
+            'Bangla' => ['বাংলা', 'fa-book'], 'English' => ['ইংরেজি', 'fa-language'], 'History' => ['ইতিহাস', 'fa-landmark'],
+            'Islamic History & Culture' => ['ইসলামের ইতিহাস', 'fa-mosque'], 'Islamic Studies' => ['ইসলামিক স্টাডিজ', 'fa-book-quran'],
+            'Philosophy' => ['দর্শন', 'fa-lightbulb'], 'Political Science' => ['রাষ্ট্রবিজ্ঞান', 'fa-scale-balanced'], 'Sociology' => ['সমাজবিজ্ঞান', 'fa-users'],
+            'Social Work' => ['সমাজকর্ম', 'fa-hand-holding-heart'], 'Public Administration' => ['লোকপ্রশাসন', 'fa-sitemap'],
+            'International Relations' => ['আন্তর্জাতিক সম্পর্ক', 'fa-globe'], 'Anthropology' => ['নৃবিজ্ঞান', 'fa-people-group'],
+            'Mass Communication & Journalism' => ['সাংবাদিকতা', 'fa-newspaper'], 'Law' => ['আইন', 'fa-gavel'],
+        ]],
+    ];
+}
+
+/** সব মিডিয়ামের বিষয় একসাথে (অ্যাডমিনের তালিকা + মিডিয়ামের বিষয়) — ফিল্টারের জন্য */
+function td_all_subjects(): array
+{
+    $all = tuition_options()['subjects'] ?? default_tuition_subjects();
+    foreach (td_subject_groups() as $list) $all = array_merge($all, $list);
+    foreach (honours_subjects() as [, $list]) $all = array_merge($all, array_keys($list));
+    $out = [];
+    foreach ($all as $x) if (!isset($out[mb_strtolower($x)])) $out[mb_strtolower($x)] = $x;
+    return array_values($out);
+}
+
+/** বাংলাদেশের ৬৪ জেলার উপজেলা (app/data/bd_upazilas.json — bangladesh-geocode, MIT) */
+function bd_upazilas(): array
+{
+    static $c = null;
+    if ($c === null) {
+        $j = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/bd_upazilas.json'), true);
+        $c = is_array($j['districts'] ?? null) ? $j['districts'] : [];
+    }
+    return $c;
+}
+
+/** জেলার বাংলা নাম */
+function bd_district_bn(string $d): string
+{
+    return (string)(bd_upazilas()[$d]['bn'] ?? '');
+}
+
+/**
+ * একটা জেলার সব এলাকা — আগে শহরের পরিচিত এলাকা (Admin → Tuition Options), তারপর সরকারি উপজেলা
+ * @return array<int,array{v:string,bn:string}>
+ */
+function bd_district_areas(string $d): array
+{
+    static $cache = [];
+    if (isset($cache[$d])) return $cache[$d];
+    $out = []; $seen = [];
+    $key = fn($s) => mb_strtolower(trim(preg_replace('/\s*\(.*\)$/u', '', (string)$s)));
+    foreach (tuition_options()['locations'][$d] ?? [] as $a) { $k = $key($a); if ($k === '' || isset($seen[$k])) continue; $seen[$k] = 1; $out[] = ['v' => (string)$a, 'bn' => '']; }
+    foreach (bd_upazilas()[$d]['up'] ?? [] as [$en, $bn]) { $k = $key($en); if ($k === '' || isset($seen[$k])) continue; $seen[$k] = 1; $out[] = ['v' => (string)$en, 'bn' => (string)$bn]; }
+    return $cache[$d] = $out;
+}
+
+/** লেখা জেলার নাম (Chittagong, Comilla, যশোর ...) → তালিকার জেলা; না মিললে '' */
+function bd_match_district(string $raw): string
+{
+    $r = mb_strtolower(trim($raw));
+    if ($r === '') return '';
+    $alias = ['chittagong' => 'Chattogram', 'ctg' => 'Chattogram', 'comilla' => 'Cumilla', 'barisal' => 'Barishal', 'jessore' => 'Jashore', 'bogra' => 'Bogura',
+        'coxs bazar' => "Cox's Bazar", 'cox bazar' => "Cox's Bazar", 'chapai nawabganj' => 'Chapainawabganj', 'chapainababganj' => 'Chapainawabganj', 'jhalokati' => 'Jhalokathi',
+        'netrakona' => 'Netrokona', 'maulvibazar' => 'Moulvibazar', 'narayangonj' => 'Narayanganj', 'kishorganj' => 'Kishoreganj'];
+    if (isset($alias[$r])) return $alias[$r];
+    foreach (bd_upazilas() as $d => $info) if (strcasecmp($d, $r) === 0 || ($info['bn'] ?? '') === trim($raw)) return $d;
+    foreach (array_keys(tuition_options()['locations']) as $d) if (strcasecmp($d, $r) === 0) return $d;
+    return '';
+}
+
+/** সব জেলা (বিভাগ অনুযায়ী সাজানো, "Online" বাদ) */
+function bd_districts(): array
+{
+    $l = array_values(array_filter(array_keys(tuition_options()['locations']), fn($x) => $x !== 'Online'));
+    foreach (array_keys(bd_upazilas()) as $d) if (!in_array($d, $l, true)) $l[] = $d;
+    return $l;
 }
 
 /** @return array{locations: array<string,string[]>, classes: string[], subjects: string[]} */
@@ -1617,7 +1756,7 @@ function category_seed_data(): array
             ['IBA Admission Test', 'fa-chart-line', 'class', ['IBA Admission', 'IBA']],
             ['MBA Admission Help', 'fa-briefcase', 'class', ['MBA Admission', 'MBA']],
             ['Cadet Admission Help', 'fa-person-military-rifle', 'class', ['Cadet Admission', 'Cadet College']],
-        ],
+        ] + admission_extra_items(),
         'Int. Exam Preparation' => [
             ['IELTS', 'fa-language', 'class', ['IELTS']],
             ['TOEFL', 'fa-comments', 'class', ['TOEFL']],
@@ -1825,6 +1964,16 @@ function admin_permissions(): array
     ];
 }
 
+/** গেম (Zip / Sudoku / Patches) চালু আছে কিনা — Admin → Games থেকে বন্ধ করলে নেভবার থেকে সরে যায় আর পেইজ খোলে না */
+function games_enabled(bool $fresh = false): bool
+{
+    static $v = null;
+    if ($v === null || $fresh) {
+        try { $v = (db()->GetSiteContent(['games_on' => '1'])['games_on'] ?? '1') !== '0'; } catch (Throwable $e) { $v = true; }
+    }
+    return $v;
+}
+
 /** AdminController এর প্রতিটা অ্যাকশন কোন অনুমতির অধীনে — 'always' = সব অ্যাডমিন, 'super' = শুধু Super Admin; তালিকায় না থাকলে 'super' */
 function admin_action_rule(string $action): string
 {
@@ -1832,19 +1981,19 @@ function admin_action_rule(string $action): string
     if ($map === null) {
         $map = ['Dashboard' => 'always', 'ChangeMyPassword' => 'always'];
         $groups = [
-            'users' => ['TeacherOverview', 'UserOverview', 'StudentOverview', 'UserDetails', 'SuspendUser', 'UnsuspendUser', 'ToggleUserStatus', 'UpdatePassword', 'Devices', 'ApproveDevice', 'RejectDevice', 'RevokeDevice', 'SaveDeviceLock', 'SaveDeviceAuto', 'SaveDeviceMax'],
+            'users' => ['TeacherOverview', 'UserOverview', 'NewUsersExcel', 'StudentOverview', 'UserDetails', 'SuspendUser', 'UnsuspendUser', 'ToggleUserStatus', 'UpdatePassword', 'Devices', 'ApproveDevice', 'RejectDevice', 'RevokeDevice', 'SaveDeviceLock', 'SaveDeviceAuto', 'SaveDeviceMax', 'ChatFree', 'ChatFreeFind', 'ChatFreeAdd', 'ChatFreeRemove'],
             'teachers' => ['Kyc', 'KycDecide', 'TeacherRequests', 'ProcessTeacherRequest', 'DeleteTeacherAccount', 'GetTeacherRequestDetails'],
-            'tuition' => ['PublicPosts', 'DeletePublicPost', 'TuitionPosts', 'AddTuitionPost', 'EditTuitionPost', 'ToggleTuitionStatus', 'ToggleShowOnHome', 'DeleteTuitionPost', 'TuitionApplications',
+            'tuition' => ['PublicPosts', 'DeletePublicPost', 'TuitionPosts', 'QuickTuitionPost', 'AddTuitionPost', 'EditTuitionPost', 'ToggleTuitionStatus', 'ToggleShowOnHome', 'DeleteTuitionPost', 'TuitionApplications',
                 'UpdateApplicationStatus', 'DeleteTuitionApplication', 'TutorRequests', 'UpdateTutorRequestStatus', 'DeleteTutorRequest'],
             'notices' => ['ManageNotices', 'AddNotice', 'EditNotice', 'DeleteNotice', 'UploadNoticeImage'],
             'edufeed' => ['EduFeed', 'EduFeedStatus', 'ProfilePosts', 'DeleteProfilePost'],
             'reviews' => ['Reviews', 'UpdateReviewStatus', 'DeleteReview'],
-            'payments' => ['Payments', 'TeacherPayments', 'StudentPayments', 'CoursePayments', 'ApprovePayment', 'RejectPayment', 'DeletePayment', 'Subscriptions', 'SubscriptionsCsv', 'SaveSubAlertDays', 'Referrals', 'NoBonusReferralsExcel', 'RefLinkCheck', 'RefKindReport', 'ReferralUser', 'RefUserSearch', 'SetRefNoBonus', 'SaveReferralSettings', 'Withdrawals', 'Courses', 'LiveClasses', 'LivePayments', 'ToggleCourse', 'CourseView', 'BlockCourse', 'AddCoursePayout', 'SaveCourseSettings', 'SavePublishFee', 'ProcessWithdrawal', 'SetReferralStatus',
+            'payments' => ['Payments', 'Refunds', 'DecideRefund', 'DeletePayments', 'TeacherPayments', 'StudentPayments', 'CoursePayments', 'ApprovePayment', 'RejectPayment', 'DeletePayment', 'Subscriptions', 'SubscriptionsCsv', 'SaveSubAlertDays', 'Referrals', 'NoBonusReferralsExcel', 'SocialReferralsExcel', 'RefLinkCheck', 'RefKindReport', 'ReferralUser', 'RefUserSearch', 'SetRefNoBonus', 'SaveReferralSettings', 'Withdrawals', 'Courses', 'LiveClasses', 'LivePayments', 'ToggleCourse', 'CourseView', 'BlockCourse', 'AddCoursePayout', 'SaveCourseSettings', 'SavePublishFee', 'ProcessWithdrawal', 'SetReferralStatus',
                 'References', 'SaveReferenceOptions', 'Partners', 'Partner', 'SavePartner', 'TogglePartner', 'DeletePartner', 'PartnerCsv', 'ResetPartnerToken'],
             'categories' => ['Categories', 'EditCategory', 'SaveCategory', 'DeleteCategory', 'ToggleCategory', 'ReorderCategories', 'SaveCategoryGroup',
                 'DeleteCategoryGroup', 'ReorderCategoryGroups', 'UploadCategoryImage', 'CategoryDefaultText'],
             'settings' => ['Settings', 'SaveSettings', 'SaveBecomeTutorSection', 'SaveHomeFaqs', 'SaveHomeSections', 'SaveHomeCategories', 'SaveSocialLinks',
-                'UploadHeroImage', 'SaveContactInfo', 'SaveHeroText', 'SaveAuthPage', 'UploadAuthImage', 'UploadTutorSectionImage', 'UploadProfilePromo', 'SaveProfilePromo', 'SaveCircularBanner', 'SaveTuitionOptions', 'UploadLogo', 'SaveKeyFeatures'],
+                'UploadHeroImage', 'SaveContactInfo', 'SaveHeroText', 'SaveAuthPage', 'UploadAuthImage', 'UploadTutorSectionImage', 'UploadProfilePromo', 'SaveProfilePromo', 'SaveCircularBanner', 'SaveTuitionOptions', 'Games', 'SaveGames', 'UploadLogo', 'SaveKeyFeatures'],
         ];
         foreach ($groups as $k => $acts) foreach ($acts as $a) $map[$a] = $k;
         // বাকি সব (Admins, ActivityLog, Packages, PaymentMethods, Email, DeleteUser ...) শুধু Super Admin
@@ -2478,15 +2627,12 @@ function teacher_chat_button(int $teacherId, string $cls): string
 {
     $me = current_user_id();
     if ($me !== null && ((int)$me === $teacherId || current_role() !== 'User')) return '';
-    if (!teacher_profile_open($teacherId)) return '';   // টিচারের প্যাকেজ নেই — যোগাযোগ বন্ধ
-    if (!viewer_can_contact_teachers()) {
-        return '<a class="' . e($cls) . '" href="' . e(student_package_url()) . '" title="টিচারের সাথে চ্যাট করতে শিক্ষার্থী প্যাকেজ নিন"><i class="fas fa-lock"></i> '
-            . ($me === null ? 'লগইন করে চ্যাট' : 'প্যাকেজ নিয়ে চ্যাট আনলক') . '</a>';
-    }
+    // শিক্ষার্থীর চ্যাটে প্যাকেজ লাগে না — লগইন থাকলেই যেকোনো টিচারকে মেসেজ (টিচারের প্যাকেজ না থাকলে টিচার শুধু "মেসেজ এসেছে" দেখে)
+    if ($me === null) return '<a class="' . e($cls) . '" href="' . e(student_package_url()) . '" title="মেসেজ দিতে লগইন করুন"><i class="fas fa-comment-dots"></i> লগইন করে মেসেজ</a>';
     $key = db()->FindDirectChat((int)$me, $teacherId);
     if ($key) return '<a class="' . e($cls) . '" href="/Chat?c=' . e($key) . '"><i class="fas fa-comment-dots"></i> চ্যাট খুলুন</a>';
     return '<form method="post" action="/Chat/Start" style="display:inline;margin:0;">' . csrf_field() . '<input type="hidden" name="teacherId" value="' . $teacherId . '" />'
-        . '<button type="submit" class="' . e($cls) . '"><i class="fas fa-comment-dots"></i> চ্যাট আনলক করুন</button></form>';
+        . '<button type="submit" class="' . e($cls) . '"><i class="fas fa-comment-dots"></i> মেসেজ দিন</button></form>';
 }
 
 
@@ -2538,6 +2684,8 @@ function device_lock_applies(?string $role): bool
 // লাইভ ক্লাস (BigBlueButton) — আলাদা ফাইলে
 require_once __DIR__ . '/bbb.php';
 require_once __DIR__ . '/telegram.php';
+require_once __DIR__ . '/payment_auto.php';
+require_once __DIR__ . '/chat_guard.php';
 
 // ============================================================
 // ===== সাইটের ভাষা (বাংলা ডিফল্ট / English) — শুধু সাইটের জন্য, অ্যাডমিন প্যানেল যেমন আছে তেমন =====

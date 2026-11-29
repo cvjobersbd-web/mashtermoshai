@@ -16,7 +16,7 @@ $stCls = ['Pending' => 'pend', 'Paid' => 'paid', 'Rejected' => 'rej'];
     .rfp-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
     .rfp-card { background: #fff; border: 1px solid #E3ECF5; border-radius: 16px; padding: 20px; box-shadow: 0 2px 12px rgba(15,27,45,.05); margin-bottom: 18px; }
     .rfp-card h2 { margin: 0 0 14px; font-size: 17px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; }
-    .rfp-card h2 i { color: #00B5E0; }
+    .rfp-card h2 i { color: #0277B6; }
     .rfp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
     .rfp-stat { background: #fff; border: 1px solid #E3ECF5; border-radius: 14px; padding: 14px; }
     .rfp-stat small { display: block; font-size: 12px; color: #64748B; font-weight: 700; }
@@ -42,7 +42,7 @@ $stCls = ['Pending' => 'pend', 'Paid' => 'paid', 'Rejected' => 'rej'];
     .rfp-tbl td { padding: 10px 6px; border-bottom: 1px solid #F1F5F9; color: #334155; vertical-align: top; }
     .rfp-st { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
     .rfp-st.pend { background: #FEF3C7; color: #92400E; } .rfp-st.paid { background: #DCFCE7; color: #166534; } .rfp-st.rej { background: #FEE2E2; color: #991B1B; }
-    .rfp-empty { text-align: center; color: #94A3B8; font-size: 13.5px; padding: 18px 0; }
+    .rfp-empty { text-align: center; color: #6B7280; font-size: 13.5px; padding: 18px 0; }
     .rfp-tw { overflow-x: auto; }
     @media (max-width: 900px) { .rfp-grid { grid-template-columns: minmax(0, 1fr); } .rfp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .rfp-wrap { padding: 0 10px; } .rfp-hero { padding: 20px; } .rfp-hero h1 { font-size: 21px; } .rfp-card { padding: 16px; } }
@@ -80,7 +80,7 @@ $stCls = ['Pending' => 'pend', 'Paid' => 'paid', 'Rejected' => 'rej'];
                         <li>ব্যালেন্স ৳<?= (int)$set['min'] ?> বা বেশি হলে উইথড্র আবেদন দিন — অ্যাডমিন যাচাই করে টাকা পাঠাবেন।</li>
                         <li>কম টাকাও কাজে লাগান: নিজে প্যাকেজ কেনার সময় চেকআউট পেজে "রেফারেল ব্যালেন্স দিয়ে ছাড় নিন" টিক দিন — যত টাকা আছে তত টাকা কম দিতে হবে।</li>
                     </ol>
-                    <p style="font-size:12.5px; color:#94A3B8; margin:12px 0 0;">ভুয়া বা নিজের একাধিক অ্যাকাউন্ট দিয়ে রেফার করলে বোনাস বাতিল করা হবে।</p>
+                    <p style="font-size:12.5px; color:#6B7280; margin:12px 0 0;">ভুয়া বা নিজের একাধিক অ্যাকাউন্ট দিয়ে রেফার করলে বোনাস বাতিল করা হবে।</p>
                 </div>
                 <?php endif; ?>
                 <div class="rfp-card">
@@ -95,7 +95,7 @@ $stCls = ['Pending' => 'pend', 'Paid' => 'paid', 'Rejected' => 'rej'];
                                     <td><?= e($nm) ?></td>
                                     <td><?= e(role_label($r->Role, $r->ReferredUserId ?? 0)) ?></td>
                                     <td><?= e(fmt_date($r->CreatedAt, 'd M Y')) ?></td>
-                                    <td><?= $r->Status === 'Credited' ? '<b style="color:#16A34A;">+৳' . (int)$r->Bonus . '</b>' : ($r->Status === 'Waiting' ? '<span style="color:#94A3B8; font-size:12.5px;">প্যাকেজ কেনেনি</span>' : '<span class="rfp-st rej">বাতিল</span>') ?></td>
+                                    <td><?= $r->Status === 'Credited' ? '<b style="color:#16A34A;">+৳' . (int)$r->Bonus . '</b>' : ($r->Status === 'Waiting' ? '<span style="color:#6B7280; font-size:12.5px;">প্যাকেজ কেনেনি</span>' : '<span class="rfp-st rej">বাতিল</span>') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </table></div>
@@ -117,7 +117,7 @@ $stCls = ['Pending' => 'pend', 'Paid' => 'paid', 'Rejected' => 'rej'];
                             <label for="rfBank">ব্যাংকের নাম</label><input id="rfBank" name="bankName" maxlength="100" placeholder="যেমন: Dutch-Bangla Bank" />
                             <label for="rfBranch">শাখা</label><input id="rfBranch" name="branch" maxlength="100" placeholder="যেমন: Mirpur" />
                         </div>
-                        <label for="rfName">অ্যাকাউন্টের নাম <span class="opt" style="font-weight:400; color:#94A3B8;">(ঐচ্ছিক)</span></label><input id="rfName" name="accountName" maxlength="100" />
+                        <label for="rfName">অ্যাকাউন্টের নাম <span class="opt" style="font-weight:400; color:#6B7280;">(ঐচ্ছিক)</span></label><input id="rfName" name="accountName" maxlength="100" />
                         <label for="rfNum" id="rfNumL">bKash নম্বর</label><input id="rfNum" name="accountNumber" maxlength="40" inputmode="numeric" placeholder="01XXXXXXXXX" />
                         <p class="note"><i class="fas fa-circle-info"></i> ব্যালেন্স: <b>৳<?= number_format($sum['balance']) ?></b> · সর্বনিম্ন ৳<?= (int)$set['min'] ?><?= $sum['pending'] ? ' · প্রক্রিয়াধীন ৳' . number_format($sum['pending']) : '' ?></p>
                         <button type="submit" id="rfBtn"<?= $sum['balance'] < $set['min'] ? ' disabled' : '' ?>><i class="fas fa-paper-plane"></i> Withdraw Request</button>
@@ -142,7 +142,7 @@ $stCls = ['Pending' => 'pend', 'Paid' => 'paid', 'Rejected' => 'rej'];
                                     <td><?= e(fmt_date($w->CreatedAt, 'd M Y')) ?></td>
                                     <td><b>৳<?= number_format((int)$w->Amount) ?></b></td>
                                     <?php $isD = $w->Method === 'Discount'; ?>
-                                    <td><?php if ($isD): ?><i class="fas fa-gift" style="color:#F59E0B;"></i> প্যাকেজে ছাড়<?php else: ?><?= e($w->Method) ?><br><small style="color:#94A3B8;"><?= e(substr((string)$w->AccountNumber, 0, 3) . '•••' . substr((string)$w->AccountNumber, -3)) ?></small><?php endif; ?></td>
+                                    <td><?php if ($isD): ?><i class="fas fa-gift" style="color:#F59E0B;"></i> প্যাকেজে ছাড়<?php else: ?><?= e($w->Method) ?><br><small style="color:#6B7280;"><?= e(substr((string)$w->AccountNumber, 0, 3) . '•••' . substr((string)$w->AccountNumber, -3)) ?></small><?php endif; ?></td>
                                     <td><span class="rfp-st <?= $stCls[$w->Status] ?? 'pend' ?>"><?= $w->Status === 'Pending' ? ($isD ? 'পেমেন্ট যাচাই হচ্ছে' : 'প্রক্রিয়াধীন') : ($w->Status === 'Paid' ? ($isD ? 'ব্যবহার হয়েছে' : 'পাঠানো হয়েছে') : ($isD ? 'ফেরত এসেছে' : 'বাতিল')) ?></span>
                                         <?php if (!is_blank($w->TxnId)): ?><br><small style="color:#64748B;">TxnID: <?= e($w->TxnId) ?></small><?php endif; ?>
                                         <?php if (!is_blank($w->AdminNote)): ?><br><small style="color:#64748B;"><?= e($w->AdminNote) ?></small><?php endif; ?></td>

@@ -86,16 +86,16 @@
     .ef-cb a.n { font-weight: 700; color: #0F172A; font-size: 13.5px; text-decoration: none; }
     .ef-cb p { margin: 2px 0 0; font-size: 14px; color: #1E293B; white-space: pre-line; overflow-wrap: anywhere; }
     .ef-cb p a { color: #0369A1; }
-    .ef-cm { font-size: 11.5px; color: #94A3B8; margin: 3px 0 0 12px; display: flex; gap: 10px; }
-    .ef-cm button { border: none; background: none; color: #94A3B8; padding: 0; cursor: pointer; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .ef-cm { font-size: 11.5px; color: #6B7280; margin: 3px 0 0 12px; display: flex; gap: 10px; }
+    .ef-cm button { border: none; background: none; color: #6B7280; padding: 0; cursor: pointer; font-size: 11.5px; font-weight: 600; font-family: inherit; }
     .ef-cm button:hover { color: #DC2626; }
     .ef-cform { display: flex; gap: 9px; align-items: flex-end; }
     .ef-cform textarea { flex: 1; resize: none; border: 1px solid #DCE5EF; border-radius: 18px; padding: 8px 14px; font-size: 14px; font-family: inherit; outline: none; min-height: 38px; max-height: 140px; line-height: 1.45; background: #fff; }
     .ef-cform textarea:focus { border-color: #02B8F5; }
-    .ef-cform button { width: 38px; height: 38px; border-radius: 50%; border: none; background: #02B8F5; color: #fff; cursor: pointer; flex-shrink: 0; }
+    .ef-cform button { width: 38px; height: 38px; border-radius: 50%; border: none; background: #02B8F5; color: #08224A; cursor: pointer; flex-shrink: 0; }
     .ef-cform button:disabled { opacity: .5; }
     .ef-clogin { font-size: 13.5px; color: #64748B; } .ef-clogin a { color: #0369A1; font-weight: 700; }
-    .ef-cempty { font-size: 13px; color: #94A3B8; }
+    .ef-cempty { font-size: 13px; color: #6B7280; }
 
     /* লাইটবক্স */
     .ef-lb { position: fixed; inset: 0; background: rgba(2,8,23,.94); z-index: 5000; display: none; align-items: center; justify-content: center; }

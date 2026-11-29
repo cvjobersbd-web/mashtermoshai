@@ -44,7 +44,7 @@ $ddBadge = (int)($ddBadge ?? 0);
             display: flex; align-items: center; justify-content: center; border: 2px solid #F5FBFF;
         }
         .dd-title { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-        .dd-title small { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #028EA5; }
+        .dd-title small { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #03758A; }
         .dd-title strong { font-size: 15px; color: #08224A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* সাইডবার → বাম দিক থেকে ড্রয়ার (ভেতরের ডিজাইন ডেস্কটপের মতোই থাকে) */

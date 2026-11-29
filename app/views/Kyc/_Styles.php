@@ -11,13 +11,13 @@
     .ky-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
     .ky-f { margin-bottom: 14px; min-width: 0; }
     .ky-f label.l { display: block; font-size: 13.5px; font-weight: 700; color: #1E293B; margin-bottom: 6px; }
-    .ky-f label.l .r { color: #DC2626; } .ky-f label.l small { color: #94A3B8; font-weight: 500; }
+    .ky-f label.l .r { color: #DC2626; } .ky-f label.l small { color: #6B7280; font-weight: 500; }
     .ky-f input[type=text], .ky-f input[type=tel], .ky-f input[type=number], .ky-f select, .ky-f textarea {
         width: 100%; border: 1.5px solid #DCE6F0; border-radius: 11px; padding: 10px 13px; font-size: 15px; font-family: inherit; outline: none; background: #fff; color: #0F172A; height: 46px; }
     .ky-f textarea { height: auto; min-height: 70px; resize: vertical; line-height: 1.5; }
     .ky-f input:focus, .ky-f select:focus, .ky-f textarea:focus { border-color: #0EA5E9; box-shadow: 0 0 0 3px rgba(14,165,233,.12); }
     .ky-f.bad input, .ky-f.bad select, .ky-f.bad textarea, .ky-f.bad .ky-drop { border-color: #DC2626; }
-    .ky-f .h { font-size: 12.5px; color: #94A3B8; margin-top: 5px; }
+    .ky-f .h { font-size: 12.5px; color: #6B7280; margin-top: 5px; }
     .ky-chk { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; color: #475569; margin-top: 6px; cursor: pointer; }
     .ky-ex { border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px 16px 2px; margin-bottom: 14px; background: #FAFCFF; }
     .ky-ex.bad { border-color: #DC2626; }
@@ -31,7 +31,7 @@
     .ky-drop:hover { border-color: #0EA5E9; }
     .ky-drop img { max-width: 100%; max-height: 230px; border-radius: 10px; }
     .ky-drop span { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #475569; font-size: 14px; }
-    .ky-drop span i { font-size: 32px; color: #0EA5E9; } .ky-drop small { color: #94A3B8; font-size: 12px; }
+    .ky-drop span i { font-size: 32px; color: #0EA5E9; } .ky-drop small { color: #6B7280; font-size: 12px; }
     .ky-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 26px; border-radius: 13px; border: none; cursor: pointer; font-family: inherit;
         font-weight: 800; font-size: 16px; text-decoration: none; background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #fff; }
     .ky-btn:disabled { opacity: .6; } .ky-btn.ghost { background: #F1F5F9; color: #334155; }
@@ -47,6 +47,9 @@
     .ky-ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
     .ky-ids img { width: 100%; max-height: 200px; object-fit: contain; background: #F1F5F9; border-radius: 12px; border: 1px solid #E2E8F0; }
     .ky-lock { font-size: 13px; color: #475569; background: #F1F5F9; border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; }
+    .ky-idt { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #075985; }
+    .ky-idt > span { flex-basis: 100%; }
+    .ky-idt label { font-weight: 600; color: #0F172A; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-size: 14px; }
     @media (max-width: 720px) { .ky-g2, .ky-g3, .ky-sum, .ky-ids { grid-template-columns: minmax(0, 1fr); } .ky-card { padding: 18px 16px; } }
 </style>
 <script>

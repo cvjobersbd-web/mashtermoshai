@@ -106,6 +106,8 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <?php $__twFile = APP_ROOT . '/app/assets/site.css'; $__twBuilt = is_file($__twFile); ?>
+    <?php if (!$__twBuilt): /* আগে থেকে বানানো CSS না থাকলে আগের মতো CDN (ধীর) */ ?>
     <script src="https://cdn.tailwindcss.com"></script>
 
     <script>
@@ -124,6 +126,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 }
             }
     </script>
+    <?php endif; ?>
 
     <script>
             if (!('PageSwapEvent' in window)) document.documentElement.classList.add('no-vt');
@@ -607,13 +610,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
 
                 .notif-content .notif-time {
                     font-size: 11px;
-                    color: #7A8CA0;
+                    color: #5E6B7D;
                 }
 
             .notif-empty {
                 text-align: center;
                 padding: 40px 20px;
-                color: #7A8CA0;
+                color: #5E6B7D;
             }
 
                 .notif-empty i {
@@ -668,6 +671,24 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 @view-transition {
                     navigation: auto;
                 }
+            }
+
+            /* ===== মোবাইলে দ্রুত আর মসৃণ: পেজ বদলের ভারী অ্যানিমেশন আর হেডারের blur বন্ধ (কম দামি ফোনে এগুলোই ল্যাগ করে) ===== */
+            html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+            /* ===== ব্রাউজারের নিজের অংশগুলোও সাইটের রঙে (Impeccable: browser surfaces) ===== */
+            ::selection { background: #BDEFFF; color: #08224A; }
+            input, textarea { caret-color: #0277B6; }
+            ::placeholder { color: #6B7280; opacity: 1; }
+            :focus-visible { outline: 2px solid #0277B6; outline-offset: 2px; }
+            h1, h2, h3 { text-wrap: balance; }
+            p { text-wrap: pretty; }
+            html { scrollbar-color: #B6C6D6 transparent; }
+            @media (max-width: 1023px) {
+                @view-transition { navigation: none; }
+                html.no-vt main { animation: none !important; transition: none !important; }
+                .site-header, .site-header.scrolled, .site-header.is-home.scrolled { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+                .site-header.scrolled, .site-header.is-home.scrolled { background: #fff; }
             }
 
             ::view-transition-old(root),
@@ -728,8 +749,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             }
 
                 .btn-primary-custom:hover,
-                a.rounded-full[style*="background-color"]:hover {
-                    transform: translateY(-1px);
+                a.rounded-full[style*="background-color"]:hover { 
                     box-shadow: 0 6px 16px rgba(2,184,245, 0.22);
                 }
 
@@ -846,19 +866,44 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .site-header .nav-desktop-link { color: #0B1F44 !important; opacity: 1; font-weight: 600; border-radius: 9px; }
             .site-header .nav-desktop-link i { color: #0B1F44; }
             .site-header .nav-desktop-link:hover { background: none; color: #00A8D6 !important; }
-            .site-header .nav-desktop-link:hover i { color: #00A8D6; }
+            .site-header .nav-desktop-link:hover i { color: #0277B6; }
             /* ✅ যে পেজে আছেন — বক্স নয়, #00CFFF আন্ডারলাইন */
             .site-header .nav-desktop-link.active, .site-header .nav-desktop-link.active:hover { background: none; box-shadow: none; color: #0B1F44 !important; font-weight: 700; }
-            .site-header .nav-desktop-link.active i { color: #00CFFF; }
+            .site-header .nav-desktop-link.active i { color: #0277B6; }
             .site-header .nav-desktop-link.active::after { display: block; background: #00CFFF; height: 3px; bottom: 0; }
             .site-header .notification-bell { color: #0B1F44; }
-            .site-header .notification-bell:hover { color: #1677E5; }
+            .site-header .notification-bell:hover { color: #1769CF; }
             .site-header .profile-dropdown .nav-av { border-color: #CFE0F2; }
             .site-header .m-burger { background: rgba(11,31,68,.06); }
             .site-header .m-burger:hover { background: rgba(11,31,68,.11); }
             .chat-nav-wrap { margin-right: 4px; }
             .chat-nav-wrap .notification-bell { display: inline-flex; text-decoration: none; }
             @media (max-width: 1599px) and (min-width: 1280px) { .chat-nav-wrap { margin-right: 0; } }
+            /* মেসেজ: নেভবারে আইকন না — চিঠি মুখে কবুতর (ডানা ঝাপটায়, মাউস / আঙুল দিয়ে টেনে যেকোনো জায়গায় সরানো যায়) */
+            .chat-nav-wrap { display: none !important; }
+            .chat-fab { display: block; position: fixed; right: 22px; bottom: 18px; z-index: 1060; width: 116px; height: 92px; text-decoration: none; touch-action: none; cursor: grab;
+                -webkit-user-drag: none; user-select: none; -webkit-tap-highlight-color: transparent;
+                animation: doveBob 1.8s ease-in-out infinite; will-change: transform; }
+            .chat-fab.drag { cursor: grabbing; animation: none; }
+            /* ছায়া শুধু স্থির শরীরের ছবিতে — নড়তে থাকা ডানায় filter থাকলে প্রতি ফ্রেমে নতুন করে আঁকতে হয় (ল্যাগ) */
+            .chat-fab .dv-body { filter: drop-shadow(0 8px 10px rgba(8,34,74,.2)); }
+            .chat-fab img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+            .chat-fab .dv-wing { transform-origin: 52% 58%; animation: doveFlap .42s ease-in-out infinite alternate; will-change: transform; }
+            .chat-fab:hover .dv-wing, .chat-fab.drag .dv-wing { animation-duration: .22s; }
+            @keyframes doveFlap { from { transform: scaleY(1) rotate(0deg); } to { transform: scaleY(.45) rotate(-4deg); } }
+            @keyframes doveBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+            @media (prefers-reduced-motion: reduce) { .chat-fab, .chat-fab .dv-wing { animation: none; } }
+            /* না-পড়া মেসেজের সংখ্যা — খামের উপরে */
+            .chat-fab .fab-badge { position: absolute; left: 22%; top: 67%; transform: translate(-50%, -50%) rotate(-8deg); min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; box-sizing: border-box; letter-spacing: 0;
+                background: #EF4444; color: #fff; font-size: 9.5px; font-weight: 800; line-height: 1; display: none; align-items: center; justify-content: center; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(239,68,68,.45); }
+            .chat-fab .fab-badge.show { display: inline-flex; animation: fabPop 1.6s ease-in-out infinite; }
+            @keyframes fabPop { 0%, 100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); } 50% { transform: translate(-50%, -50%) rotate(-8deg) scale(1.08); } }
+            body:has(.exp-bar) .chat-fab:not(.moved) { bottom: 86px; }
+            @media (max-width: 1023px) {
+                .chat-fab { width: 80px; height: 64px; right: 12px; bottom: 14px; }
+                .chat-fab .fab-badge { min-width: 13px; height: 13px; font-size: 8.5px; padding: 0 3px; border-width: 1px; }
+                body:has(.exp-bar) .chat-fab:not(.moved) { bottom: 96px; }
+            }
             /* ===== Find Tutor সাবমেনু ===== */
             .nav-dd { position: relative; display: inline-flex; }
             .nav-dd-caret { font-size: 9px !important; margin-left: 2px; opacity: .7; transition: transform .2s; display: inline-block !important; }
@@ -870,19 +915,18 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .nav-dd-menu a { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: #0B1F44; }
             .nav-dd-menu a:hover, .nav-dd-menu a.on { background: #E6F9FF; }
             .nav-dd-menu a > i { width: 34px; height: 34px; border-radius: 9px; background: #E6F9FF; color: #00A8D6; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-            .nav-dd-menu a:hover > i, .nav-dd-menu a.on > i { background: #00CFFF; color: #fff; }
+            .nav-dd-menu a:hover > i, .nav-dd-menu a.on > i { background: #00CFFF; color: #08224A; }
             .nav-dd-menu b { display: block; font-size: 14px; font-weight: 700; }
             .nav-dd-menu small { display: block; font-size: 12px; color: #64748B; margin-top: 1px; white-space: normal; }
             /* ===== নেভবারের চলমান আন্ডারলাইন — মাউস যেদিকে যায়, বাতাসের মতো আলতো করে সেদিকে সরে; মাউস সরালে আবার বর্তমান পেজে ফিরে আসে ===== */
             #navLinks { position: relative; }
             .nav-ink { position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 3px; background: #00CFFF; pointer-events: none; opacity: 0; z-index: 1;
-                box-shadow: 0 2px 10px rgba(0,207,255,.45); will-change: transform, width;
-                transition: transform .6s cubic-bezier(.25,1.2,.45,1), width .6s cubic-bezier(.25,1.2,.45,1), opacity .35s ease; }
+                transition: transform .45s cubic-bezier(.22,1,.36,1), width .45s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
             #navLinks.ink-on .nav-ink { opacity: 1; }
             /* JS চালু থাকলে স্থির আন্ডারলাইন লুকায় — চলমানটাই দেখায়; অন্য মেনুতে গেলে বর্তমান পেজে হালকা একটা দাগ থাকে */
             .site-header #navLinks.ink-ready .nav-desktop-link.active::after { opacity: 0; transition: opacity .35s ease; }
             .site-header #navLinks.ink-ready.ink-away .nav-desktop-link.active::after { opacity: .28; }
-            .site-header #navLinks.ink-ready .nav-desktop-link.ink-hover { color: #00A8D6 !important; }
+            .site-header #navLinks.ink-ready .nav-desktop-link.ink-hover { color: #0277B6 !important; }
             @media (prefers-reduced-motion: reduce) { .nav-ink { transition: opacity .2s; } }
             .footer-brand-logo-box img { height: 104px; max-width: 340px; }
             /* ফুটার: লোগো, তার নিচে সাইটের নাম + ট্যাগলাইন (ফোনে মাঝখানে, বড় স্ক্রিনে বাম দিকে) */
@@ -971,7 +1015,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             }
             .m-avatar {
                 width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-                background: var(--primary-color); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+                background: var(--primary-color); color: #08224A; font-weight: 700; display: flex; align-items: center; justify-content: center;
                 border: 2px solid rgba(255,255,255,0.6);
             }
             .m-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -990,7 +1034,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .m-nav a i { width: 20px; text-align: center; font-size: 15px; opacity: .85; flex-shrink: 0; }
             .m-nav a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .m-nav a:hover { background: rgba(255,255,255,0.08); padding-left: 16px; color: #fff; }
-            .m-nav a.active { background: var(--primary-color); color: #fff; box-shadow: 0 6px 16px rgba(2,184,245,0.3); }
+            .m-nav a.active { background: var(--primary-color); color: #08224A; box-shadow: 0 6px 16px rgba(2,184,245,0.3); }
             .m-nav a.active i { opacity: 1; }
             .m-badge { margin-left: auto; font-style: normal; background: #e74c3c; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px; }
 
@@ -1010,7 +1054,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             }
             .m-logout { background: rgba(231,76,60,0.12); color: #ff8a7a; border: 1px solid rgba(231,76,60,0.35); }
             .m-logout:hover { background: rgba(231,76,60,0.22); }
-            .m-cta { background: var(--primary-color); color: #fff; border: none; }
+            .m-cta { background: var(--primary-color); color: #08224A; border: none; }
             .m-cta:hover { background: var(--button-hover); color: #fff; }
             .m-cta.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.35); }
 
@@ -1052,7 +1096,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
         .footer-social-link { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
             background: rgba(255,255,255,0.08); color: var(--footer-muted); font-size: 15px; text-decoration: none;
             transition: background .2s, color .2s, transform .2s; }
-        .footer-social-link:hover { background: #fff; color: var(--brand); transform: translateY(-2px); }
+        .footer-social-link:hover { background: #fff; color: var(--brand);  }
         @media (max-width: 640px) { .footer-social { justify-content: center; width: 100%; } }
         /* ফুটারের লিংক কলাম */
         .footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 30px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.15); }
@@ -1123,6 +1167,11 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
         .lang-sw:hover { border-color: #02B8F5; }
         @media (max-width: 420px) { .lang-sw { padding: 0 2px; margin-right: 0; height: 30px; font-size: 11px; } .lang-sw span { padding: 3px 5px; } }
     </style>
+    <?php if ($__twBuilt): ?>
+    <!-- ✅ Tailwind আগে থেকে বানানো (app/assets/site.css) — ব্রাউজারে আর বানাতে হয় না, তাই পেজ দ্রুত খোলে। পেজের ভেতরেই বসানো (আলাদা ফাইল লোডের ঝামেলা নেই, ~৪KB gzip) -->
+    <style>:root { --mm-primary: <?= e($layoutSettings->PrimaryColor) ?>; --mm-cream: <?= e($layoutSettings->SecondaryColor) ?>; }
+<?= str_replace('</', '<\/', (string)file_get_contents($__twFile)) ?></style>
+    <?php endif; ?>
 </head>
 <body>
     <?php if (session_get('UserName') === null): ?><?= csrf_field() ?><?php endif; ?>
@@ -1184,6 +1233,11 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                     <a href="/Course" class="nav-desktop-link<?= $navOn('/Course') ? ' active' : '' ?>"<?= $navOn('/Course') ? ' aria-current="page"' : '' ?>>
                         <i class="fas fa-book-open-reader"></i><?= t('কোর্স', 'Course') ?>
                     </a>
+                    <?php if (games_enabled()): ?>
+                    <a href="/Game" class="nav-desktop-link<?= $navOn('/Game') ? ' active' : '' ?>"<?= $navOn('/Game') ? ' aria-current="page"' : '' ?>>
+                        <i class="fas fa-gamepad"></i><?= t('গেম', 'Game') ?>
+                    </a>
+                    <?php endif; ?>
                     <a href="/Helpdesk" class="nav-desktop-link<?= $navOn('/Helpdesk') ? ' active' : '' ?>"<?= $navOn('/Helpdesk') ? ' aria-current="page"' : '' ?>>
                         <i class="fas fa-headset"></i><?= t('হেল্পডেস্ক', 'Helpdesk') ?>
                     </a>
@@ -1365,7 +1419,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                         </div>
                     <?php else: ?>
                         <div class="hidden xl:flex items-center gap-2">
-                            <a href="/Account/Login" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-semibold text-white text-sm transition hover:opacity-90" style="background-color:var(--primary-color);">
+                            <a href="/Account/Login" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-semibold text-sm transition hover:opacity-90" style="background-color:var(--primary-color);color:#08224A;">
                                 <i class="fas fa-sign-in-alt"></i> <?= t('লগইন', 'Login') ?>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0-4 4m4-4H3" />
@@ -1427,12 +1481,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             <nav class="m-nav">
                 <a href="/" class="<?= $mActive('/') ?>"><i class="fas fa-house"></i><span><?= t('হোম', 'Home') ?></span></a>
                 <a href="/Feed" class="<?= $mActive('/Feed') ?>"><i class="fas fa-graduation-cap"></i><span><?= t('এডু ফিড', 'Edu Feed') ?></span></a>
-                <a href="/Tutors" class="<?= $mActive('/Tutors') ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর খুঁজুন — টিউটর তালিকা', 'Find Tutor — Tutor List') ?></span></a>
-                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('টিউটর খুঁজুন — পড়াতে চাই', 'Find Tutor — Want to Teach') ?></span></a>
+                <a href="/Tutors" class="<?= $mActive('/Tutors') ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর তালিকা', 'Tutor List') ?></span></a>
+                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
                 <a href="/Categories" class="<?= $mActive('/Categories') ?>"><i class="fas fa-layer-group"></i><span><?= t('ক্যাটাগরি', 'Categories') ?></span></a>
                 <a href="/Tuition/Circular" class="<?= $mActive('/Tuition') ?>"><i class="fas fa-clipboard-list"></i><span><?= t('টিউশন সার্কুলার', 'Tuition Circular') ?></span></a>
                 <?php if (!$mLoggedIn): ?><a href="/Notice" class="<?= $mActive('/Notice') ?>"><i class="fas fa-bullhorn"></i><span><?= t('নোটিশ', 'Notice') ?></span></a><?php endif; ?>
                 <a href="/Course" class="<?= $mActive('/Course') ?>"><i class="fas fa-book-open-reader"></i><span><?= t('কোর্স', 'Course') ?></span></a>
+                <?php if (games_enabled()): ?>                <a href="/Game" class="<?= $mActive('/Game') ?>"><i class="fas fa-gamepad"></i><span><?= t('গেম', 'Game') ?></span></a><?php endif; ?>
                 <a href="/Helpdesk" class="<?= $mActive('/Helpdesk') ?>"><i class="fas fa-headset"></i><span><?= t('হেল্পডেস্ক', 'Helpdesk') ?></span></a>
                 <a href="/Package" class="<?= $mActive('/Package') ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
             </nav>
@@ -1581,7 +1636,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                         t('টিউটর খুঁজুন', 'Find a Tutor') => [[t('টিউটর খুঁজুন', 'Find Tutors'), '/FindTutor'], [t('গণিতের টিউটর', 'Mathematics Tutors'), '/FindTutor?subject=mathematics'], [t('ইংরেজির টিউটর', 'English Tutors'), '/FindTutor?subject=english'],
                                            [t('SSC টিউটর', 'SSC Tutors'), '/FindTutor?class=ssc'], [t('HSC টিউটর', 'HSC Tutors'), '/FindTutor?class=hsc']],
                         t('টিউশন', 'Tuition') => [[t('টিউশন সার্কুলার', 'Tuition Circular'), '/Tuition/Circular'], [t('টিউশন পোস্ট করুন', 'Post Tuition Requirement'), $__postReq], [t('টিউটর হোন', 'Become a Tutor'), '/Teacher/RequestForm'], [t('প্যাকেজ', 'Packages'), '/Package']],
-                        t('সহায়তা', 'Support') => array_values(array_filter([[t('হেল্পডেস্ক', 'Helpdesk'), '/Helpdesk'], [t('যোগাযোগ', 'Contact'), '/Helpdesk/Contact'], (function_exists('home_faqs') && home_faqs()) ? [t('সাধারণ প্রশ্ন', 'FAQ'), '/#faq'] : null, [t('নোটিশ', 'Notice'), '/Notice'], [t('গোপনীয়তা নীতি', 'Privacy Policy'), '/Home/Privacy'], [t('শর্তাবলি', 'Terms of Service'), '/Home/Terms']])),
+                        t('সহায়তা', 'Support') => array_values(array_filter([[t('হেল্পডেস্ক', 'Helpdesk'), '/Helpdesk'], [t('যোগাযোগ', 'Contact'), '/Helpdesk/Contact'], (function_exists('home_faqs') && home_faqs()) ? [t('সাধারণ প্রশ্ন', 'FAQ'), '/#faq'] : null, [t('নোটিশ', 'Notice'), '/Notice'], [t('গোপনীয়তা নীতি', 'Privacy Policy'), '/Home/Privacy'], [t('শর্তাবলি', 'Terms of Service'), '/Home/Terms'], [t('রিফান্ড নীতি', 'Refund Policy'), '/Home/Refund']])),
                     ];
                 ?>
                 <nav class="footer-nav" aria-label="Footer">
@@ -1597,6 +1652,20 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                     <?php endforeach; ?>
                 </nav>
 
+                <?php
+                // EPS পেমেন্ট গেটওয়ের লোগো স্ট্রিপ (EPS এর শর্ত) — ফুটারের রং গাঢ় হলে Dark, হালকা হলে Light ভার্সন; মোবাইলে ছোট ভার্সন
+                $__fb = ltrim((string)$layoutSettings->FooterBgColor, '#');
+                if (strlen($__fb) === 3) $__fb = $__fb[0] . $__fb[0] . $__fb[1] . $__fb[1] . $__fb[2] . $__fb[2];
+                $__epsTone = (ctype_xdigit($__fb) && strlen($__fb) === 6 && (0.299 * hexdec(substr($__fb, 0, 2)) + 0.587 * hexdec(substr($__fb, 2, 2)) + 0.114 * hexdec(substr($__fb, 4, 2))) > 150) ? 'light' : 'dark';
+                ?>
+                <div class="mt-8" style="display:flex;justify-content:center;">
+                    <picture>
+                        <?php /* সাদা (Light) ভার্সন — ফুটারের রং যাই হোক, সাদা কার্ডের মতো দেখায় */ ?>
+                        <source media="(max-width: 640px)" srcset="/uploads/eps/footer-mobile-light.webp" width="1000" height="180" />
+                        <img src="/uploads/eps/footer-desktop-v2.webp" width="2400" height="123" loading="lazy" alt="Pay with Visa, Mastercard, American Express, DBBL Nexus, bKash, Nagad, Rocket, Upay and more — Verified by EPS (Easy Payment System)" style="display:block;width:100%;max-width:1100px;height:auto;border-radius:12px;background:#fff;" />
+                    </picture>
+                </div>
+
                 <div class="border-t border-white/15 mt-8 pt-6 text-center">
                     <p class="text-xs sm:text-sm" style="color:var(--footer-muted);">
                         &copy; <?= date('Y') ?> <?= e($safeSiteName) ?>. <?= t('সর্বস্বত্ব সংরক্ষিত।', 'All Rights Reserved.') ?>
@@ -1604,17 +1673,155 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 </div>
             </div>
         </footer>
+        <?php if (isset($chatUnread) && stripos(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/chat') !== 0): ?>
+        <a class="chat-fab" href="/Chat" title="Messages" aria-label="Messages"><img class="dv-wing" src="/uploads/chat/dove-wing.webp" alt="" width="116" height="92" /><img class="dv-body" src="/uploads/chat/dove-body.webp" alt="" width="116" height="92" /><span class="fab-badge<?= $chatUnread ? ' show' : '' ?>" id="chatFabBadge"><?= $chatUnread > 9 ? '9+' : (int)$chatUnread ?></span></a>
+        <?php endif; ?>
+        <?php
+        // ===== মোবাইলের নিচের আইকন বার (Facebook এর মতো) — শুধু দরকারি আইকন; চ্যাট পেজ আর অ্যাডমিনে দেখায় না =====
+        $bnPath = strtolower(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+        $bnShow = ($mRole ?? null) !== 'Admin' && strpos($bnPath, '/admin') !== 0 && strpos($bnPath, '/live') !== 0;
+        if ($bnShow):
+            $bnOn = function (array $prefixes) use ($bnPath): string {
+                foreach ($prefixes as $px) { if ($px === '/' ? $bnPath === '/' || $bnPath === '/home' || $bnPath === '/home/index' : strpos($bnPath, strtolower($px)) === 0) return ' on'; }
+                return '';
+            };
+            $bnDash = ($mRole ?? '') === 'Teacher' ? '/Teacher/TeacherDashboard' : '/User/Dashboard';
+        ?>
+        <nav class="bnav" id="bNav" aria-label="<?= t('প্রধান মেনু', 'Main menu') ?>">
+            <span class="bn-pill" id="bnPill" aria-hidden="true"></span><span class="bn-drop" id="bnDrop" aria-hidden="true"></span>
+            <a href="/" class="<?= $bnOn(['/']) ?>"><i class="fas fa-house"></i><span><?= t('হোম', 'Home') ?></span></a>
+            <a href="/Tutors" class="<?= $bnOn(['/Tutors', '/FindTutor']) ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর', 'Tutors') ?></span></a>
+            <a href="/Tuition/Circular" class="<?= $bnOn(['/Tuition']) ?>"><i class="fas fa-clipboard-list"></i><span><?= t('সার্কুলার', 'Circular') ?></span></a>
+            <?php if (!empty($mLoggedIn)): ?>
+                <a href="#" id="bnBell" role="button"><i class="fas fa-bell"></i><span><?= t('নোটিফিকেশন', 'Alerts') ?></span><em class="bn-badge" id="bnBadge"></em></a>
+                <a href="<?= e($bnDash) ?>" class="<?= $bnOn(['/User', '/Teacher', '/Profile']) ?>"><b class="bn-me"><?= e(initials((string)($mName ?? ''), 'U')) ?><?php if (!is_blank($mImg ?? '')): ?><img src="<?= e($mImg) ?>" alt="" onerror="this.remove()" /><?php endif; ?></b><span><?= t('আমার পেজ', 'Me') ?></span></a>
+            <?php else: ?>
+                <a href="/Package" class="<?= $bnOn(['/Package']) ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
+                <a href="/Account/Login" class="<?= $bnOn(['/Account']) ?>"><i class="fas fa-right-to-bracket"></i><span><?= t('লগইন', 'Login') ?></span></a>
+            <?php endif; ?>
+        </nav>
+        <style>
+            .bnav { display: none; }
+            @media (max-width: 1023px) {
+                .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1045; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+                    background: #fff; border-top: 1px solid #E5ECF3; box-shadow: 0 -4px 18px rgba(8,34,74,.07); }
+                .bnav a { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748B; text-decoration: none; font-size: 11.5px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+                .bnav a i { font-size: 20px; }
+                .bnav a span { line-height: 1; white-space: nowrap; }
+                .bnav a.on { color: #0277B6; }
+                /* ===== তরল (liquid) হাইলাইট — চাপা বাটনের দিকে আগে সামনের দিক লম্বা হয়ে যায়, পেছনের দিক পরে টেনে আসে, সাথে ছোট্ট ফোঁটা ===== */
+                .bnav a { z-index: 1; }
+                .bnav a i, .bnav a span, .bnav a .bn-me { transition: color .35s, transform .35s; }
+                .bnav a.on { color: #0369A1; }
+                .bnav a.on i { transform: scale(1.08); }
+                /* শুধু transform দিয়ে নড়ে (GPU) — তাই লেআউট / রি-পেইন্ট হয় না, ল্যাগ করে না */
+                .bn-pill { position: absolute; z-index: 0; top: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); left: 0; width: 60px; border-radius: 24px; pointer-events: none; opacity: 0;
+                    background: #DDF4FC; box-shadow: inset 0 0 0 1px #BDE7F7;
+                    transform-origin: 0 50%; will-change: transform; transition: opacity .2s; }
+                .bn-pill.ready { opacity: 1; }
+                .bn-drop { position: absolute; z-index: 0; top: 50%; left: 0; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; pointer-events: none; opacity: 0;
+                    background: rgba(0,207,255,.25); will-change: transform, opacity; }
+                .bnav .bn-badge { position: absolute; top: 6px; left: calc(50% + 4px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #EF4444; color: #fff; font-size: 10px; font-weight: 800; font-style: normal;
+                    display: none; align-items: center; justify-content: center; border: 1.5px solid #fff; box-sizing: border-box; }
+                .bnav .bn-badge.show { display: inline-flex; }
+                .bnav .bn-me { width: 24px; height: 24px; border-radius: 50%; position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #08224A, #0A5A86); color: #fff; font-size: 9.5px; font-weight: 800; }
+                .bnav a.on .bn-me { box-shadow: 0 0 0 2px #00CFFF; }
+                .bnav .bn-me img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+                body:has(.bnav) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+                body:has(.bnav) .exp-bar { bottom: calc(60px + env(safe-area-inset-bottom)); }
+                body:has(.bnav) .chat-fab:not(.moved) { bottom: 74px; }
+                body:has(.bnav):has(.exp-bar) .chat-fab:not(.moved) { bottom: 150px; }
+            }
+        </style>
+        <script>
+            (function () {
+                // ===== তরল হাইলাইট: চাপা বাটনে গড়িয়ে যায় (সামনের দিক আগে, পেছনের দিক পরে) — শুধু transform, তাই মসৃণ =====
+                var nav = document.getElementById('bNav'), pill = document.getElementById('bnPill'), drop = document.getElementById('bnDrop');
+                if (nav && pill) {
+                    var items = Array.prototype.slice.call(nav.querySelectorAll('a')), PAD = 6, lastX = null, W = 0;
+                    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    var geo = function (a) { W = a.offsetWidth - PAD * 2; pill.style.width = W + 'px'; return a.offsetLeft + PAD; };
+                    var tf = function (x, sx) { return 'translate3d(' + x + 'px,0,0) scaleX(' + sx + ')'; };
+                    var place = function (a, animate) {
+                        var x = geo(a);
+                        if (animate && lastX !== null && !reduce && pill.animate && x !== lastX) {
+                            var dx = x - lastX, mid;
+                            // যেদিকে যাচ্ছে সেই দিক আগে পৌঁছায়, পেছনের দিক পরে — পানির মতো লম্বা হয়ে গুটিয়ে যায়
+                            if (dx > 0) { var bx = lastX + dx * .22; mid = tf(bx, (x + W - bx) / W); }
+                            else { var re = lastX + W + dx * .22; mid = tf(x, (re - x) / W); }
+                            pill.animate([{ transform: tf(lastX, 1) }, { transform: mid, offset: .45 }, { transform: tf(x, 1) }], { duration: 480, easing: 'cubic-bezier(.65,0,.35,1)' });
+                            if (drop && drop.animate) {
+                                var c0 = lastX + W / 2 - 7, c1 = c0 + dx * .55;
+                                drop.animate([{ transform: 'translate3d(' + c0 + 'px,0,0) scale(1)', opacity: 1 }, { transform: 'translate3d(' + c1 + 'px,0,0) scale(.35)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.65,0,.35,1)' });
+                            }
+                        }
+                        pill.style.transform = tf(x, 1); pill.classList.add('ready'); lastX = x;
+                    };
+                    var cur = nav.querySelector('a.on'), from = null;
+                    try { var st = JSON.parse(sessionStorage.getItem('bnFrom') || 'null'); sessionStorage.removeItem('bnFrom'); if (st && Date.now() - st.t < 8000) from = items[st.i] || null; } catch (e) { }
+                    if (cur && from && from !== cur && !reduce) {
+                        // আগের পেজের বাটন থেকে এই বাটনে পানির মতো গড়িয়ে আসে — পেজ বদলালেও একটানা মনে হয়
+                        place(from, false); requestAnimationFrame(function () { place(cur, true); });
+                    } else if (cur) place(cur, false);
+                    // শুধু সত্যিই চওড়া বদলালে (ঘোরালে) নতুন জায়গায় বসায় — মোবাইলে ঠিকানা-বার লুকালে / দেখালে না
+                    var vw = window.innerWidth;
+                    window.addEventListener('resize', function () { if (window.innerWidth === vw) return; vw = window.innerWidth; var c = nav.querySelector('a.on'); if (c) { lastX = null; place(c, false); } });
+                    items.forEach(function (a) {
+                        // আঙুল রাখতেই পরের পেজ আগে থেকে লোড শুরু — ছাড়লে প্রায় সাথে সাথে খোলে
+                        a.addEventListener('touchstart', function () { if (a.id !== 'bnBell' && window.mmPrefetch) window.mmPrefetch(a.href); }, { passive: true });
+                        a.addEventListener('click', function (e) {
+                            if (a.id === 'bnBell' || a.classList.contains('on') || e.ctrlKey || e.metaKey) return;
+                            // অপেক্ষা ছাড়াই পেজ খোলা শুরু; বাটন সাথে সাথে রঙিন হয়, আর নতুন পেজে হাইলাইট গড়িয়ে আসে
+                            var old = nav.querySelector('a.on');
+                            try { if (old) sessionStorage.setItem('bnFrom', JSON.stringify({ i: items.indexOf(old), t: Date.now() })); } catch (x) { }
+                            if (old) old.classList.remove('on');
+                            a.classList.add('on');
+                        });
+                    });
+                }
+                var bb = document.getElementById('bnBell'); if (!bb) return;
+                var src = document.getElementById('notifBadge'), dst = document.getElementById('bnBadge');
+                var sync = function () { if (!src || !dst) return; dst.textContent = src.textContent; dst.classList.toggle('show', src.classList.contains('show') && src.textContent.trim() !== '0'); };
+                if (src) { sync(); new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }
+                // হেডারের ঘণ্টার নোটিফিকেশন তালিকাটাই খোলে
+                bb.addEventListener('click', function (e) {
+                    e.preventDefault(); e.stopPropagation();
+                    var bell = document.getElementById('notifBell'); if (!bell) { location.href = '/Notification'; return; }
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); bell.click();
+                });
+            })();
+        </script>
+        <?php endif; ?>
     <?php endif; ?>
 
     <!-- ========================================= -->
     <!-- JAVASCRIPT -->
     <!-- ========================================= -->
     <script>
+            // ===== আগে থেকে লোড (prefetch): আঙুল রাখলে / মাউস একটু থামলে পরের পেজ ব্যাকগ্রাউন্ডে আনা শুরু — ক্লিক করলে দ্রুত খোলে =====
+            (function () {
+                var done = {}, n = 0, SKIP = /(logout|signout|delete|remove|toggle|mark|clear|\/chat|\/live|\/payment|\/account|\/admin|download|export|excel)/i;
+                var conn = navigator.connection || {};
+                if (conn.saveData || /2g/.test(conn.effectiveType || '')) { window.mmPrefetch = function () { }; return; }
+                window.mmPrefetch = function (href) {
+                    try {
+                        var u = new URL(href, location.href);
+                        if (u.origin !== location.origin || SKIP.test(u.pathname) || (u.pathname === location.pathname && u.search === location.search)) return;
+                        u.hash = ''; var k = u.href; if (done[k] || n >= 25) return; done[k] = 1; n++;
+                        var l = document.createElement('link'); l.rel = 'prefetch'; l.href = k; l.as = 'document'; document.head.appendChild(l);
+                    } catch (e) { }
+                };
+                var pick = function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-no-prefetch')) return null; var h = a.getAttribute('href'); return !h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h) ? null : a; };
+                document.addEventListener('touchstart', function (e) { var a = pick(e); if (a) window.mmPrefetch(a.href); }, { passive: true, capture: true });
+                var tm = null;
+                document.addEventListener('mouseover', function (e) { var a = pick(e); clearTimeout(tm); if (a) tm = setTimeout(function () { window.mmPrefetch(a.href); }, 80); }, { passive: true });
+            })();
+
             // ===== SMOOTH PAGE TRANSITION =====
             (function () {
                 const progress = document.getElementById('pageProgress');
                 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                const LEAVE_DELAY = prefersReducedMotion ? 0 : 200;
+                const LEAVE_DELAY = prefersReducedMotion || window.matchMedia('(max-width: 1023px)').matches ? 0 : 200;   // মোবাইলে অপেক্ষা ছাড়াই
                 const nativeTransition = document.documentElement.classList.contains('no-vt') === false;
                 let navigating = false;
 
@@ -1993,12 +2200,54 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     })();
 </script>
 <script>
+    /* কবুতর বাটন — টেনে সরানো যায়, জায়গাটা মনে থাকে; ছোট্ট ট্যাপ / ক্লিক = চ্যাটে যাওয়া */
+    (function () {
+        var f = document.querySelector('.chat-fab'); if (!f) return;
+        var KEY = 'mmDovePos', sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false, pid = null;
+        function place(x, y) {
+            var w = f.offsetWidth, h = f.offsetHeight;
+            x = Math.max(4, Math.min(window.innerWidth - w - 4, x)); y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+            f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.right = 'auto'; f.style.bottom = 'auto'; f.classList.add('moved');
+            return [x, y];
+        }
+        function restore() {
+            var p = null; try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+            if (p && typeof p.x === 'number') place(p.x * window.innerWidth, p.y * window.innerHeight);
+        }
+        restore();
+        window.addEventListener('resize', function () { if (f.classList.contains('moved')) { var r = f.getBoundingClientRect(); place(r.left, r.top); } });
+        f.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        f.addEventListener('pointerdown', function (e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            var r = f.getBoundingClientRect(); down = true; moved = false; pid = e.pointerId;
+            sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+        });
+        f.addEventListener('pointermove', function (e) {
+            if (!down || e.pointerId !== pid) return;
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            if (!moved && Math.abs(dx) + Math.abs(dy) < 7) return;
+            if (!moved) { moved = true; f.classList.add('drag'); try { f.setPointerCapture(pid); } catch (x) { } }
+            place(ox + dx, oy + dy); e.preventDefault();
+        });
+        function end(e) {
+            if (!down) return; down = false; f.classList.remove('drag');
+            if (moved) {
+                var r = f.getBoundingClientRect();
+                try { localStorage.setItem(KEY, JSON.stringify({ x: r.left / window.innerWidth, y: r.top / window.innerHeight })); } catch (x) { }
+            }
+        }
+        f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
+        // টেনে ছাড়লে ক্লিক হবে না (চ্যাটে চলে যাবে না)
+        f.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } });
+    })();
+</script>
+<script>
     /* Messages ব্যাজ — কতগুলো চ্যাটে না-পড়া মেসেজ */
     (function () {
         var b = document.getElementById('chatBadge'); if (!b || location.pathname.toLowerCase().indexOf('/chat') === 0) return;
         async function upd() {
             if (document.hidden) return;
-            try { var r = await (await fetch('/Chat/Unread', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); var n = r.count || 0; b.textContent = n > 9 ? '9+' : n; b.classList.toggle('show', n > 0); } catch (e) { }
+            try { var r = await (await fetch('/Chat/Unread', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); var n = r.count || 0; [b, document.getElementById('chatFabBadge')].forEach(function (x) { if (x) { x.textContent = n > 9 ? '9+' : n; x.classList.toggle('show', n > 0); } }); } catch (e) { }
         }
         setInterval(upd, 30000);
     })();

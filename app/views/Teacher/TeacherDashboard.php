@@ -110,12 +110,12 @@ if ($activeSection === '') { $activeSection = 'overview'; }
                 width: 24px;
                 font-size: 16px;
                 margin-right: 12px;
-                color: #7A8CA0;
+                color: #5E6B7D;
                 text-align: center;
             }
 
             .td-menu li a.active i {
-                color: #028EA5;
+                color: #03758A;
             }
 
     .td-badge {
@@ -179,8 +179,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
         transition: transform 0.2s;
     }
 
-        .overview-card:hover {
-            transform: translateY(-3px);
+        .overview-card:hover { 
             box-shadow: 0 8px 24px rgba(2,184,245,0.08);
         }
 
@@ -237,7 +236,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
         margin: 0;
         font-size: 13px;
         font-weight: 600;
-        color: #7A8CA0;
+        color: #5E6B7D;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         margin-top: 4px;
@@ -269,7 +268,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
 
     .ps-date {
         font-size: 12.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         display: flex;
         align-items: center;
         gap: 6px;
@@ -355,7 +354,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
 
     .ss-label {
         font-size: 11.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         font-weight: 700;
         text-transform: uppercase;
         margin-bottom: 4px;
@@ -423,7 +422,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
         }
 
         .td-empty p {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 14px;
             margin: 0;
         }
@@ -634,7 +633,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
                                     <span style="background: #02B8F5; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;">
                                         <?= e($req->RequestTypeLabel) ?>
                                     </span>
-                                    <span style="font-size: 12px; color: #7A8CA0;"><i class="far fa-clock"></i> <?= e(fmt_date($req->CreatedAt, 'd M Y, h:i A')) ?></span>
+                                    <span style="font-size: 12px; color: #5E6B7D;"><i class="far fa-clock"></i> <?= e(fmt_date($req->CreatedAt, 'd M Y, h:i A')) ?></span>
                                 </div>
                                 <span id="dr-status-<?= (int)$req->Id ?>" class="badge <?= $req->Status === 'Pending' ? 'bg-warning text-dark' : ($req->Status === 'Contacted' ? 'bg-info text-dark' : ($req->Status === 'Rejected' ? 'bg-danger text-white' : 'bg-success text-white')) ?>" style="font-size:11px; padding: 5px 12px;">
                                     <?= e($req->Status) ?>
@@ -690,7 +689,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
                                         <i class="fas fa-envelope"></i> Email
                                     </a>
                                 <?php endif; ?>
-                                <a href="/Chat?c=r<?= (int)$req->Id ?>" id="dr-chat-<?= (int)$req->Id ?>" class="btn btn-sm text-white" style="background:#00CFFF; border-radius:8px; font-weight:600;<?= $req->Status === 'Accepted' && $drHasChat ? '' : ' display:none;' ?>"><i class="fas fa-comments"></i> Message</a>
+                                <a href="/Chat?c=r<?= (int)$req->Id ?>" id="dr-chat-<?= (int)$req->Id ?>" class="btn btn-sm " style="color:#08224A;background:#00CFFF; border-radius:8px; font-weight:600;<?= $req->Status === 'Accepted' && $drHasChat ? '' : ' display:none;' ?>"><i class="fas fa-comments"></i> Message</a>
                                 <span style="flex:1"></span>
                                 <span class="dr-decide" id="dr-decide-<?= (int)$req->Id ?>" data-chat="<?= $drHasChat ? '1' : '0' ?>">
                                     <?php if ($req->Status === 'Accepted' || $req->Status === 'Rejected'): ?>
@@ -828,7 +827,7 @@ if ($activeSection === '') { $activeSection = 'overview'; }
                             <span class="badge bg-<?= $app->Status === 'Pending' ? 'warning' : ($app->Status === 'Selected' ? 'success' : ($app->Status === 'Shortlisted' ? 'primary' : 'danger')) ?> text-white" style="font-size:11px; padding:5px 12px;">
                                 <?= e($app->Status) ?>
                             </span>
-                            <span style="font-size:12px; color:#7A8CA0;">
+                            <span style="font-size:12px; color:#5E6B7D;">
                                 <i class="far fa-calendar"></i> <?= e(fmt_date($app->AppliedAt, 'd M Y')) ?>
                             </span>
                         </div>
@@ -873,19 +872,19 @@ if ($activeSection === '') { $activeSection = 'overview'; }
                     <div class="app-card status-<?= e($caCard) ?>">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="badge bg-<?= e($caColor) ?> text-white" style="font-size:11px; padding:5px 12px;"><?= e($ca->Status) ?></span>
-                            <span style="font-size:12px; color:#7A8CA0;"><i class="far fa-calendar"></i> <?= e(fmt_date($ca->CreatedAt, 'd M Y')) ?></span>
+                            <span style="font-size:12px; color:#5E6B7D;"><i class="far fa-calendar"></i> <?= e(fmt_date($ca->CreatedAt, 'd M Y')) ?></span>
                         </div>
-                        <h5 class="app-title"><i class="fas fa-user-graduate me-1" style="color:#028EA5;"></i> <?= e($ca->OwnerName ?? 'Student') ?>-এর পোস্ট</h5>
+                        <h5 class="app-title"><i class="fas fa-user-graduate me-1" style="color:#03758A;"></i> <?= e($ca->OwnerName ?? 'Student') ?>-এর পোস্ট</h5>
                         <p style="font-size:13.5px; color:#334155; margin:0 0 8px;">“<?= e($ca->PostPreview) ?>”</p>
                         <div style="font-size:13px; color:#64748B; display:flex; gap:15px; flex-wrap:wrap;">
-                            <?php if (!is_blank($ca->PreferredArea)): ?><span><i class="fas fa-map-marker-alt" style="color:#028EA5;"></i> <?= e($ca->PreferredArea) ?></span><?php endif; ?>
-                            <?php if (!is_blank($ca->ClassLevel)): ?><span><i class="fas fa-graduation-cap" style="color:#028EA5;"></i> <?= e($ca->ClassLevel) ?></span><?php endif; ?>
-                            <?php if (!is_blank($ca->Subjects)): ?><span><i class="fas fa-book" style="color:#028EA5;"></i> <?= e($ca->Subjects) ?></span><?php endif; ?>
-                            <?php if (!is_blank($ca->Budget)): ?><span><i class="fas fa-money-bill-wave" style="color:#028EA5;"></i> ৳<?= e($ca->Budget) ?></span><?php endif; ?>
+                            <?php if (!is_blank($ca->PreferredArea)): ?><span><i class="fas fa-map-marker-alt" style="color:#03758A;"></i> <?= e($ca->PreferredArea) ?></span><?php endif; ?>
+                            <?php if (!is_blank($ca->ClassLevel)): ?><span><i class="fas fa-graduation-cap" style="color:#03758A;"></i> <?= e($ca->ClassLevel) ?></span><?php endif; ?>
+                            <?php if (!is_blank($ca->Subjects)): ?><span><i class="fas fa-book" style="color:#03758A;"></i> <?= e($ca->Subjects) ?></span><?php endif; ?>
+                            <?php if (!is_blank($ca->Budget)): ?><span><i class="fas fa-money-bill-wave" style="color:#03758A;"></i> ৳<?= e($ca->Budget) ?></span><?php endif; ?>
                         </div>
                         <?php if ($ca->Status === 'Accepted'): ?>
                             <div class="d-flex gap-2 flex-wrap mt-3 pt-3 border-top">
-                                <a href="/Chat?c=<?= (int)$ca->Id ?>" class="btn btn-sm text-white" style="background:#00CFFF; border-radius:8px; font-weight:600;"><i class="fas fa-comments"></i> Message</a>
+                                <a href="/Chat?c=<?= (int)$ca->Id ?>" class="btn btn-sm " style="color:#08224A;background:#00CFFF; border-radius:8px; font-weight:600;"><i class="fas fa-comments"></i> Message</a>
                                 <?php if (!is_blank($ca->OwnerPhone)):
                                     $d = preg_replace('/\D/', '', (string)$ca->OwnerPhone); if (str_starts_with($d, '01')) $d = '88' . $d; ?>
                                     <a href="https://wa.me/<?= e($d) ?>" target="_blank" rel="noopener" class="btn btn-sm text-white" style="background:#25D366; border-radius:8px; font-weight:600;"><i class="fab fa-whatsapp"></i> WhatsApp</a>

@@ -33,7 +33,7 @@ $ViewData['Title'] = 'Edit Profile';
 
     .form-section-title i {
         margin-right: 10px;
-        color: #028EA5;
+        color: #03758A;
     }
 
     .form-control:focus {
@@ -43,7 +43,7 @@ $ViewData['Title'] = 'Edit Profile';
 
     .btn-save {
         background-color: #02B8F5;
-        color: white;
+        color: #08224A;
         padding: 12px 40px;
         border-radius: 8px;
         border: none;

@@ -62,7 +62,7 @@ $me = current_user_id();
 <div class="admin-main-content">
     <div class="af-head">
         <div>
-            <h2><i class="fas fa-newspaper me-2" style="color:#1D7FE5;"></i>Educational Feed</h2>
+            <h2><i class="fas fa-newspaper me-2" style="color:#1A6FD8;"></i>Educational Feed</h2>
             <p>ইউজার আর টিচারদের পোস্ট এখানে আসে। দেখে <b>Approve</b> করলে পোস্টটি <b>Educational Feed</b> পেজে সবাই দেখতে পাবে; <b>Reject</b> করলে শুধু লেখক কারণসহ দেখতে পাবেন। দুই ক্ষেত্রেই লেখক নোটিফিকেশন পান।</p>
         </div>
         <a class="af-btn" href="/Feed" target="_blank"><i class="fas fa-external-link-alt"></i> Feed পেজ দেখুন</a>

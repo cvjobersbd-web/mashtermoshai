@@ -12,7 +12,7 @@ $certs = count(array_filter($students, fn($s) => !empty($s->CertCode)));
 <style>
     .st-u { display: flex; gap: 10px; align-items: center; min-width: 180px; }
     .st-u img, .st-u .av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #E0F2FE; color: #0369A1; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
-    .st-u b { display: block; color: #0F172A; font-size: 14px; } .st-u small { color: #94A3B8; font-size: 12px; }
+    .st-u b { display: block; color: #0F172A; font-size: 14px; } .st-u small { color: #6B7280; font-size: 12px; }
     .st-p { min-width: 150px; } .st-p small { display: block; color: #64748B; font-size: 12px; margin-top: 4px; }
     .st-s { border: 1px solid #E5ECF3; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .st-s.new { border-left: 4px solid #F59E0B; } .st-s.done { border-left: 4px solid #16A34A; }
@@ -54,7 +54,7 @@ $certs = count(array_filter($students, fn($s) => !empty($s->CertCode)));
                     <tr>
                         <td><div class="st-u"><?php if (!empty($s->ProfileImageLink)): ?><img src="<?= e($s->ProfileImageLink) ?>" alt="<?= e($nm . ' এর প্রোফাইল ছবি') ?>" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av',textContent:'<?= e(mb_substr($nm, 0, 1)) ?>'}))" /><?php else: ?><span class="av"><?= e(mb_substr($nm, 0, 1)) ?></span><?php endif; ?>
                             <div><b><?= is_admin() ? '<a href="/Admin/UserDetails/' . (int)$s->UserId . '" style="color:inherit;">' . e($nm) . '</a>' : e($nm) ?></b><small><?= e($s->MobileNumber ?: ($s->Email ?? '')) ?></small></div></div></td>
-                        <td><?= e(fmt_date($s->CreatedAt, 'd M Y')) ?><br><small style="color:#94A3B8;"><?= (int)$s->Price > 0 ? '৳' . number_format((int)$s->Price) : 'ফ্রি' ?></small></td>
+                        <td><?= e(fmt_date($s->CreatedAt, 'd M Y')) ?><br><small style="color:#6B7280;"><?= (int)$s->Price > 0 ? '৳' . number_format((int)$s->Price) : 'ফ্রি' ?></small></td>
                         <td class="st-p"><div class="cx-bar"><div style="width:<?= (int)$p['percent'] ?>%;"></div></div><small><?= (int)$p['percent'] ?>%</small></td>
                         <td><?= $p['lessons'][0] ?>/<?= $p['lessons'][1] ?></td>
                         <td><?= $p['assignments'][0] ?>/<?= $p['assignments'][1] ?></td>
@@ -80,7 +80,7 @@ $certs = count(array_filter($students, fn($s) => !empty($s->CertCode)));
                     <?php if (!is_blank($s->Note ?? '')): ?><div class="st-note"><?= e($s->Note) ?></div><?php endif; ?>
                     <form class="st-rv" data-review="<?= (int)$s->Id ?>">
                         <input type="number" name="marks" min="0" max="<?= (int)$s->MaxMarks ?>" placeholder="নম্বর" value="<?= $s->Marks !== null ? (int)$s->Marks : '' ?>" title="পূর্ণ নম্বর <?= (int)$s->MaxMarks ?>" />
-                        <span style="color:#94A3B8;font-size:13px;">/ <?= (int)$s->MaxMarks ?></span>
+                        <span style="color:#6B7280;font-size:13px;">/ <?= (int)$s->MaxMarks ?></span>
                         <input type="text" name="feedback" maxlength="500" placeholder="মন্তব্য (ঐচ্ছিক)" value="<?= e($s->Feedback ?? '') ?>" />
                         <button class="cx-btn ok sm" type="submit"><i class="fas fa-check"></i> সেভ</button>
                     </form>

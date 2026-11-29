@@ -1,6 +1,6 @@
 <?php
 $ViewData['Title'] = 'Home';
-$ViewData['Description'] = t('বাংলাদেশের বিশ্বস্ত টিউশন মিডিয়া — যাচাই করা হোম টিউটর খুঁজুন, অথবা টিউটর হিসেবে টিউশনে Apply করুন।', 'Bangladesh\'s trusted tuition media — find verified home tutors, or apply for tuitions as a tutor.');
+$ViewData['Description'] = t('বাংলাদেশের বিশ্বস্ত টিউশন মিডিয়া, যাচাই করা হোম টিউটর খুঁজুন, অথবা টিউটর হিসেবে টিউশনে Apply করুন।', 'Bangladesh\'s trusted tuition media, find verified home tutors, or apply for tuitions as a tutor.');
 $settings = ($ViewBag->SiteSettings instanceof SiteSettings) ? $ViewBag->SiteSettings : new SiteSettings();
 $heroImages = $settings->GetHeroImageList();
 if (count($heroImages) == 0)
@@ -34,15 +34,15 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
     .hx { position: relative; overflow: hidden; margin-top: -80px; padding-top: 80px; background: #F4F7FB; }
     .hx-in { position: relative; max-width: 1440px; margin: 0 auto; padding: 56px 64px 72px 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; min-height: 480px; }
     .hx h1 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: clamp(30px, 2.6vw, 48px); line-height: 1.22; color: #1F2937; letter-spacing: -.3px; }
-    .hx h1 .bd { color: #00CFFF; }
+    .hx h1 .bd { color: #0277B6; }
     .hx-p { margin: 22px 0 0; max-width: 580px; font-size: clamp(15px, 1.05vw, 18px); line-height: 1.6; color: #4B5563; }
     .hx-search { margin-top: 34px; max-width: 600px; display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 10px;
         box-shadow: 0 8px 28px rgba(15,40,80,.08); }
     .hx-search .fld { position: relative; flex: 1; min-width: 0; display: block; border: 1px solid #E5E7EB; border-radius: 8px; height: 46px; text-decoration: none; transition: border-color .2s; }
     .hx-search .fld:hover { border-color: #00CFFF; }
-    .hx-search .hx-btn { display: inline-flex; align-items: center; text-decoration: none; flex-shrink: 0; border: none; border-radius: 8px; background: #00CFFF; color: #fff; font-weight: 600; font-size: 15px; padding: 0 24px; height: 46px; cursor: pointer;
+    .hx-search .hx-btn { display: inline-flex; align-items: center; text-decoration: none; flex-shrink: 0; border: none; border-radius: 8px; background: #00CFFF; color: #08224A; font-weight: 600; font-size: 15px; padding: 0 24px; height: 46px; cursor: pointer;
         font-family: inherit; transition: background .2s; white-space: nowrap; }
-    .hx-search .hx-btn:hover { background: #00B5E0; color: #fff; }
+    .hx-search .hx-btn:hover { background: #00B5E0; color: #08224A; }
     .hx-art { position: relative; display: flex; align-items: center; justify-content: center; }
     /* ছবির সাদা ব্যাকগ্রাউন্ড হিরোর রঙের সাথে মিশে যায় */
     .hx-art img { display: block; width: 100%; max-width: 560px; height: auto; object-fit: contain; mix-blend-mode: multiply; }
@@ -66,14 +66,10 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         .hx-search .fld { height: 44px; }
         .hx-search .hx-btn { font-size: 14.5px; padding: 0 16px; height: 44px; }
     }
-    /* ✅ বক্সে চলমান লেখা (ডান থেকে বাঁয়ে) — ক্লিক করলে Find Tutor পেজ */
-    .hx-mq { position: absolute; inset: 0 12px; overflow: hidden; pointer-events: none; display: flex; align-items: center; color: #6B7280; font-size: 15px; transition: opacity .2s;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
-    .hx-mq-track { display: inline-flex; white-space: nowrap; animation: hxMarquee 12s linear infinite; will-change: transform; }
-    .hx-mq-track span { padding-right: 120px; }
-    @keyframes hxMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    @media (prefers-reduced-motion: reduce) { .hx-mq-track { animation: none; } }
-    @media (max-width: 640px) { .hx-mq { font-size: 14.5px; } .hx-mq-track span { padding-right: 60px; } }
+    /* বক্সের লেখা — স্থির (আগে চলমান marquee ছিল: নজর কাড়ে কিন্তু অর্ধেক লেখা সবসময় লুকিয়ে থাকে) */
+    .hx-mq { position: absolute; inset: 0 14px; overflow: hidden; pointer-events: none; display: flex; align-items: center; color: #6B7280; font-size: 15px; transition: opacity .2s; }
+    .hx-mq-track { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 640px) { .hx-mq { font-size: 14.5px; } }
     /* ===== অ্যানিমেটেড ছবি: স্যার কথা বলছেন আর হাতে দেখাচ্ছেন, ছাত্র মাথা দুলিয়ে শুনছে আর খাতায় লিখছে ===== */
     .hx-anim { position: relative; width: 100%; max-width: 560px; aspect-ratio: 600 / 429; container-type: inline-size; }
     .hx-anim > img, .hx-anim .ly { position: absolute; display: block; max-width: none; height: auto; mix-blend-mode: normal; user-select: none; pointer-events: none; }
@@ -104,7 +100,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.45) 50%, transparent 60%) no-repeat; background-size: 300% 100%; animation: hxGlowMove 4s ease-in-out infinite; }
     @keyframes hxGlowMove { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
     /* ছোট তারা — ছাত্রের মাথার পাশে */
-    .hx-spark { position: absolute; width: 3.042%; aspect-ratio: 1; color: #00CFFF; animation: hxTwinkle 2.6s ease-in-out infinite; }
+    .hx-spark { position: absolute; width: 3.042%; aspect-ratio: 1; color: #0277B6; animation: hxTwinkle 2.6s ease-in-out infinite; }
     .hx-spark svg { display: block; width: 100%; height: 100%; }
     .hx-spark.a { left: 76.050%; top: 41%; } .hx-spark.b { left: 57.330%; top: 33%; width: 2.223%; animation-delay: -.9s; } .hx-spark.c { left: 78.975%; top: 52%; width: 1.872%; animation-delay: -1.7s; color: #FFC233; }
     @keyframes hxTwinkle { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
@@ -118,7 +114,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
             <p class="hx-p"><?= $hx['hx_desc_html'] /* sanitize_rich_html করা */ ?></p>
             <div class="hx-search">
                 <a class="fld" href="<?= e($hx['hx_btn_link']) ?>" aria-label="<?= e($hx['hx_marquee'] !== '' ? $hx['hx_marquee'] : $hx['hx_btn']) ?>">
-                    <?php if ($hx['hx_marquee'] !== ''): ?><span class="hx-mq" aria-hidden="true"><span class="hx-mq-track"><span><?= e($hx['hx_marquee']) ?></span><span><?= e($hx['hx_marquee']) ?></span></span></span><?php endif; ?>
+                    <?php if ($hx['hx_marquee'] !== ''): ?><span class="hx-mq" aria-hidden="true"><span class="hx-mq-track"><?= e($hx['hx_marquee']) ?></span></span><?php endif; ?>
                 </a>
                 <a class="hx-btn" href="<?= e($hx['hx_btn_link']) ?>"><?= e($hx['hx_btn']) ?></a>
             </div>
@@ -183,7 +179,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
             $hwLoggedIn ? '/Profile' : '/Account/Register'],
         ['fa-file-pen',    t('আপনার চাহিদা পোস্ট করুন', 'Post Your Requirement'), t('Tuition Circular এ ক্লাস, বিষয়, এলাকা আর বাজেট লিখে পোস্ট করুন।', 'Post class, subjects, area & budget on the Tuition Circular.'),
             '/Tuition/Circular'],
-        ['fa-id-card',     t('টিউটরদের আবেদন পান', 'Get Tutor Applications'), t('যাচাই করা টিউটররা আবেদন করবেন — তাদের প্রোফাইল, শিক্ষাগত যোগ্যতা দেখুন।', 'Verified tutors apply — see their profile, education & contact.'),
+        ['fa-id-card',     t('টিউটরদের আবেদন পান', 'Get Tutor Applications'), t('যাচাই করা টিউটররা আবেদন করবেন, তাদের প্রোফাইল, শিক্ষাগত যোগ্যতা দেখুন।', 'Verified tutors apply, see their profile, education & contact.'),
             $hwLoggedIn ? '/User/Dashboard?section=applications' : '/Account/Login?returnUrl=' . rawurlencode('/User/Dashboard?section=applications')],
         ['fa-circle-check',t('আপনার টিউটর বেছে নিন', 'Select Your Tutor'), t('পছন্দের টিউটরকে গ্রহণ করুন আর পড়াশোনা শুরু করুন।', 'Call or WhatsApp, accept your favourite one & start learning.'),
             '/FindTutor'],
@@ -196,7 +192,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         font-family: var(--font-heading); font-weight: 700; color: #08224A; text-align: center;
         font-size: 40px; line-height: 1.2; margin: 0 0 10px;
     }
-    .hw-title .hl { color: #02B8F5; }
+    .hw-title .hl { color: #0277B6; }
     .hw-sub { text-align: center; color: #64748B; font-size: 16px; margin: 0 0 54px; }
 
     .hw-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
@@ -213,7 +209,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         position: relative; z-index: 2;
         width: 86px; height: 86px; border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
-        background: #02B8F5; color: #fff; font-size: 30px;
+        background: #02B8F5; color: #08224A; font-size: 30px;
         border: 5px solid #fff; box-shadow: 0 10px 26px rgba(2,184,245,0.28);
         transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s, background .3s;
     }
@@ -222,7 +218,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         background: #FFB300; color: #08224A; font-size: 13px; font-weight: 800; font-family: inherit;
         display: flex; align-items: center; justify-content: center; border: 3px solid #fff;
     }
-    .hw-step:hover .hw-icon { transform: translateY(-6px) scale(1.04); background: #0099D6; box-shadow: 0 16px 30px rgba(2,184,245,0.38); }
+    .hw-step:hover .hw-icon { scale(1.04); background: #0099D6; box-shadow: 0 16px 30px rgba(2,184,245,0.38); }
 
     /* বাঁকা ড্যাশ তীর — JS দিয়ে আসল বৃত্তের অবস্থান মেপে আঁকা (এক বৃত্তের কিনারা থেকে পরেরটার কিনারায়) */
     .hw-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; opacity: 0; transition: opacity .6s ease .3s; }
@@ -232,7 +228,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
 
     .hw-step h3 { margin: 18px 0 10px; font-size: 20px; font-weight: 700; color: #08224A; }
     .hw-step p { margin: 0 auto; max-width: 250px; font-size: 14.5px; line-height: 1.65; color: #64748B; }
-    .hw-step .hw-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #028EA5; opacity: 0; transform: translateY(4px); transition: .25s; }
+    .hw-step .hw-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #03758A; opacity: 0; transform: translateY(4px); transition: .25s; }
     .hw-step:hover .hw-go { opacity: 1; transform: none; }
 
     /* ট্যাবলেট: ২ কলাম, তীর লুকানো */
@@ -347,7 +343,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
 <?php partial('Categories/_CardStyles'); ?>
 <section class="hs-sec hs-cats" id="home-categories" style="background:#fff;" aria-label="Categories">
     <div class="hs-wrap">
-        <?php partial('Home/_SectionHead', ['title' => t('', 'Explore'), 'hl' => t('ক্যাটাগরি দেখুন', 'Categories'), 'sub' => t('Play থেকে HSC, IELTS থেকে Guitar — যে বিষয়ে শিখতে চান, সেই ক্যাটাগরির অভিজ্ঞ টিউটর খুঁজুন।', 'From Play to HSC, IELTS to Guitar — find experienced tutors in the category you want to learn.'), 'href' => '/Categories', 'btn' => t('আরও দেখুন', 'View More')]); ?>
+        <?php partial('Home/_SectionHead', ['title' => t('', 'Explore'), 'hl' => t('ক্যাটাগরি দেখুন', 'Categories'), 'sub' => t('Play থেকে HSC, IELTS থেকে Guitar, যে বিষয়ে শিখতে চান, সেই ক্যাটাগরির অভিজ্ঞ টিউটর খুঁজুন।', 'From Play to HSC, IELTS to Guitar, find experienced tutors in the category you want to learn.'), 'href' => '/Categories', 'btn' => t('আরও দেখুন', 'View More')]); ?>
         <div class="cc-grid">
             <?php foreach ($homeCats as $c) partial('Categories/_Card', ['c' => $c]); ?>
         </div>
@@ -373,7 +369,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
                     </p>
                 </div>
                 <!-- ✅ View More Button -->
-                <a href="/Tuition/Circular" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-white transition hover:opacity-90 text-sm shadow-md" style="background-color:<?= e($settings->PrimaryColor) ?>;">
+                <a href="/Tuition/Circular" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold transition hover:opacity-90 text-sm shadow-md" style="color:#08224A;background-color:<?= e($settings->PrimaryColor) ?>;">
                     <?= t('আরও টিউশন দেখুন', 'View More Tuitions') ?>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0-4 4m4-4H3" />
@@ -407,19 +403,19 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
                         <div class="grid grid-cols-2 gap-y-2 gap-x-4 mb-4 text-sm text-gray-600">
                             <?php if ((string)$post->StudentClass !== ''): ?>
                                 <div class="flex items-start gap-1.5">
-                                    <i class="fas fa-graduation-cap mt-1 text-xs" style="color:#028EA5;"></i>
+                                    <i class="fas fa-graduation-cap mt-1 text-xs" style="color:#03758A;"></i>
                                     <span class="line-clamp-1"><strong><?= t('ক্লাস:', 'Class:') ?></strong> <?= e($post->StudentClass) ?></span>
                                 </div>
                             <?php endif; ?>
                             <?php if ((string)$post->Subjects !== ''): ?>
                                 <div class="flex items-start gap-1.5">
-                                    <i class="fas fa-book mt-1 text-xs" style="color:#028EA5;"></i>
+                                    <i class="fas fa-book mt-1 text-xs" style="color:#03758A;"></i>
                                     <span class="line-clamp-1"><strong><?= t('বিষয়:', 'Subjects:') ?></strong> <?= e($post->Subjects) ?></span>
                                 </div>
                             <?php endif; ?>
                             <?php if ((string)$post->Area !== ''): ?>
                                 <div class="col-span-2 flex items-start gap-1.5">
-                                    <i class="fas fa-map-marker-alt mt-1 text-xs" style="color:#028EA5;"></i>
+                                    <i class="fas fa-map-marker-alt mt-1 text-xs" style="color:#03758A;"></i>
                                     <span class="line-clamp-1"><strong><?= t('এলাকা:', 'Area:') ?></strong> <?= e($post->Area) ?></span>
                                 </div>
                             <?php endif; ?>
@@ -433,7 +429,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
                         <?php endif; ?>
 
                         <!-- View Details Button -->
-                        <a href="/Tuition/Details/<?= e($post->Id) ?>" class="mt-auto block text-center w-full py-2.5 rounded-xl font-bold text-sm text-white transition hover:opacity-90" style="background-color:<?= e($settings->PrimaryColor) ?>;">
+                        <a href="/Tuition/Details/<?= e($post->Id) ?>" class="mt-auto block text-center w-full py-2.5 rounded-xl font-bold text-sm transition hover:opacity-90" style="color:#08224A;background-color:<?= e($settings->PrimaryColor) ?>;">
                             <?= t('বিস্তারিত দেখুন', 'View Details') ?>
                         </a>
                     </div>
@@ -442,7 +438,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
 
             <!-- Mobile View More Button -->
             <div class="mt-8 text-center sm:hidden">
-                <a href="/Tuition/Circular" class="inline-flex items-center justify-center gap-2 px-6 py-3 w-full rounded-full font-semibold text-white transition hover:opacity-90 text-sm shadow-md" style="background-color:<?= e($settings->PrimaryColor) ?>;">
+                <a href="/Tuition/Circular" class="inline-flex items-center justify-center gap-2 px-6 py-3 w-full rounded-full font-semibold transition hover:opacity-90 text-sm shadow-md" style="color:#08224A;background-color:<?= e($settings->PrimaryColor) ?>;">
                     <?= t('আরও টিউশন দেখুন', 'View More Tuitions') ?>
                 </a>
             </div>
@@ -466,7 +462,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
     .hn-all:hover { background: #0A3A6B; color: #fff; }
     .hn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .hn-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #E5EDF5; border-radius: 18px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 6px 22px rgba(15,52,103,.06); transition: transform .2s, box-shadow .2s; min-width: 0; }
-    .hn-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(15,52,103,.12); color: inherit; }
+    .hn-card:hover {  box-shadow: 0 14px 34px rgba(15,52,103,.12); color: inherit; }
     .hn-img { aspect-ratio: 16 / 8; background: linear-gradient(135deg, #E0F7FE, #FFF4D6); display: flex; align-items: center; justify-content: center; color: #F59E0B; font-size: 38px; overflow: hidden; }
     .hn-img img { width: 100%; height: 100%; object-fit: cover; }
     .hn-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -502,7 +498,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
-            <a class="hn-empty" href="/Notice"><i class="fas fa-bullhorn"></i><span><b><?= t('নোটিশ বোর্ড', 'Notice Board') ?></b><?= t('নতুন নোটিশ, খবর আর ঘোষণা এখানে আসবে — দেখতে ক্লিক করুন।', 'New notices, news and announcements will appear here — click to see.') ?></span><b style="color:#0369A1;"><?= t('Notice পেজে যান', 'Go to Notice page') ?> <i class="fas fa-arrow-right"></i></b></a>
+            <a class="hn-empty" href="/Notice"><i class="fas fa-bullhorn"></i><span><b><?= t('নোটিশ বোর্ড', 'Notice Board') ?></b><?= t('নতুন নোটিশ, খবর আর ঘোষণা এখানে আসবে, দেখতে ক্লিক করুন।', 'New notices, news and announcements will appear here, click to see.') ?></span><b style="color:#0369A1;"><?= t('Notice পেজে যান', 'Go to Notice page') ?> <i class="fas fa-arrow-right"></i></b></a>
         <?php endif; ?>
         <div class="hn-mob"><a class="hn-all" href="/Notice">সব নোটিশ দেখুন <i class="fas fa-arrow-right"></i></a></div>
     </div>
@@ -549,7 +545,7 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         <?php else: ?>
             <div class="hf-empty">
                 <span class="ic"><i class="fas fa-graduation-cap"></i></span>
-                <div><h3><?= t('আপনার জ্ঞান শেয়ার করুন', 'Share your knowledge') ?></h3><p><?= t('নোট, প্রশ্নের সমাধান, শিক্ষামূলক ভিডিও বা পড়াশোনার টিপস পোস্ট করুন — অ্যাডমিন রিভিউ করার পর সবাই দেখতে পাবে।', 'Post notes, solutions, educational videos or study tips — everyone can see them after the admin reviews.') ?></p></div>
+                <div><h3><?= t('আপনার জ্ঞান শেয়ার করুন', 'Share your knowledge') ?></h3><p><?= t('নোট, প্রশ্নের সমাধান, শিক্ষামূলক ভিডিও বা পড়াশোনার টিপস পোস্ট করুন, অ্যাডমিন রিভিউ করার পর সবাই দেখতে পাবে।', 'Post notes, solutions, educational videos or study tips, everyone can see them after the admin reviews.') ?></p></div>
                 <a class="hs-more" href="/Feed"><?= t('এডুকেশনাল ফিড', 'Educational Feed') ?> <i class="fas fa-arrow-right"></i></a>
             </div>
         <?php endif; ?>
@@ -590,17 +586,8 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         position: relative; overflow: hidden;
         max-width: 1100px; margin: 0 auto;
         display: grid; grid-template-columns: 1.1fr 1px 1.2fr 1px 1fr; align-items: center; gap: 0;
-        background: #FFFFFF; border: 1px solid #DCECF5; border-radius: 22px;
-        box-shadow: 0 18px 45px rgba(8,34,74,0.08);
+        background: #FFFFFF; border: 1px solid #DCECF5; border-radius: 20px;
         padding: 34px 36px;
-    }
-    .bt-card::before {
-        content: ''; position: absolute; top: -70px; right: -70px; width: 220px; height: 220px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(2,184,245,0.14) 0%, transparent 70%); pointer-events: none;
-    }
-    .bt-card::after {
-        content: ''; position: absolute; bottom: -80px; left: -60px; width: 200px; height: 200px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(255,179,0,0.12) 0%, transparent 70%); pointer-events: none;
     }
     .bt-divider { width: 1px; align-self: stretch; background: linear-gradient(180deg, transparent, #B9D6E6 20%, #B9D6E6 80%, transparent); }
 
@@ -610,15 +597,17 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         margin: 2px 0 0; font-family: var(--font-heading); font-weight: 800; letter-spacing: 1px; line-height: 1;
         font-size: 64px; color: #08224A;
     }
-    .bt-big .hl { color: #02B8F5; }
-    .bt-badge {
+    .bt-big .hl { color: #0277B6; }
+    /* উপরের ছোট "FOR TEACHERS" চিপ (eyebrow) বাদ — শিরোনাম নিজেই যথেষ্ট */
+    .bt-badge { display: none !important; }
+    .bt-badge-unused {
         display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
-        background: #CFF2FC; color: #028EA5; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+        background: #CFF2FC; color: #03758A; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
         padding: 4px 12px; border-radius: 20px;
     }
 
     .bt-tag { margin: 0; font-size: 22px; line-height: 1.5; color: #08224A; font-weight: 600; }
-    .bt-tag .l2 { display: block; padding-left: 70px; color: #028EA5; }
+    .bt-tag .l2 { display: block; padding-left: 70px; color: #03758A; }
     .bt-tag .hl { position: relative; white-space: nowrap; }
     .bt-tag .hl::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 8px; background: rgba(255,179,0,0.35); border-radius: 4px; z-index: -1; }
     .bt-perks { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #64748B; }
@@ -628,17 +617,17 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
     .bt-btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
         padding: 14px 30px; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none;
-        background: #02B8F5; color: #fff; box-shadow: 0 10px 24px rgba(2,184,245,0.35);
-        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        background: #02B8F5; color: #08224A; box-shadow: 0 4px 12px rgba(8,34,74,0.12);
+        transition: box-shadow .2s ease, background .2s ease;
     }
-    .bt-btn:hover { background: #0099D6; color: #fff; transform: translateY(-2px); box-shadow: 0 14px 28px rgba(2,184,245,0.4); }
+    .bt-btn:hover { background: #00A8E0; color: #08224A; box-shadow: 0 6px 16px rgba(8,34,74,0.16); }
     .bt-btn:active { transform: scale(.97); }
     .bt-btn.pending { background: #FFF7E0; color: #8a5a00; box-shadow: none; border: 1px solid #FFB300; }
     .bt-btn.pending:hover { background: #FFEBB8; color: #8a5a00; }
     .bt-btn.teacher { background: #134856; box-shadow: 0 10px 24px rgba(19,72,86,0.3); }
     .bt-btn.teacher:hover { background: #08224A; }
-    .bt-note { margin: 10px 0 0; font-size: 12.5px; color: #7A8CA0; }
-    .bt-note a { color: #028EA5; font-weight: 600; text-decoration: none; }
+    .bt-note { margin: 10px 0 0; font-size: 12.5px; color: #5E6B7D; }
+    .bt-note a { color: #03758A; font-weight: 600; text-decoration: none; }
     .bt-note a:hover { text-decoration: underline; }
 
     @media (max-width: 900px) {
@@ -704,26 +693,24 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
                 <?= t('মূল সুবিধাগুলো', 'Key Features') ?>
             </h2>
             <p class="mt-3 text-base sm:text-lg" style="color:<?= e($settings->TextColor) ?>;">
-                <?= t('সঠিক টিউটর খুঁজতে যা যা লাগে — নিরাপদে, এক জায়গায়', 'Everything you need to find the right tutor — safely, all in one place') ?>
+                <?= t('সঠিক টিউটর খুঁজতে যা যা লাগে, নিরাপদে, এক জায়গায়', 'Everything you need to find the right tutor, safely, all in one place') ?>
             </p>
         </div>
 
         <!-- ৬টা ফিচার — লেখা core/helpers.php → key_features_defaults(), ছবি Admin → Settings → Home Page থেকে -->
         <style>
             .kf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
-            .kf-card { background: #fff; border: 1px solid #DCECF5; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transition: transform .25s ease, box-shadow .25s ease; }
-            .kf-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(8,34,74,.10); }
+            .kf-card { background: #fff; border: 1px solid #DCECF5; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .2s ease; }
+            .kf-card:hover { border-color: #9FD6EE; }
             /* ছবি পুরোটা দেখায় (কাটা হয় না) — ছবির নিজের মাপে উচ্চতা; ছবি না থাকলে ২:১ আইকন প্যানেল */
             .kf-media { position: relative; background: #EAF7FD; overflow: hidden; aspect-ratio: 2 / 1; }
             .kf-media.has-img { aspect-ratio: auto; background: #F4FAFE; }
             .kf-media img { width: 100%; height: auto; display: block; }
-            .kf-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-                background: radial-gradient(circle at 80% 15%, rgba(255,255,255,.35) 0 60px, transparent 61px), linear-gradient(135deg, #E0F7FF 0%, #BDEFFF 55%, #8FE3FB 100%); }
-            .kf-ph[hidden] { display: none; }
-            .kf-ph i { width: 76px; height: 76px; border-radius: 22px; background: #fff; color: #00B5E0; font-size: 32px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(0,150,200,.18); }
-            .kf-body { padding: 20px 22px 24px; }
-            .kf-body h3 { margin: 0; font-size: 18px; font-weight: 800; color: #08224A; line-height: 1.3; }
-            .kf-tag { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: #00A8D6; }
+            .kf-body { padding: 22px 22px 24px; }
+            /* ছবি না থাকলে আলাদা আইকন-বক্স না — আইকন শিরোনামের পাশে (AI এর চেনা "আইকন টাইল" কার্ড এড়াতে) */
+            .kf-body h3 { margin: 0; font-size: 18px; font-weight: 800; color: #08224A; line-height: 1.3; display: flex; align-items: baseline; gap: 10px; }
+            .kf-body h3 i { color: #0277B6; font-size: 17px; flex-shrink: 0; }
+            .kf-tag { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: #0277B6; }
             .kf-desc { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #64748B; }
             @media (max-width: 1023px) { .kf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
             @media (max-width: 639px) { .kf-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 24px; } .kf-body { padding: 16px 18px 20px; } }
@@ -731,12 +718,13 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
         <div class="kf-grid">
             <?php foreach (key_features() as $kfi => $kf): ?>
                 <div class="kf-card">
-                    <div class="kf-media<?= $kf['image'] !== '' ? ' has-img' : '' ?>">
-                        <?php if ($kf['image'] !== ''): ?><img src="<?= e($kf['image']) ?>" alt="<?= e($kf['title']) ?>" loading="lazy" onerror="this.parentNode.classList.remove('has-img'); this.nextElementSibling.hidden = false; this.remove()" /><?php endif; ?>
-                        <div class="kf-ph" aria-hidden="true"<?= $kf['image'] !== '' ? ' hidden' : '' ?>><i class="fas <?= e($kf['icon']) ?>"></i></div>
+                    <?php if ($kf['image'] !== ''): ?>
+                    <div class="kf-media has-img">
+                        <img src="<?= e($kf['image']) ?>" alt="<?= e($kf['title']) ?>" loading="lazy" onerror="this.parentNode.remove()" />
                     </div>
+                    <?php endif; ?>
                     <div class="kf-body">
-                        <h3><?= e($kf['title']) ?></h3>
+                        <h3><?php if ($kf['image'] === ''): ?><i class="fas <?= e($kf['icon']) ?>" aria-hidden="true"></i><?php endif; ?><?= e($kf['title']) ?></h3>
                         <p class="kf-tag"><?= e($kf['tagline']) ?></p>
                         <p class="kf-desc"><?= e($kf['desc']) ?></p>
                     </div>
@@ -760,7 +748,7 @@ if (!$homePk[$hpTab] && $homePk[$hpTab === 'Teacher' ? 'Student' : 'Teacher']) $
 <?php partial('Package/_CardStyles'); ?>
 <section class="hs-sec" id="home-packages" style="background-color:<?= e($settings->SecondaryColor) ?>;" aria-label="Packages">
     <div class="hs-wrap">
-        <?php partial('Home/_SectionHead', ['title' => t('আমাদের', 'Our'), 'hl' => t('প্যাকেজ', 'Packages'), 'sub' => t('শিক্ষকদের জন্য Subscription আর শিক্ষার্থীদের জন্য Tuition Post প্যাকেজ — আপনার প্রয়োজন মতো বেছে নিন।', 'Subscriptions for teachers and Tuition Post packages for students — choose what you need.'), 'href' => '/Package?for=' . strtolower($hpTab), 'btn' => t('আরও দেখুন', 'View More')]); ?>
+        <?php partial('Home/_SectionHead', ['title' => t('আমাদের', 'Our'), 'hl' => t('প্যাকেজ', 'Packages'), 'sub' => t('শিক্ষকদের জন্য Subscription আর শিক্ষার্থীদের জন্য Tuition Post প্যাকেজ, আপনার প্রয়োজন মতো বেছে নিন।', 'Subscriptions for teachers and Tuition Post packages for students, choose what you need.'), 'href' => '/Package?for=' . strtolower($hpTab), 'btn' => t('আরও দেখুন', 'View More')]); ?>
         <?php if ($homePk['Teacher'] && $homePk['Student']): ?>
             <div style="text-align:center;"><div class="hp-tabs" role="tablist">
                 <button type="button" role="tab" data-hp="Teacher" class="<?= $hpTab === 'Teacher' ? 'on' : '' ?>" aria-selected="<?= $hpTab === 'Teacher' ? 'true' : 'false' ?>"><i class="fas fa-chalkboard-user"></i> <?= t('শিক্ষকদের জন্য', 'For Teachers') ?></button>
@@ -798,16 +786,17 @@ if (!$homePk[$hpTab] && $homePk[$hpTab === 'Teacher' ? 'Student' : 'Teacher']) $
     .hm-sec { padding: 64px 16px; }
     .hm-wrap { max-width: 1180px; margin: 0 auto; }
     .hm-h2 { font-family: var(--font-heading); font-weight: 700; color: #08224A; text-align: center; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0 0 10px; }
-    .hm-h2 .hl { color: #02B8F5; }
+    .hm-h2 .hl { color: #0277B6; }
     .hm-sub { text-align: center; color: #64748B; font-size: 16px; line-height: 1.6; margin: 0 auto 36px; max-width: 640px; }
 
-    .hm-why { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-    .hm-why a { display: block; background: #fff; border: 1px solid #DCECF5; border-radius: 20px; padding: 26px 22px; text-decoration: none; color: inherit;
-        box-shadow: 0 4px 18px rgba(8,34,74,.04); transition: transform .25s, box-shadow .25s; }
-    .hm-why a:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(8,34,74,.09); }
-    .hm-why .ic { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 23px; margin-bottom: 16px; }
-    .hm-why h3 { font-size: 17.5px; font-weight: 700; color: #08224A; margin: 0 0 8px; }
-    .hm-why p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #64748B; }
+    /* কার্ড + আইকন-টাইল এর বদলে হালকা তালিকা: উপরে একটা দাগ, আইকন শিরোনামের পাশে */
+    .hm-why { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 32px; }
+    .hm-why a { display: block; border-top: 2px solid #DCECF5; padding: 20px 0 6px; text-decoration: none; color: inherit; transition: border-color .2s ease; }
+    .hm-why a:hover { border-top-color: #0277B6; }
+    .hm-why a:hover h3 { color: #0277B6; }
+    .hm-why h3 { font-size: 17.5px; font-weight: 700; color: #08224A; margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; transition: color .2s ease; }
+    .hm-why h3 i { font-size: 16px; flex-shrink: 0; }
+    .hm-why p { margin: 0; font-size: 14.5px; line-height: 1.65; color: #475569; }
     @media (max-width: 1024px) { .hm-why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .hm-why { grid-template-columns: 1fr; } }
 
@@ -817,15 +806,15 @@ if (!$homePk[$hpTab] && $homePk[$hpTab === 'Teacher' ? 'Student' : 'Teacher']) $
     .hm-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 18px 20px; font-weight: 700; font-size: 16px; color: #08224A; }
     .hm-faq summary::-webkit-details-marker { display: none; }
     .hm-faq summary h3 { all: unset; flex: 1; }
-    .hm-faq summary .q { width: 32px; height: 32px; border-radius: 10px; background: #E3F6FD; color: #028EA5; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
-    .hm-faq summary .pl { color: #028EA5; transition: transform .25s; flex-shrink: 0; }
+    .hm-faq summary .q { width: 32px; height: 32px; border-radius: 10px; background: #E3F6FD; color: #03758A; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .hm-faq summary .pl { color: #03758A; transition: transform .25s; flex-shrink: 0; }
     .hm-faq details[open] summary .pl { transform: rotate(45deg); }
     .hm-faq details { overflow: hidden; }
     .hm-faq summary .pl { transition: transform .35s cubic-bezier(.22,1,.36,1); }
     .hm-faq .ans { transition: opacity .3s ease, transform .35s cubic-bezier(.22,1,.36,1); }
     .hm-faq details.closing .ans, .hm-faq details.opening-start .ans { opacity: 0; transform: translateY(-6px); }
     .hm-faq details.closing summary .pl { transform: rotate(0deg); }
-    .hm-faq .ans { padding: 0 20px 18px 66px; font-size: 15px; line-height: 1.75; color: #475569; margin: 0; white-space: pre-line; }
+    .hm-faq .ans { padding: 0 20px 18px 20px; font-size: 15px; line-height: 1.75; color: #475569; margin: 0; white-space: pre-line; }
     @media (max-width: 560px) {
         .hm-sec { padding: 46px 14px; }
         .hm-faq summary { font-size: 15px; padding: 15px 16px; } .hm-faq .ans { padding: 0 16px 16px; }
@@ -847,12 +836,11 @@ $why = [
 <section id="why-choose-us" class="hm-sec" style="background:#fff;">
     <div class="hm-wrap">
         <h2 class="hm-h2"><?php if (site_lang() === 'en'): ?>Why Choose <span class="hl">মাষ্টার মশাই</span> for Tuition?<?php else: ?>টিউশনের জন্য কেন <span class="hl">মাষ্টার মশাই</span>?<?php endif; ?></h2>
-        <p class="hm-sub"><?= t('সঠিক টিউটর বা সঠিক টিউশন খুঁজতে যা যা লাগে — সব এক জায়গায়।', 'Everything you need to find the right tutor or the right tuition — in one place.') ?></p>
+        <p class="hm-sub"><?= t('সঠিক টিউটর বা সঠিক টিউশন খুঁজতে যা যা লাগে, সব এক জায়গায়।', 'Everything you need to find the right tutor or the right tuition, in one place.') ?></p>
         <div class="hm-why">
             <?php foreach ($why as [$icon, $bg, $fg, $title, $desc, $href]): ?>
                 <a href="<?= e($href) ?>">
-                    <span class="ic" style="background:<?= $bg ?>;color:<?= $fg ?>;"><i class="fas <?= e($icon) ?>"></i></span>
-                    <h3><?= e($title) ?></h3>
+                    <h3><i class="fas <?= e($icon) ?>" style="color:<?= $fg ?>;" aria-hidden="true"></i><?= e($title) ?></h3>
                     <p><?= e($desc) ?></p>
                 </a>
             <?php endforeach; ?>
@@ -870,7 +858,7 @@ $why = [
     .ts-section { padding: 56px 0 50px; overflow: hidden; }
     .ts-head { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
     .ts-title { font-family: var(--font-heading); font-weight: 700; color: #08224A; font-size: 40px; line-height: 1.2; margin: 0 0 8px; }
-    .ts-title .hl { color: #02B8F5; }
+    .ts-title .hl { color: #0277B6; }
     .ts-sub { color: #64748B; font-size: 15.5px; margin: 0; }
 
     .ts-viewport { max-width: 1180px; margin: 0 auto; position: relative; }
@@ -896,7 +884,7 @@ $why = [
         border-left: 26px solid transparent; border-right: 30px solid transparent; border-top: 36px solid #fff;
         filter: drop-shadow(0 8px 6px rgba(8,34,74,0.05));
     }
-    .ts-quote { position: absolute; top: 18px; left: 26px; font-family: var(--font-heading); font-size: 110px; line-height: 1; color: #02B8F5; opacity: .9; font-weight: 700; }
+    .ts-quote { position: absolute; top: 18px; left: 26px; font-family: var(--font-heading); font-size: 110px; line-height: 1; color: #0277B6; opacity: .9; font-weight: 700; }
     .ts-ava {
         position: absolute; top: -54px; left: 50%; transform: translateX(-50%);
         width: 108px; height: 108px; border-radius: 50%; padding: 4px; background: #fff;
@@ -904,9 +892,9 @@ $why = [
     }
     .ts-ava img, .ts-ava span { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center;
         background: linear-gradient(135deg, #08224A, #134856); color: #fff; font-size: 32px; font-weight: 700; }
-    .ts-name { margin: 0; font-size: 22px; font-weight: 700; color: #02B8F5; }
+    .ts-name { margin: 0; font-size: 22px; font-weight: 700; color: #0277B6; }
     .ts-subt { margin: 2px 0 0; font-size: 14.5px; color: #475569; }
-    .ts-role { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 3px 12px; border-radius: 12px; background: #CFF2FC; color: #028EA5; }
+    .ts-role { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; padding: 3px 12px; border-radius: 12px; background: #CFF2FC; color: #03758A; }
     .ts-role.Teacher { background: #FFF7E0; color: #8a5a00; }
     .ts-stars { margin: 10px 0 0; color: #FFB300; font-size: 14px; letter-spacing: 2px; }
     .ts-stars .off { color: #DCECF5; }
@@ -1023,7 +1011,7 @@ $why = [
             <!-- ✅ Image from DB (or default fallback) -->
             <a href="/FindTutor/Index" class="block group relative" aria-label="Find Your Teacher">
                 <img src="<?= e($tutorSectionImg) ?>"
-                     alt="<?= e(t('মাষ্টার মশাই — আপনার জন্য সেরা টিচার খুঁজুন', 'Mashter Moshai — find the right teacher for you')) ?>"
+                     alt="<?= e(t('মাষ্টার মশাই, আপনার জন্য সেরা টিচার খুঁজুন', 'Mashter Moshai, find the right teacher for you')) ?>"
                      class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
 
                 <!-- Soft hover overlay -->
@@ -1050,7 +1038,7 @@ $why = [
         <div class="hm-faq">
             <?php foreach ($faqs as $i => [$q, $a]): ?>
                 <details>
-                    <summary><span class="q">Q<?= $i + 1 ?></span><h3><?= e($q) ?></h3><i class="fas fa-plus pl"></i></summary>
+                    <summary><h3><?= e($q) ?></h3><i class="fas fa-plus pl"></i></summary>
                     <p class="ans"><?= e($a) ?></p>
                 </details>
             <?php endforeach; ?>

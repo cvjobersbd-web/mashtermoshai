@@ -205,7 +205,7 @@ $userProfileImg = session_get('ProfileImageLink');
         gap: 8px;
         padding: 11px 28px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 10px;
         font-weight: 700;
@@ -215,8 +215,7 @@ $userProfileImg = session_get('ProfileImageLink');
     }
 
     .hd-btn-create:hover:not(:disabled) {
-        background: #0099D6;
-        transform: translateY(-1px);
+        background: #0099D6; 
         box-shadow: 0 6px 18px rgba(2,184,245,0.25);
     }
 
@@ -265,7 +264,7 @@ $userProfileImg = session_get('ProfileImageLink');
 
     .hd-tab.active {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
     }
 
     .hd-tab i {
@@ -298,7 +297,7 @@ $userProfileImg = session_get('ProfileImageLink');
     .hd-search button {
         padding: 10px 16px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 10px;
         cursor: pointer;
@@ -371,7 +370,7 @@ $userProfileImg = session_get('ProfileImageLink');
 
     .hd-post-time {
         font-size: 12.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         display: flex;
         align-items: center;
         gap: 5px;
@@ -596,7 +595,7 @@ $userProfileImg = session_get('ProfileImageLink');
 
     .hd-comment-head .time {
         font-size: 11.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
     }
 
     .hd-comment-text {
@@ -698,7 +697,7 @@ $userProfileImg = session_get('ProfileImageLink');
     .hd-btn-comment {
         padding: 9px 22px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 9px;
         font-weight: 600;
@@ -711,8 +710,7 @@ $userProfileImg = session_get('ProfileImageLink');
     }
 
     .hd-btn-comment:hover:not(:disabled) {
-        background: #0099D6;
-        transform: translateY(-1px);
+        background: #0099D6; 
     }
 
     .hd-btn-comment:disabled {
@@ -783,7 +781,7 @@ $userProfileImg = session_get('ProfileImageLink');
     }
 
     .hd-empty p {
-        color: #7A8CA0;
+        color: #5E6B7D;
         font-size: 14px;
         margin: 0;
     }
@@ -792,7 +790,7 @@ $userProfileImg = session_get('ProfileImageLink');
     .hd-loading {
         text-align: center;
         padding: 24px;
-        color: #7A8CA0;
+        color: #5E6B7D;
     }
 
     /* ===== Alert ===== */
@@ -874,7 +872,7 @@ $userProfileImg = session_get('ProfileImageLink');
     .hd-ctnav a.on { background: #08224A; color: #fff; } .hd-ctnav a:not(.on):hover { background: #F1F5F9; }
     .hd-ctstrip { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; background: #fff; border: 1px solid #E3ECF6; border-radius: 14px; padding: 12px 18px; margin: 14px 0 4px; font-size: 14.5px; }
     .hd-ctstrip .l { font-weight: 800; color: #0B1F44; display: inline-flex; gap: 8px; align-items: center; } .hd-ctstrip .l i { color: #0EA5E9; }
-    .hd-ctstrip a { color: #0F172A; font-weight: 700; text-decoration: none; display: inline-flex; gap: 7px; align-items: center; overflow-wrap: anywhere; } .hd-ctstrip a i { color: #00B5E0; }
+    .hd-ctstrip a { color: #0F172A; font-weight: 700; text-decoration: none; display: inline-flex; gap: 7px; align-items: center; overflow-wrap: anywhere; } .hd-ctstrip a i { color: #0277B6; }
     .hd-ctstrip a.more { margin-left: auto; color: #0369A1; } .hd-ctstrip a:hover { text-decoration: underline; }
     @media (max-width: 640px) { .hd-ctstrip a.more { margin-left: 0; } }
     .hd-banner { position: relative; margin: 0 0 6px; }
@@ -894,7 +892,7 @@ $userProfileImg = session_get('ProfileImageLink');
     .hd-ask-in i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748B; font-size: 17px; }
     .hd-ask-in input { width: 100%; height: 48px; border: 1.5px solid #D6E4F0; border-radius: 10px; padding: 0 14px 0 46px; font-size: 15px; outline: none; font-family: inherit; color: #08224A; background: #fff; }
     .hd-ask-in input:focus { border-color: #02B8F5; box-shadow: 0 0 0 3px rgba(2,184,245,.12); }
-    .hd-ask-form button { height: 48px; padding: 0 34px; border: none; border-radius: 10px; background: #02B8F5; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; font-family: inherit; box-shadow: 0 6px 16px rgba(2,184,245,.28); transition: background .2s; }
+    .hd-ask-form button { height: 48px; padding: 0 34px; border: none; border-radius: 10px; background: #02B8F5; color: #08224A; font-weight: 800; font-size: 16px; cursor: pointer; font-family: inherit; box-shadow: 0 6px 16px rgba(2,184,245,.28); transition: background .2s; }
     .hd-ask-form button:hover { background: #0099D6; }
     .hd-pop { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: #334155; }
     .hd-pop span { font-weight: 600; margin-right: 4px; }
@@ -904,13 +902,13 @@ $userProfileImg = session_get('ProfileImageLink');
     .hd-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
     .hd-qc { position: relative; display: block; border-radius: 16px; padding: 18px 40px 18px 22px; text-decoration: none; color: inherit; border: 2px solid #fff;
         box-shadow: 0 6px 18px rgba(8,34,74,.06); transition: transform .2s, box-shadow .2s; min-height: 112px; }
-    .hd-qc:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(8,34,74,.1); color: inherit; }
+    .hd-qc:hover {  box-shadow: 0 14px 28px rgba(8,34,74,.1); color: inherit; }
     .hd-qc .ic { display: block; font-size: 26px; margin-bottom: 8px; }
     .hd-qc .tx b { display: block; font-size: 16px; font-weight: 800; color: #08224A; line-height: 1.3; }
     .hd-qc .tx small { display: block; font-size: 13px; color: #334155; margin-top: 4px; line-height: 1.4; }
     .hd-qc .go { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: #08224A; font-size: 14px; transition: transform .2s; }
     .hd-qc:hover .go { transform: translate(4px, -50%); }
-    .hd-qc.c1 { background: linear-gradient(135deg, #E7F5FD, #DDF0FB); } .hd-qc.c1 .ic { color: #1D7FE5; }
+    .hd-qc.c1 { background: linear-gradient(135deg, #E7F5FD, #DDF0FB); } .hd-qc.c1 .ic { color: #1A6FD8; }
     .hd-qc.c2 { background: linear-gradient(135deg, #FFF6EA, #FDEFDD); } .hd-qc.c2 .ic { color: #F59E0B; }
     .hd-qc.c3 { background: linear-gradient(135deg, #E9FAF3, #DDF5EA); } .hd-qc.c3 .ic { color: #10B981; }
     .hd-qc.c4 { background: linear-gradient(135deg, #F4EEFF, #ECE4FD); } .hd-qc.c4 .ic { color: #7C3AED; }
@@ -1424,12 +1422,12 @@ $hdFaqOn = function_exists('home_section_on') ? home_section_on('faq') : true;
                 const data = await res.json();
 
                 if (!data.success) {
-                    list.innerHTML = '<div style="text-align:center; padding:20px; color:#7A8CA0; font-size:13.5px;">Failed to load comments.</div>';
+                    list.innerHTML = '<div style="text-align:center; padding:20px; color:#5E6B7D; font-size:13.5px;">Failed to load comments.</div>';
                     return;
                 }
 
                 if (!data.comments || data.comments.length === 0) {
-                    list.innerHTML = '<div style="text-align:center; padding:20px; color:#7A8CA0; font-size:13.5px;"><i class="far fa-comment-dots" style="font-size:24px; display:block; margin-bottom:8px;"></i>No comments yet — be the first!</div>';
+                    list.innerHTML = '<div style="text-align:center; padding:20px; color:#5E6B7D; font-size:13.5px;"><i class="far fa-comment-dots" style="font-size:24px; display:block; margin-bottom:8px;"></i>No comments yet — be the first!</div>';
                     return;
                 }
 

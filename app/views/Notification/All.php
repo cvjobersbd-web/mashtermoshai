@@ -27,7 +27,7 @@ $ViewData['Title'] = 'All Notifications';
 
     .notif-page-header h2 i {
         margin-right: 10px;
-        color: #028EA5;
+        color: #03758A;
     }
 
     .btn-clear-all {
@@ -70,8 +70,7 @@ $ViewData['Title'] = 'All Notifications';
     }
 
     .notif-full-item:hover {
-        box-shadow: 0 6px 24px rgba(0,0,0,0.08);
-        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(0,0,0,0.08); 
     }
 
     .notif-full-icon {
@@ -111,7 +110,7 @@ $ViewData['Title'] = 'All Notifications';
 
     .notif-full-time {
         font-size: 12px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         display: flex;
         align-items: center;
         gap: 6px;
@@ -151,7 +150,7 @@ $ViewData['Title'] = 'All Notifications';
     }
 
     .empty-notif p {
-        color: #7A8CA0;
+        color: #5E6B7D;
         font-size: 14px;
         margin-bottom: 20px;
     }
@@ -162,7 +161,7 @@ $ViewData['Title'] = 'All Notifications';
         gap: 6px;
         padding: 10px 26px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border-radius: 10px;
         font-weight: 600;
         text-decoration: none;

@@ -115,7 +115,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     .tc-btn.ghost { background: #fff; color: #334155; border: 1.5px solid var(--tc-line); }
     .tc-btn.ghost:hover { background: #F8FAFC; color: #334155; }
     .tc-btn.yellow { background: var(--tc-yellow); color: var(--tc-navy); font-weight: 700; box-shadow: 0 6px 16px rgba(255,194,26,.35); }
-    .tc-btn.yellow:hover { background: #F5B500; color: var(--tc-navy); transform: translateY(-1px); }
+    .tc-btn.yellow:hover { background: #F5B500; color: var(--tc-navy);  }
     .tc-btn.block { width: 100%; }
     .tc-filter .tc-btn + .tc-btn { margin-top: 10px; }
     .tc-ftoggle { display: none; }
@@ -133,7 +133,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     .tc-compose-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
     .tc-chip { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border-radius: 10px; border: none; cursor: pointer; font-size: 14.5px;
         font-weight: 500; color: #334155; transition: filter .15s, transform .15s; font-family: inherit; }
-    .tc-chip:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .tc-chip:hover { filter: brightness(.96);  }
     .tc-chip i { font-size: 17px; }
     .ch-ph { background: #EAF7EE; } .ch-ph i { color: #22A35A; }
     .ch-vd { background: #FDECEE; } .ch-vd i { color: #E5383B; }
@@ -225,11 +225,11 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     .tc-need h3 { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 800; }
     .tc-need h3 i { font-size: 24px; }
     .tc-need p { position: relative; z-index: 1; margin: 10px 56px 18px 40px; font-size: 14.5px; color: #334155; line-height: 1.6; }
-    .tc-need-pkg { display: inline-flex; gap: 6px; align-items: center; margin-left: 4px; padding: 3px 10px; border-radius: 8px; background: #1D7FE5; color: #fff !important; font-weight: 700; text-decoration: none; }
-    .tc-pk-link { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #1D7FE5; text-decoration: none; }
-    .tc-pk-link:hover { text-decoration: underline; color: #1D7FE5; }
+    .tc-need-pkg { display: inline-flex; gap: 6px; align-items: center; margin-left: 4px; padding: 3px 10px; border-radius: 8px; background: #1A6FD8; color: #fff !important; font-weight: 700; text-decoration: none; }
+    .tc-pk-link { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #1A6FD8; text-decoration: none; }
+    .tc-pk-link:hover { text-decoration: underline; color: #1A6FD8; }
     .tc-need .plane { position: absolute; right: 18px; top: 58px; color: #F5B500; font-size: 26px; transform: rotate(-12deg); }
-    .tc-need .trail { position: absolute; right: 30px; top: 88px; width: 34px; height: 44px; border-left: 2px dashed #F5C04A; border-radius: 0 0 0 40px; opacity: .7; }
+    .tc-need .trail { display: none; }
     .tc-how { padding: 20px; }
     .tc-how h3 { margin: 0 0 16px; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
     .tc-how h3 i { color: #F5B500; font-size: 22px; }
@@ -239,7 +239,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     .tc-steps li::before { content: ''; position: absolute; left: 15px; top: 34px; bottom: 2px; border-left: 2px dotted #CBD5E1; }
     .tc-steps li:last-child::before { display: none; }
     .tc-steps b { width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .tc-steps li:nth-child(1) b { background: #2F80ED; } .tc-steps li:nth-child(2) b { background: #22B35E; }
+    .tc-steps li:nth-child(1) b { background: #1F72D6; } .tc-steps li:nth-child(2) b { background: #22B35E; }
     .tc-steps li:nth-child(3) b { background: #F2792B; } .tc-steps li:nth-child(4) b { background: #8B5CF6; }
     .tc-steps span { padding-top: 5px; }
     .tc-safe { padding: 20px; background: #EEF9F1; border-color: #D5F0DE; }
@@ -299,6 +299,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     @media (max-width: 1280px) {
         .tc-grid { grid-template-columns: 260px minmax(0, 1fr); }
         .tc-side { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .tc-filter { position: static; }   /* ল্যাপটপে ফিল্টার নিচের "How It Works" বক্সের উপর উঠে যেত */
     }
     @media (max-width: 992px) {
         .tc-wrap { padding: 0 14px; }
@@ -370,7 +371,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
         height: 36px;
         border-radius: 50%;
         background: #02B8F5;
-        color: #fff;
+        color: #08224A;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -614,7 +615,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     }
 
         .modal-textarea::placeholder {
-            color: #7A8CA0;
+            color: #5E6B7D;
         }
 
     .modal-preview {
@@ -657,7 +658,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
         background: none;
         border: none;
         font-size: 18px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         cursor: pointer;
         padding: 5px;
     }
@@ -668,7 +669,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
 
     .btn-post {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 8px;
         padding: 10px 20px;
@@ -977,6 +978,9 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                                     <?php if (!is_blank($ap->Subjects)): ?><b>Subjects:</b> <?= e($ap->Subjects) ?><br /><?php endif; ?>
                                     <?php if (!is_blank($ap->Area)): ?><b>Area:</b> <?= e($ap->Area) ?><br /><?php endif; ?>
                                     <?php if (!is_blank($ap->Salary)): ?><b style="color:#15803D;">Salary: ৳<?= e($ap->Salary) ?></b><?php endif; ?>
+                                    <?php if (is_blank($ap->StudentClass) && is_blank($ap->Subjects) && is_blank($ap->Area) && is_blank($ap->Salary) && !is_blank($ap->SpecialNote)): ?>
+                                        <span style="white-space:pre-line;display:block;"><?= e(mb_strimwidth(trim((string)$ap->SpecialNote), 0, 260, '…')) ?></span>
+                                    <?php endif; ?>
                                 </p>
                                 <a href="<?= $isLoggedIn ? '/Tuition/Details/' . (int)$ap->Id : e($loginUrl) ?>" class="tc-btn <?= $isLoggedIn ? 'dark' : 'ghost' ?>"><?= $isLoggedIn ? 'View Details' : 'Login to View' ?></a>
                             </div>
@@ -1102,7 +1106,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                 <input type="hidden" id="applyPostId" />
                 <label class="form-label fw-bold" style="font-size:13px; color:#0F1B2D;">মোবাইল নম্বর <span style="color:#e74c3c;">*</span></label>
                 <input type="tel" id="applyPhone" class="form-control mb-3" maxlength="11" inputmode="numeric" placeholder="01XXXXXXXXX" value="<?= e(preg_replace('/\D/', '', $myPhone)) ?>" />
-                <label class="form-label fw-bold" style="font-size:13px; color:#0F1B2D;">কিছু বলুন <span style="color:#7A8CA0; font-weight:400;">(ঐচ্ছিক)</span></label>
+                <label class="form-label fw-bold" style="font-size:13px; color:#0F1B2D;">কিছু বলুন <span style="color:#5E6B7D; font-weight:400;">(ঐচ্ছিক)</span></label>
                 <textarea id="applyMessage" class="form-control" rows="4" maxlength="1000" placeholder="আপনার অভিজ্ঞতা, কোন সময়ে পড়াতে পারবেন, বেতন ইত্যাদি..."></textarea>
                 <button class="btn-post" id="applySubmitBtn" onclick="submitCircularApply()" style="background:#0F4C5C;"><i class="fas fa-paper-plane me-1"></i> Send Application</button>
             </div>

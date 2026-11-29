@@ -20,7 +20,7 @@ $pkb = package_banner();
     .pa-sec-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .pa-sec-h h5 { margin: 0; color: #08224A; font-weight: 700; display: flex; gap: 8px; align-items: center; }
     .pa-sec-h small { color: #64748B; font-size: 13px; flex-basis: 100%; }
-    .pa-add { margin-left: auto; border: none; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; font-weight: 700; font-size: 13.5px; padding: 9px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+    .pa-add { margin-left: auto; border: none; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; font-weight: 700; font-size: 13.5px; padding: 9px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
 
     .pa-list { display: flex; flex-direction: column; gap: 10px; }
     .pa-row { display: grid; grid-template-columns: 34px minmax(0, 1.6fr) minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 14px; border: 1.5px solid #DCECF5; border-radius: 14px; background: #fff; }
@@ -40,10 +40,10 @@ $pkb = package_banner();
     .pa-sw { appearance: none; -webkit-appearance: none; width: 34px; height: 19px; border-radius: 20px; background: #CBD5E1; position: relative; cursor: pointer; transition: background .2s; margin: 0; flex-shrink: 0; }
     .pa-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .2s; }
     .pa-sw:checked { background: #22C55E; }
-    .pa-sw.ft:checked { background: #1D7FE5; }
+    .pa-sw.ft:checked { background: #1A6FD8; }
     .pa-sw:checked::after { transform: translateX(15px); }
     .pa-acts { display: flex; gap: 6px; }
-    .pa-acts button { border: 1px solid #DCECF5; background: #fff; border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 600; color: #1D7FE5; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .pa-acts button { border: 1px solid #DCECF5; background: #fff; border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 600; color: #1A6FD8; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
     .pa-acts button.del { color: #DC2626; border-color: #F5C6CB; }
     .pa-acts button.del:hover { background: #DC2626; color: #fff; }
     .pa-empty { padding: 26px; text-align: center; border: 2px dashed #DCECF5; border-radius: 14px; color: #64748B; }
@@ -58,7 +58,7 @@ $pkb = package_banner();
     .pa-f label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
     .pa-f label small { font-weight: 500; color: #94A3B8; }
     .pa-f input[type=text], .pa-f input[type=number], .pa-f select, .pa-f textarea { width: 100%; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; background: #F8FBFE; font-family: inherit; }
-    .pa-f input:focus, .pa-f select:focus, .pa-f textarea:focus { border-color: #1D7FE5; background: #fff; }
+    .pa-f input:focus, .pa-f select:focus, .pa-f textarea:focus { border-color: #1A6FD8; background: #fff; }
     .pa-f textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
     .pa-f .chk { display: flex; gap: 18px; flex-wrap: wrap; }
     .pa-f .chk label { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; margin: 0; cursor: pointer; }
@@ -66,23 +66,23 @@ $pkb = package_banner();
     .pa-err[hidden] { display: none; }
     .pa-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .pa-foot button { border: 1.5px solid #DCECF5; background: #fff; border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 14px; color: #475569; cursor: pointer; }
-    .pa-foot button.sv { background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; border-color: transparent; }
+    .pa-foot button.sv { background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; border-color: transparent; }
     .pa-foot button:disabled { opacity: .6; }
     .bn-tabs { display: inline-flex; gap: 4px; padding: 4px; background: #F1F5F9; border-radius: 12px; margin-bottom: 12px; }
     .bn-tabs button { border: none; background: none; padding: 8px 16px; border-radius: 9px; font-weight: 700; font-size: 13.5px; color: #475569; cursor: pointer; }
-    .bn-tabs button.on { background: #fff; color: #1D7FE5; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .bn-tabs button.on { background: #fff; color: #1A6FD8; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
     .bn-list { display: flex; flex-direction: column; gap: 10px; }
     .bn-row { display: grid; grid-template-columns: 30px 120px minmax(0, 1fr) minmax(0, 1.6fr) 36px; gap: 10px; align-items: center; padding: 10px; border: 1.5px solid #DCECF5; border-radius: 12px; }
     .bn-row .mv { display: flex; flex-direction: column; gap: 2px; }
     .bn-row .mv button { border: 1px solid #DCECF5; background: #fff; border-radius: 6px; width: 28px; height: 20px; font-size: 10px; color: #475569; cursor: pointer; padding: 0; }
     .bn-row .mv button:disabled { opacity: .35; }
     .bn-row select, .bn-row input { width: 100%; border: 1.5px solid #DCECF5; border-radius: 9px; padding: 8px 10px; font-size: 13.5px; background: #F8FBFE; outline: none; font-family: inherit; }
-    .bn-row select:focus, .bn-row input:focus { border-color: #1D7FE5; background: #fff; }
+    .bn-row select:focus, .bn-row input:focus { border-color: #1A6FD8; background: #fff; }
     .bn-ic { display: flex; gap: 6px; align-items: center; }
-    .bn-ic i { width: 30px; height: 30px; border-radius: 9px; background: #E3F2FF; color: #1D7FE5; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .bn-ic i { width: 30px; height: 30px; border-radius: 9px; background: #E3F2FF; color: #1A6FD8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .bn-row .rm { border: 1px solid #FCA5A5; background: #fff; color: #DC2626; border-radius: 9px; height: 34px; cursor: pointer; }
     .bn-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
-    .bn-add, .bn-reset { border: 1.5px solid #DCECF5; background: #fff; color: #1D7FE5; font-weight: 700; font-size: 13.5px; padding: 9px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+    .bn-add, .bn-reset { border: 1.5px solid #DCECF5; background: #fff; color: #1A6FD8; font-weight: 700; font-size: 13.5px; padding: 9px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
     .bn-reset { margin-left: auto; color: #64748B; }
     .bn-msg { font-size: 13px; font-weight: 700; color: #15803D; }
     @media (max-width: 720px) { .bn-row { grid-template-columns: 30px minmax(0, 1fr) 36px; } .bn-row .bn-t, .bn-row .bn-d { grid-column: 2 / 3; } .bn-row .bn-ic { grid-column: 2 / 3; } .bn-row .rm { grid-column: 3; grid-row: 1; } }
@@ -98,7 +98,7 @@ $pkb = package_banner();
     .bnr-prev span { font-size: 12.5px; opacity: .85; }
     .bnr-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
     .bnr-row input[type=text] { flex: 1; min-width: 220px; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; background: #F8FBFE; outline: none; }
-    .bnr-row input[type=text]:focus { border-color: #1D7FE5; background: #fff; }
+    .bnr-row input[type=text]:focus { border-color: #1A6FD8; background: #fff; }
     .pa-free { flex-basis: 100%; order: 3; display: flex; gap: 12px; align-items: center; margin: 4px 0 2px; padding: 12px 14px; border-radius: 12px; border: 1.5px dashed #CBD5E1; background: #F8FAFC; cursor: pointer; }
     .pa-free.on { border-color: #22C55E; background: #F0FDF4; }
     .pa-free b { display: block; color: #08224A; font-size: 14.5px; }
@@ -122,7 +122,7 @@ $pkb = package_banner();
 <div class="admin-main-content">
     <div class="pa-head">
         <div>
-            <h2><i class="fas fa-box-open me-2" style="color:#1D7FE5;"></i>Packages</h2>
+            <h2><i class="fas fa-box-open me-2" style="color:#1A6FD8;"></i>Packages</h2>
             <p>শিক্ষকের Subscription আর শিক্ষার্থীর Tuition Post প্যাকেজ — ইচ্ছামতো যোগ, এডিট, চালু/বন্ধ আর উপরে-নিচে সাজান। (পেমেন্ট সিস্টেম পরে যুক্ত হবে)</p>
         </div>
         <a class="pa-view" href="/Package" target="_blank"><i class="fas fa-external-link-alt"></i> প্যাকেজ পেজ দেখুন</a>
@@ -153,7 +153,7 @@ $pkb = package_banner();
 
     <div class="pa-sec" id="sec-Teacher">
         <div class="pa-sec-h">
-            <h5><i class="fas fa-chalkboard-teacher" style="color:#1D7FE5;"></i> শিক্ষকদের Subscription</h5>
+            <h5><i class="fas fa-chalkboard-teacher" style="color:#1A6FD8;"></i> শিক্ষকদের Subscription</h5>
             <button type="button" class="pa-add" data-pa-add="Teacher"><i class="fas fa-plus"></i> নতুন প্যাকেজ</button>
             <small>মেয়াদ (মাস) অনুযায়ী প্ল্যান — যেমন ১ মাস ৳100, ৩ মাস ৳300 …</small>
         </div>

@@ -126,7 +126,7 @@ $taskJson = function ($t) use ($dtv) {
                             <div class="bd-t">
                                 <span class="cx-pill <?= $t->Kind === 'quiz' ? 'purple' : 'warn' ?>"><i class="fas <?= $t->Kind === 'quiz' ? 'fa-list-check' : 'fa-paperclip' ?>"></i> <?= $t->Kind === 'quiz' ? 'কুইজ · ' . count($t->QuestionList) . 'টা প্রশ্ন' : 'অ্যাসাইনমেন্ট · ' . (int)$t->MaxMarks . ' নম্বর' ?></span>
                                 <span class="nm"><?= e($t->Title) ?></span>
-                                <?= $t->DueAt ? '<small style="color:#94A3B8;"><i class="far fa-clock"></i> ' . e(fmt_date($t->DueAt, 'd M, h:i A')) . '</small>' : '' ?>
+                                <?= $t->DueAt ? '<small style="color:#6B7280;"><i class="far fa-clock"></i> ' . e(fmt_date($t->DueAt, 'd M, h:i A')) . '</small>' : '' ?>
                                 <button type="button" class="bd-ic" data-edit-task='<?= e(json_encode($taskJson($t), JSON_UNESCAPED_UNICODE)) ?>'><i class="fas fa-pen"></i></button>
                                 <button type="button" class="bd-ic red" data-del-task="<?= (int)$t->Id ?>"><i class="fas fa-trash"></i></button>
                             </div>
@@ -138,7 +138,7 @@ $taskJson = function ($t) use ($dtv) {
         </div>
 
         <div class="cx-card">
-            <h3><i class="fas fa-clipboard-list"></i> পুরো কোর্সের কাজ <small style="color:#94A3B8;font-weight:500;font-size:13px;">(কোনো নির্দিষ্ট ক্লাসের না — যেমন ফাইনাল প্রজেক্ট / ফাইনাল পরীক্ষা)</small></h3>
+            <h3><i class="fas fa-clipboard-list"></i> পুরো কোর্সের কাজ <small style="color:#6B7280;font-weight:500;font-size:13px;">(কোনো নির্দিষ্ট ক্লাসের না — যেমন ফাইনাল প্রজেক্ট / ফাইনাল পরীক্ষা)</small></h3>
             <div class="bd-tasks" style="border:none;padding:0;">
                 <?php foreach ($general as $t): ?>
                     <div class="bd-t">
@@ -270,7 +270,7 @@ $taskJson = function ($t) use ($dtv) {
         q.innerHTML = '<div class="bd-q-h"><span data-qn></span><button type="button" class="bd-ic red" title="প্রশ্ন বাদ"><i class="fas fa-trash"></i></button></div>' +
             '<div class="cx-f" style="margin-bottom:8px;"><input type="text" maxlength="500" placeholder="প্রশ্ন লিখুন" data-q value="' + esc(x.q) + '" /></div><div data-opts></div>' +
             '<button type="button" class="bd-add-o" style="border:none;background:none;color:#0369A1;font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 0;"><i class="fas fa-plus"></i> উত্তর যোগ</button>' +
-            '<div style="font-size:11.5px;color:#94A3B8;margin-top:4px;">সঠিক উত্তরের বাম পাশের গোল বাটনটা বাছাই করুন</div>';
+            '<div style="font-size:11.5px;color:#6B7280;margin-top:4px;">সঠিক উত্তরের বাম পাশের গোল বাটনটা বাছাই করুন</div>';
         (x.o || []).forEach(function (v, i) { optRow(q, v, i === x.a); });
         q.querySelector('.bd-q-h button').addEventListener('click', function () { if (qs.children.length > 1) { q.remove(); renumber(); } });
         q.querySelector('.bd-add-o').addEventListener('click', function () { if (q.querySelectorAll('.bd-o').length < 6) optRow(q, '', false); });

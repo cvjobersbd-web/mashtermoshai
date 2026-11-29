@@ -113,7 +113,8 @@ class AdminController extends Controller
     {
         $this->requireAdminPage();
         $all = $this->db->GetAllNonAdminUsers();
-        $bag = ['AllUsers' => $all];
+        [$nf, $nt, $nr, $nm] = $this->newUserFilter();
+        $bag = ['AllUsers' => $all, 'NewUsers' => $this->db->GetNewUsers($nf, $nt, $nr, $nm), 'NewF' => [$nf, $nt, $nr, $nm], 'NewOpen' => isset($_GET['nf']) || isset($_GET['new'])];
         $id = input_int('id', null);
         if ($id !== null) {
             foreach ($all as $u) {
@@ -129,6 +130,36 @@ class AdminController extends Controller
             }
         }
         $this->view(null, null, $bag);
+    }
+
+    /** User Overview → নতুন ইউজার ফিল্টার: [from, to, role, mobileOnly] — ডিফল্ট গত ৭ দিন */
+    private function newUserFilter(): array
+    {
+        $ok = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$v) && strtotime((string)$v) ? (string)$v : null;
+        $f = $ok(input_str('nf', '')) ?? date('Y-m-d', strtotime('-6 days'));
+        $t = $ok(input_str('nt', '')) ?? date('Y-m-d');
+        if ($f > $t) [$f, $t] = [$t, $f];
+        $r = (string)input_str('nr', '');
+        return [$f, $t, in_array($r, ['teacher', 'student'], true) ? $r : '', input_str('nm', '') === '1'];
+    }
+
+    /** GET /Admin/NewUsersExcel?nf=&nt=&nr=&nm= — নতুন ইউজারদের মোবাইল নম্বর সহ তালিকা (Excel .xlsx) */
+    public function NewUsersExcel(): void
+    {
+        $this->requireAdminPage();
+        [$f, $t, $r, $m] = $this->newUserFilter();
+        require_once APP_ROOT . '/app/core/xlsx.php';
+        $rows = [['নতুন ইউজার — ' . date('d M Y', strtotime($f)) . ($f !== $t ? ' থেকে ' . date('d M Y', strtotime($t)) : '')
+            . ($r === 'teacher' ? ' · শুধু টিচার' : ($r === 'student' ? ' · শুধু শিক্ষার্থী' : '')) . ($m ? ' · শুধু যাদের মোবাইল আছে' : '')], [],
+            ['#', 'সাইনআপের তারিখ', 'নাম', 'ইউজারনেম', 'মোবাইল নম্বর', 'ইমেইল', 'টিচার / শিক্ষার্থী', 'ইমেইল ভেরিফাই', 'অ্যাকাউন্ট']];
+        $i = 0;
+        foreach ($this->db->GetNewUsers($f, $t, $r, $m) as $u) {
+            $rows[] = [++$i, date('d M Y, h:i A', strtotime((string)$u->CreatedAt)), (string)($u->FullName ?: $u->UserName), '@' . $u->UserName, (string)($u->MobileNumber ?? ''),
+                (string)($u->Email ?? ''), $u->Role === 'Teacher' ? 'Teacher' : 'Student', !empty($u->EmailVerified) ? 'হ্যাঁ' : 'না', (int)$u->IsActive ? 'চালু' : 'বন্ধ'];
+        }
+        if ($i === 0) $rows[] = ['এই সময়ে কোনো নতুন ইউজার নেই'];
+        $rows[] = []; $rows[] = ['মোট', $i . ' জন'];
+        xlsx_send('new-users-' . $f . ($f !== $t ? '-to-' . $t : ''), [['name' => 'নতুন ইউজার', 'rows' => $rows, 'bold' => [0, 2, count($rows) - 1], 'widths' => [6, 22, 26, 20, 16, 30, 16, 14, 11], 'freeze' => 3]]);
     }
 
     /** GET /Admin/StudentOverview/{id?} — শুধু ভেরিফাইড শিক্ষার্থীদের অ্যাক্টিভিটি */
@@ -517,6 +548,72 @@ class AdminController extends Controller
             json_response(['success' => true, 'message' => 'Status updated successfully.']);
         }
         json_response(['success' => false, 'message' => 'Failed to update status.']);
+    }
+
+    /**
+     * Tutor Request → টিউশন সার্কুলারের পোস্ট (শিরোনাম + লেখা)। অভিভাবকের নাম / নম্বর / ইমেইল থাকে না,
+     * নোটে যোগাযোগের তথ্য থাকলে ঢেকে দেওয়া হয়।
+     */
+    public static function tutorRequestToPost(Obj $r): array
+    {
+        $v = fn($x) => trim((string)($x ?? ''));
+        $area = $v($r->PreferredArea); $cls = $v($r->StudentClass); $subj = $v($r->RequiredSubject);
+        $mode = $v($r->TeachingMode); $budget = $v($r->MonthlyBudget); $days = $v($r->PreferredDays); $time = $v($r->PreferredTime);
+        $notes = $v($r->AdditionalNotes); $gender = '';
+        $subj = preg_replace('/\s*,\s*/u', ', ', $subj);
+        if (preg_match('/Tutor\s*Preference\s*:\s*(Male|Female|Any[^\n,.;]*)/i', $notes, $m)) {
+            $g = strtolower($m[1]);
+            $gender = str_starts_with($g, 'male') ? 'পুরুষ' : (str_starts_with($g, 'female') ? 'মহিলা' : '');
+            $notes = trim(preg_replace('/\s*Tutor\s*Preference\s*:\s*(Male|Female|Any[^\n,.;]*)[,.;]?/i', ' ', $notes));
+        }
+        $notes = trim(contact_mask($notes));
+        $ml = strtolower($mode);
+        $modeBn = $mode === '' ? '' : (str_contains($ml, 'both') ? 'বাসায় গিয়ে বা অনলাইন (দুটোই চলবে)'
+            : (str_contains($ml, 'online') ? 'অনলাইন' : ((str_contains($ml, 'home') || str_contains($ml, 'offline')) ? 'বাসায় গিয়ে' : $mode)));
+        $budgetTxt = $budget === '' ? '' : (preg_match('/^[\d,\s]+$/', $budget) ? '৳' . trim($budget) . ' / মাস' : $budget);
+
+        $title = 'টিচার লাগবে' . ($area !== '' ? ' — ' . $area : '') . ($cls !== '' ? ' (' . $cls . ')' : '');
+        $intro = ($area !== '' ? $area . ' এলাকায় ' : '') . ($cls !== '' ? $cls . ' এর ' : '') . 'একজন শিক্ষার্থীর জন্য '
+            . ($gender !== '' ? $gender . ' ' : '') . 'টিচার লাগবে।';
+        $lines = [];
+        if ($subj !== '') $lines[] = '📚 বিষয়: ' . $subj;
+        if ($cls !== '') $lines[] = '🎓 ক্লাস: ' . $cls;
+        if ($area !== '') $lines[] = '📍 এলাকা: ' . $area;
+        if ($modeBn !== '') $lines[] = '🏠 পড়ানোর ধরন: ' . $modeBn;
+        if ($gender !== '') $lines[] = '👨‍🏫 টিচার: ' . $gender;
+        if ($days !== '') $lines[] = '📅 সপ্তাহে: ' . $days;
+        if ($time !== '') $lines[] = '⏰ সময়: ' . $time;
+        if ($budgetTxt !== '') $lines[] = '💰 বেতন: ' . $budgetTxt;
+        if ($notes !== '') $lines[] = '📝 অন্যান্য: ' . $notes;
+        $body = $intro . "\n\n" . implode("\n", $lines) . "\n\nআগ্রহী টিচাররা Apply করুন।";
+        return ['title' => mb_substr($title, 0, 300), 'body' => $body, 'area' => $area];
+    }
+
+    /** টিউশন কোড — এলাকার নামের ইংরেজি অক্ষর + ৪ অংক, না থাকলে TUITION#### */
+    private function makeTuitionCode(?string $area): string
+    {
+        $p = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string)$area), 0, 8));
+        return ($p !== '' ? $p : 'TUITION') . random_int(1000, 9998);
+    }
+
+    /** POST /Admin/QuickTuitionPost — Tutor Request থেকে বানানো পোস্ট সরাসরি টিউশন সার্কুলারে */
+    public function QuickTuitionPost_POST(): void
+    {
+        $this->requireAdminJson();
+        $title = trim((string)input_str('title', '')); $body = trim(str_replace("\r", '', (string)input_str('body', '')));
+        if ($title === '') json_response(['success' => false, 'message' => 'শিরোনাম দিন।']);
+        if ($body === '') json_response(['success' => false, 'message' => 'পোস্টের লেখা খালি রাখা যাবে না।']);
+        if (mb_strlen($title) > 300 || mb_strlen($body) > 4000) json_response(['success' => false, 'message' => 'লেখা অনেক বড় — শিরোনাম ৩০০, বিস্তারিত ৪০০০ অক্ষরের মধ্যে রাখুন।']);
+        $r = input_int('requestId', 0) ? $this->db->GetTutorRequestById((int)input_int('requestId', 0)) : null;
+        try {
+            $m = $this->emptyTuitionPost();
+            $m->Title = $title; $m->SpecialNote = $body; $m->Status = 'Open'; $m->PostedDate = now();
+            $m->TuitionCode = $this->makeTuitionCode($r ? (string)($r->PreferredArea ?? '') : '');
+            $id = $this->db->CreateTuitionPost($m);
+            json_response(['success' => true, 'message' => 'পোস্ট টিউশন সার্কুলারে চলে গেছে (কোড ' . $m->TuitionCode . ')।', 'url' => '/Tuition/Details/' . (int)$id]);
+        } catch (Throwable $e) {
+            json_response(['success' => false, 'message' => 'পোস্ট করা যায়নি: ' . $e->getMessage()]);
+        }
     }
 
     /** POST /Admin/DeleteTutorRequest */
@@ -1051,7 +1148,9 @@ class AdminController extends Controller
         $okd = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$v) && strtotime((string)$v) ? (string)$v : date('Y-m-d');
         $nbF = $okd(input_str('from', '')); $nbT = $okd(input_str('to', ''));
         if ($nbF > $nbT) [$nbF, $nbT] = [$nbT, $nbF];
-        $this->view(null, null, ['Settings' => $this->db->ReferralSettings(), 'Stats' => $this->db->ReferralAdminStats(), 'Tab' => $w,
+        [$sf, $stt] = $this->socialDates();
+        $this->view(null, null, ['Social' => $this->db->SocialRefSignups($sf, $stt), 'SocFrom' => $sf, 'SocTo' => $stt,
+            'Settings' => $this->db->ReferralSettings(), 'Stats' => $this->db->ReferralAdminStats(), 'Tab' => $w,
             'Withdrawals' => [], 'Referrals' => $this->db->GetReferralsAdmin(), 'Overview' => $this->db->GetReferrerOverview(), 'NoBonus' => $this->db->GetRefNoBonusUsers(), 'NoBonusRange' => $this->db->NoBonusRangeCounts($nbF, $nbT), 'NbFrom' => $nbF, 'NbTo' => $nbT]);
     }
 
@@ -1115,14 +1214,18 @@ class AdminController extends Controller
             $s2[] = [$fd($day) . ' — মোট', '', '', array_sum(array_column($list, 'n')), array_sum(array_column($list, 't')), array_sum(array_column($list, 's')), array_sum(array_column($list, 'x')), array_sum(array_column($list, 'b'))]; }
         if (count($s2) === 1) $s2[] = ['এই সময়ে কোনো রেফারেল নেই'];
         // বিস্তারিত
-        $s3 = [['#', 'তারিখ ও সময়', 'রেফারার', 'রেফারেল কোড', 'যে এসেছে', 'ইউজারনেম', 'ইমেইল', 'মোবাইল', 'টিচার না শিক্ষার্থী', 'কোথা থেকে', 'প্যাকেজ কিনেছে?']];
+        // রেফার করা ইউজারের মোবাইল: প্রোফাইলের নম্বর, না থাকলে Verification ফর্মে দেওয়া নিজের নম্বর; কোথাও না থাকলে ঘর খালি
+        $kycMob = [];
+        if ($rows) { try { foreach ($this->db->all('SELECT `UserId`, `Data` FROM `KycRequests` WHERE `UserId` IN (' . implode(',', array_map(fn($r) => (int)$r->ReferredUserId, $rows)) . ') ORDER BY `Id`') as $k) { $kd = json_decode((string)$k->Data, true); $m = trim((string)($kd['mobile'] ?? '')); if ($m !== '') $kycMob[(int)$k->UserId] = $m; } } catch (Throwable $e) { } }
+        $mob = fn($r) => trim((string)($r->MobileNumber ?? '')) !== '' ? trim((string)$r->MobileNumber) : ($kycMob[(int)$r->ReferredUserId] ?? '');
+        $s3 = [['#', 'তারিখ ও সময়', 'যে এসেছে', 'মোবাইল নম্বর', 'ইউজারনেম', 'ইমেইল', 'রেফারার', 'রেফারেল কোড', 'টিচার না শিক্ষার্থী', 'কোথা থেকে', 'প্যাকেজ কিনেছে?']];
         $i = 0; foreach ($rows as $r) { $u = $refs[(int)$r->ReferrerId] ?? null;
-            $s3[] = [++$i, date('d M Y, h:i A', strtotime((string)$r->CreatedAt)), $nm($u), (string)($u->Code ?? ''), (string)($r->Name ?: $r->UserName ?: 'Deleted user'), $r->UserName ? '@' . $r->UserName : '', (string)($r->Email ?? ''), (string)($r->MobileNumber ?? ''), $r->KLabel, $src($r), $r->Bought ? 'হ্যাঁ' : 'না']; }
+            $s3[] = [++$i, date('d M Y, h:i A', strtotime((string)$r->CreatedAt)), (string)($r->Name ?: $r->UserName ?: 'Deleted user'), $mob($r), $r->UserName ? '@' . $r->UserName : '', (string)($r->Email ?? ''), $nm($u), (string)($u->Code ?? ''), $r->KLabel, $src($r), $r->Bought ? 'হ্যাঁ' : 'না']; }
         $bold2 = [0]; foreach ($s2 as $k => $row) if (str_contains((string)($row[0] ?? ''), '— মোট')) $bold2[] = $k;
         xlsx_send(($pick ? 'selected-referrers-' : 'no-bonus-referrals-') . $from . ($from !== $to ? '-to-' . $to : ''), [
             ['name' => 'সারাংশ', 'rows' => $s1, 'bold' => [0, 8, count($s1) - 1], 'widths' => [6, 26, 20, 30, 14, 12, 10, 12, 16, 15, 14], 'freeze' => 9],
             ['name' => 'তারিখ অনুযায়ী', 'rows' => $s2, 'bold' => $bold2, 'widths' => [22, 26, 14, 18, 10, 12, 16, 15], 'freeze' => 1],
-            ['name' => 'বিস্তারিত', 'rows' => $s3, 'bold' => [0], 'widths' => [6, 22, 24, 14, 24, 18, 30, 16, 34, 22, 15], 'freeze' => 1],
+            ['name' => 'রেফার করা ইউজার (মোবাইল সহ)', 'rows' => $s3, 'bold' => [0], 'widths' => [6, 22, 26, 16, 20, 30, 24, 14, 34, 22, 15], 'freeze' => 1],
         ]);
     }
 
@@ -1430,6 +1533,35 @@ class AdminController extends Controller
     }
 
     /** GET /Admin/Withdrawals?w=Pending|Paid|Rejected|all — রেফারেল বোনাসের উইথড্র আবেদন: দেখে টাকা পাঠিয়ে Paid / বাতিল */
+    /** GET /Admin/Refunds?s=Pending|Approved|Rejected|all — Help Desk থেকে আসা রিফান্ড আবেদন */
+    public function Refunds(): void
+    {
+        $this->requireAdminPage();
+        $s = (string)input_str('s', 'Pending');
+        if (!in_array($s, ['Pending', 'Approved', 'Rejected', 'all'], true)) $s = 'Pending';
+        $this->view(null, $this->db->GetRefundRequests($s), ['S' => $s, 'PendingCount' => $this->db->CountPendingRefunds()]);
+    }
+
+    /** POST /Admin/DecideRefund (id, status = Approved|Rejected, note) — ইউজারকে নোটিফিকেশন যায়; টাকা ফেরত হাতে পাঠাতে হয় */
+    public function DecideRefund_POST(): void
+    {
+        $this->requireAdminJson();
+        $r = $this->db->GetRefundRequest(input_int('id', 0));
+        if (!$r) json_response(['success' => false, 'message' => 'আবেদনটা পাওয়া যায়নি।']);
+        $st = (string)input_str('status', '');
+        if (!in_array($st, ['Approved', 'Rejected'], true)) json_response(['success' => false, 'message' => 'Approve না Reject বাছাই করুন।']);
+        $note = mb_substr(trim(strip_tags((string)input_str('note', ''))), 0, 500);
+        if ($st === 'Rejected' && $note === '') json_response(['success' => false, 'message' => 'বাতিলের কারণ লিখুন — ইউজার দেখবেন।']);
+        $this->db->DecideRefund((int)$r->Id, $st, $note, (int)current_user_id());
+        $pk = $r->PackageName ?: ('TxnID ' . $r->TxnId);
+        try {
+            $this->db->CreateNotification((int)$r->UserId, $st === 'Approved' ? 'রিফান্ড অনুমোদিত ✅' : 'রিফান্ড আবেদন বাতিল',
+                $st === 'Approved' ? "আপনার “{$pk}” এর রিফান্ড অনুমোদিত হয়েছে — ৭–১০ কর্মদিবসের মধ্যে যে মাধ্যমে পেমেন্ট করেছিলেন সেখানে টাকা ফেরত যাবে।" . ($note !== '' ? " ($note)" : '')
+                    : "আপনার “{$pk}” এর রিফান্ড আবেদন গ্রহণ করা হয়নি — কারণ: $note", $st === 'Approved' ? 'success' : 'warning', '/Helpdesk/Contact#refundReq', 'fa-rotate-left');
+        } catch (Throwable $e) { }
+        json_response(['success' => true]);
+    }
+
     public function Withdrawals(): void
     {
         $this->requireAdminPage();
@@ -1463,6 +1595,43 @@ class AdminController extends Controller
         $this->requireAdminPage();
         [$from, $to] = $this->partnerDates();
         $this->view(null, $this->db->GetReferenceReport($from, $to), ['Options' => $this->db->ReferenceOptions(), 'From' => $from, 'To' => $to]);
+    }
+
+    /** Referrals পেজ — সোশ্যাল মিডিয়া সেকশনের তারিখ (sf / st); না দিলে শুরু থেকে আজ পর্যন্ত */
+    private function socialDates(): array
+    {
+        $ok = fn($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$v) && strtotime((string)$v) ? (string)$v : null;
+        $f = $ok(input_str('sf', '')); $t = $ok(input_str('st', ''));
+        if ($f && $t && $f > $t) [$f, $t] = [$t, $f];
+        return [$f, $t];
+    }
+
+    /**
+     * GET /Admin/SocialReferralsExcel?sf=&st= — কে কোন সোশ্যাল মিডিয়া (Facebook, Instagram, LinkedIn ...) থেকে জেনে সাইনআপ করেছে — Excel (.xlsx)
+     * তারিখ না দিলে শুরু থেকে আজ পর্যন্ত সবাই।
+     */
+    public function SocialReferralsExcel(): void
+    {
+        $this->requireAdminPage();
+        [$from, $to] = $this->socialDates();
+        require_once APP_ROOT . '/app/core/xlsx.php';
+        $S = $this->db->SocialRefSignups($from, $to);
+        $period = ($from || $to) ? date('d M Y', strtotime($from ?: '2000-01-01')) . ' — ' . date('d M Y', strtotime($to ?: date('Y-m-d'))) : 'শুরু থেকে আজ পর্যন্ত (সবাই)';
+        if (!$from && $to) $period = 'শুরু থেকে ' . date('d M Y', strtotime($to));
+        $s1 = [['সোশ্যাল মিডিয়া থেকে আসা ইউজার'], ['সময়', $period], ['তৈরি', date('d M Y, h:i A')], [],
+            ['সোশ্যাল মিডিয়া', 'টিচার', 'শিক্ষার্থী', 'মোট সাইনআপ', 'প্যাকেজ কিনেছে (জন)', 'মোট কেনা (৳)']];
+        $hdr = count($s1) - 1;
+        foreach ($S['summary'] as $k => $x) $s1[] = [$x['label'], $x['t'], $x['s'], $x['t'] + $x['s'], $x['buyers'], $x['revenue']];
+        $s1[] = ['মোট', array_sum(array_column($S['summary'], 't')), array_sum(array_column($S['summary'], 's')), count($S['users']), array_sum(array_column($S['summary'], 'buyers')), array_sum(array_column($S['summary'], 'revenue'))];
+        $s2 = [['#', 'সাইনআপের তারিখ', 'নাম', 'ইউজারনেম', 'ইমেইল', 'মোবাইল', 'টিচার / শিক্ষার্থী', 'কোন সোশ্যাল মিডিয়া থেকে', 'প্যাকেজ কিনেছে?', 'মোট কেনা (৳)']];
+        $i = 0;
+        foreach ($S['users'] as $u) $s2[] = [++$i, date('d M Y, h:i A', strtotime((string)$u->CreatedAt)), (string)($u->FullName ?: $u->UserName), '@' . $u->UserName, (string)($u->Email ?? ''),
+            (string)($u->MobileNumber ?? ''), $u->Role === 'Teacher' ? 'Teacher' : 'Student', $u->Platform, $u->Bought > 0 ? 'হ্যাঁ' : 'না', $u->Bought];
+        if ($i === 0) $s2[] = ['এই সময়ে সোশ্যাল মিডিয়া থেকে কেউ সাইনআপ করেনি'];
+        xlsx_send('social-media-signups-' . ($from || $to ? ($from ?: 'start') . '-to-' . ($to ?: date('Y-m-d')) : 'all-' . date('Y-m-d')), [
+            ['name' => 'সারাংশ', 'rows' => $s1, 'bold' => [0, $hdr, count($s1) - 1], 'widths' => [24, 12, 12, 14, 20, 16], 'freeze' => $hdr + 1],
+            ['name' => 'কে কোথা থেকে', 'rows' => $s2, 'bold' => [0], 'widths' => [6, 22, 26, 20, 30, 16, 16, 24, 14, 14], 'freeze' => 1],
+        ]);
     }
 
     /** POST /Admin/SaveReferenceOptions — off[] = বন্ধ অপশন, custom = JSON {key: label}, add = নতুন অপশনের নাম */
@@ -1765,6 +1934,61 @@ class AdminController extends Controller
         $this->view(null, null, ['S' => $s, 'Bot' => $bot, 'Hint' => $s['token'] !== '' ? '••••' . substr($s['token'], -4) : '']);
     }
 
+    // ===================== ফ্রি চ্যাট ও লাইভ ক্লাস (টিচার ↔ শিক্ষার্থী জোড়া) =====================
+    /** GET /Admin/ChatFree — অ্যাডমিন যে জোড়াগুলোকে প্যাকেজ ছাড়া চ্যাট আর লাইভ ক্লাসের অনুমতি দিয়েছেন */
+    public function ChatFree(): void
+    {
+        $this->requireAdminPage();
+        $this->view(null, null, ['Pairs' => $this->db->GetChatFreePairs()]);
+    }
+
+    /** GET /Admin/ChatFreeFind?q=&role=Teacher|User — নাম / ইউজারনেম / ইমেইল / মোবাইল / Teacher ID দিয়ে খোঁজা */
+    public function ChatFreeFind(): void
+    {
+        $this->requireAdminJson();
+        $q = trim((string)input_str('q', ''));
+        $role = input_str('role', 'User') === 'Teacher' ? 'Teacher' : 'User';
+        if (mb_strlen($q) < 2) json_response(['success' => true, 'users' => []]);
+        if ($role === 'Teacher' && preg_match('/^\s*(?:tch)?\s*-?\s*(\d{4,})\s*$/i', $q, $m)) {
+            $rows = $this->db->all("SELECT u.`Id`, u.`FullName`, u.`UserName`, u.`Email`, u.`ProfileImageLink` FROM `Users` u JOIN `TeacherRequests` r ON r.`UserId` = u.`Id` WHERE u.`Role` = 'Teacher' AND r.`Id` = :r LIMIT 5", ['r' => (int)$m[1] - 1000]);
+        } else {
+            $like = '%' . ltrim($q, '@') . '%';
+            $rows = $this->db->all("SELECT `Id`, `FullName`, `UserName`, `Email`, `ProfileImageLink` FROM `Users` WHERE `Role` = :role AND (`FullName` LIKE :a OR `UserName` LIKE :b OR `Email` LIKE :c OR `MobileNumber` LIKE :d OR CAST(`Id` AS CHAR) = :id) ORDER BY `Id` DESC LIMIT 12",
+                ['role' => $role, 'a' => $like, 'b' => $like, 'c' => $like, 'd' => $like, 'id' => $q]);
+        }
+        json_response(['success' => true, 'users' => array_map(function ($u) use ($role) {
+            $n = !is_blank($u->FullName) ? (string)$u->FullName : (string)$u->UserName;
+            return ['id' => (int)$u->Id, 'name' => $n, 'user' => (string)$u->UserName, 'email' => (string)$u->Email, 'code' => $role === 'Teacher' ? teacher_code((int)$u->Id) : '', 'photo' => (string)($u->ProfileImageLink ?? ''), 'initials' => initials($n, 'U')];
+        }, $rows)]);
+    }
+
+    /** POST /Admin/ChatFreeAdd (teacherId, studentId, note) — জোড়া যোগ + দুজনের মধ্যে চ্যাট খুলে দেওয়া */
+    public function ChatFreeAdd_POST(): void
+    {
+        $this->requireAdminJson();
+        $tid = input_int('teacherId', 0); $sid = input_int('studentId', 0);
+        $t = $tid ? $this->db->GetUserById($tid) : null; $s = $sid ? $this->db->GetUserById($sid) : null;
+        if (!$t || $t->Role !== 'Teacher') json_response(['success' => false, 'message' => 'টিচার বাছাই করুন।']);
+        if (!$s || $s->Role !== 'User') json_response(['success' => false, 'message' => 'শিক্ষার্থী বাছাই করুন।']);
+        $note = mb_substr(trim((string)input_str('note', '')), 0, 200);
+        if (!$this->db->AddChatFree($tid, $sid, $note, current_user_id())) json_response(['success' => false, 'message' => 'এই জোড়া আগে থেকেই যোগ করা আছে।']);
+        $key = $this->db->OpenDirectChat($sid, $tid);
+        $tn = !is_blank($t->FullName) ? $t->FullName : $t->UserName; $sn = !is_blank($s->FullName) ? $s->FullName : $s->UserName;
+        try {
+            $this->db->CreateNotification($tid, 'ফ্রি চ্যাট চালু 🎉', "মাষ্টার মশাই আপনাকে {$sn} এর সাথে প্যাকেজ ছাড়াই চ্যাট আর লাইভ ক্লাস করার সুযোগ দিয়েছে।", 'success', '/Chat?c=' . $key, 'fa-handshake');
+            $this->db->CreateNotification($sid, 'ফ্রি চ্যাট চালু 🎉', "মাষ্টার মশাই আপনাকে {$tn} এর সাথে ফ্রি চ্যাট আর লাইভ ক্লাসের সুযোগ দিয়েছে।", 'success', '/Chat?c=' . $key, 'fa-handshake');
+        } catch (Throwable $e) { }
+        json_response(['success' => true, 'message' => 'যোগ হয়েছে — দুজনের চ্যাট খুলে দেওয়া হয়েছে।']);
+    }
+
+    /** POST /Admin/ChatFreeRemove (id) — ফ্রি সুবিধা বন্ধ (চ্যাটের মেসেজ থাকে, আবার প্যাকেজের নিয়ম চালু হয়) */
+    public function ChatFreeRemove_POST(): void
+    {
+        $this->requireAdminJson();
+        $this->db->RemoveChatFree(input_int('id', 0));
+        json_response(['success' => true]);
+    }
+
     /** POST /Admin/SaveTelegram (token) — যাচাই করে সেভ, সাথে যারা START চেপেছে তাদের খুঁজে যোগ */
     public function SaveTelegram_POST(): void
     {
@@ -1836,6 +2060,17 @@ class AdminController extends Controller
         json_response(['success' => $ok > 0, 'message' => $ok ? "{$ok}টা চ্যাটে পাঠানো হয়েছে — মোবাইলে দেখুন।" : ($last ?: 'পাঠানো যায়নি।')]);
     }
 
+    /** POST /Admin/TelegramDailyNow — আজকের ডেইলি রিপোর্ট এখনই (পরীক্ষা; রাত ১১টার রিপোর্ট আগের মতোই যাবে) */
+    public function TelegramDailyNow_POST(): void
+    {
+        $this->requireAdminJson();
+        $s = tg_settings(true);
+        if (!$s['on']) json_response(['success' => false, 'message' => 'আগে token আর অন্তত একটা চ্যাট যোগ করুন।']);
+        $day = (int)date('G') >= TG_DAILY_HOUR ? date('Y-m-d', strtotime('+1 day')) : date('Y-m-d');   // এখন পর্যন্ত চলমান দিনের হিসাব
+        $ok = tg_send_all(tg_daily_text($day));
+        json_response(['success' => $ok > 0, 'message' => $ok ? "{$ok}টা চ্যাটে রিপোর্ট পাঠানো হয়েছে — মোবাইলে দেখুন।" : 'পাঠানো যায়নি।']);
+    }
+
     /** POST /Admin/SaveTelegramEvents (on[] = payment, verify ...) — কোন ঘটনাগুলো Telegram এ যাবে; clear=1 হলে token মুছে বন্ধ */
     public function SaveTelegramEvents_POST(): void
     {
@@ -1852,6 +2087,31 @@ class AdminController extends Controller
     // ===== META PIXEL & CONVERSIONS API (শুধু Super Admin) =====
     // ============================================================
     /** GET /Admin/MetaPixel */
+    /** GET /Admin/Games — গেম চালু / বন্ধ আর আজকের হিসাব */
+    public function Games(): void
+    {
+        $this->requireAdminPage();
+        $day = date('Y-m-d'); $st = ['today' => 0, 'players' => 0, 'all' => 0, 'users' => 0]; $top = [];
+        try {
+            $this->db->EnsureGameTables();
+            $st['today'] = (int)$this->db->scalar('SELECT COUNT(*) FROM `GameRounds` WHERE `PlayDay` = :d AND `Solved` = 1', ['d' => $day]);
+            $st['players'] = (int)$this->db->scalar('SELECT COUNT(DISTINCT `UserId`) FROM `GameRounds` WHERE `PlayDay` = :d AND `Solved` = 1', ['d' => $day]);
+            $st['all'] = (int)$this->db->scalar('SELECT COUNT(*) FROM `GameRounds` WHERE `Solved` = 1');
+            $st['users'] = (int)$this->db->scalar('SELECT COUNT(DISTINCT `UserId`) FROM `GameRounds` WHERE `Solved` = 1');
+            $top = $this->db->GameLeaderboard($day, 'all', 10);
+        } catch (Throwable $e) { error_log('[Admin Games] ' . $e->getMessage()); }
+        $this->view(null, null, ['On' => games_enabled(true), 'St' => $st, 'Top' => $top]);
+    }
+
+    /** POST /Admin/SaveGames — enabled=1|0 */
+    public function SaveGames_POST(): void
+    {
+        $this->requireAdminJson();
+        $on = input_bool('enabled');
+        if (!$this->db->SaveSiteContent(['games_on' => $on ? '1' : '0'], $err)) json_response(['success' => false, 'message' => 'সেভ হয়নি: ' . $err]);
+        json_response(['success' => true, 'on' => $on, 'message' => $on ? 'গেম চালু হয়েছে — নেভবারে "গেম" দেখা যাবে।' : 'গেম বন্ধ হয়েছে — নেভবার থেকে সরে গেছে, পেইজও খুলবে না।']);
+    }
+
     public function MetaPixel(): void
     {
         $this->requireAdminPage();
@@ -2665,7 +2925,9 @@ class AdminController extends Controller
 
     private function paymentsPage(string $for, string $title, string $base): void
     {
-        $st = input_str('status', 'Pending');
+        // EPS এ পরিশোধ হয়ে আগের নিয়মে Pending থেকে যাওয়া পেমেন্ট — নিজে থেকে চালু (এখন EPS = সাথে সাথে চালু)
+        payment_auto_approve_pending_eps();
+        $st = input_str('status', 'all');
         if (!in_array($st, Db::PAYMENT_STATUSES, true)) $st = 'all';
         $km = []; try { $km = $this->db->CourseKindMap(); } catch (Throwable $e) { }
         $audOf = fn($x) => in_array($x->Audience, ['Teacher', 'TApply'], true) ? 'Teacher' : (in_array($x->Audience, ['Course', 'Publish'], true) ? (($km[(int)($x->CourseId ?? 0)] ?? 'course') === 'live' ? 'Live' : 'Course') : 'Student');
@@ -2798,6 +3060,20 @@ class AdminController extends Controller
         if (!$p || $p->Status !== 'Rejected') json_response(['success' => false, 'message' => 'শুধু Rejected পেমেন্ট মুছে ফেলা যায়।']);
         delete_upload($this->db->DeletePaymentRequest($p->Id));
         json_response(['success' => true]);
+    }
+
+    /** POST /Admin/DeletePayments (ids = 1,2,3) — বাছাই করা পেমেন্টের হিস্টোরি মুছে ফেলা (রিসিট সহ); চালু প্যাকেজ / কোর্সে ভর্তি বন্ধ হয় না */
+    public function DeletePayments_POST(): void
+    {
+        $this->requireAdminJson();
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', (string)input_str('ids', '')))))), 0, 500);
+        if (!$ids) json_response(['success' => false, 'message' => 'কোনো পেমেন্ট বাছাই করা হয়নি।']);
+        $n = 0;
+        foreach ($ids as $id) {
+            try { $r = $this->db->DeletePaymentRequest($id); if ($r !== null) { $n++; if ($r !== '') delete_upload($r); } }
+            catch (Throwable $e) { error_log('[delete payments] ' . $e->getMessage()); }
+        }
+        json_response(['success' => $n > 0, 'deleted' => $n, 'message' => $n ? "{$n}টা পেমেন্ট মুছে ফেলা হয়েছে।" : 'মুছে ফেলা যায়নি।']);
     }
 
     /** GET /Admin/PaymentMethods */
@@ -3055,7 +3331,7 @@ class AdminController extends Controller
         if (!$this->db->GetPaymentMethod($mid)) json_response(['success' => false, 'message' => 'মেথড পাওয়া যায়নি।']);
         $c = fn($k, $max) => mb_substr(trim(strip_tags((string)input_str($k, ''))), 0, $max);
         $d = [
-            'MethodId' => $mid, 'Title' => $c('title', 80), 'AccountName' => $c('accountName', 100), 'AccountNumber' => $c('accountNumber', 40),
+            'MethodId' => $mid, 'Title' => $c('title', 80), 'AccountName' => $c('accountName', 100), 'AccountNumber' => $c('accountNumber', 40), 'MobileNumber' => $c('mobileNumber', 20),
             'BankName' => $c('bankName', 100), 'Branch' => $c('branch', 100), 'RoutingNumber' => $c('routingNumber', 20), 'AccountType' => $c('accountType', 40),
             'IsActive' => input_bool('isActive', true) ? 1 : 0,
         ];
@@ -3102,7 +3378,24 @@ class AdminController extends Controller
         $this->requireAdminPage();
         try {
             $posts = $this->db->GetAllTuitionPostsWithApplications();
+            // শিক্ষার্থীদের "টিচার লাগবে" পোস্ট (টিউশন সার্কুলার) — দেখা আর মুছে ফেলা
+            $tab = input_str('tab', '') === 'students' ? 'students' : 'official';
+            $sq = mb_substr(trim((string)input_str('q', '')), 0, 80); $spage = max(1, (int)input_int('page', 1)); $sper = 20;
+            $stu = []; $stuTotal = 0;
+            try {
+                $this->db->EnsureCircularExtras();
+                $stuTotal = (int)$this->db->scalar('SELECT COUNT(*) FROM `TuitionCircularPosts`');
+                if ($tab === 'students') {
+                    $w = ''; $prm = [];
+                    if ($sq !== '') { $w = ' WHERE (p.`Title` LIKE :q1 OR p.`Content` LIKE :q2 OR p.`PreferredArea` LIKE :q3 OR u.`FullName` LIKE :q4 OR u.`UserName` LIKE :q5)'; foreach (['q1', 'q2', 'q3', 'q4', 'q5'] as $k) $prm[$k] = '%' . $sq . '%'; }
+                    $stuFound = (int)$this->db->scalar('SELECT COUNT(*) FROM `TuitionCircularPosts` p LEFT JOIN `Users` u ON u.`Id` = p.`UserId`' . $w, $prm);
+                    $stu = $this->db->all('SELECT p.`Id`, p.`UserId`, p.`Title`, p.`Content`, p.`PreferredArea`, p.`ClassLevel`, p.`Subjects`, p.`Budget`, p.`CreatedAt`, u.`FullName`, u.`UserName`, u.`Role`
+                        FROM `TuitionCircularPosts` p LEFT JOIN `Users` u ON u.`Id` = p.`UserId`' . $w . ' ORDER BY p.`Id` DESC LIMIT ' . $sper . ' OFFSET ' . (($spage - 1) * $sper), $prm);
+                }
+            } catch (Throwable $e) { error_log('[TuitionPosts students] ' . $e->getMessage()); }
             $this->view(null, $posts, [
+                'Tab' => $tab, 'StudentPosts' => $stu, 'StudentTotal' => $stuTotal, 'SQ' => $sq, 'SPage' => $spage,
+                'SPages' => max(1, (int)ceil(($stuFound ?? 0) / $sper)), 'SFound' => $stuFound ?? 0,
                 'TotalPosts' => count($posts),
                 'OpenPosts' => count(array_filter($posts, fn($p) => $p->Status === 'Open')),
                 'TotalApplications' => $this->db->CountTuitionApplications(),
@@ -3141,6 +3434,8 @@ class AdminController extends Controller
     {
         $errors = [];
         if (trim($m->Title) === '') $errors['Title'] = 'Title is required';
+        if (is_blank($m->SpecialNote)) $errors['SpecialNote'] = 'পোস্টের বিস্তারিত লিখুন';
+        elseif (mb_strlen($m->SpecialNote) > 4000) $errors['SpecialNote'] = 'বিস্তারিত সর্বোচ্চ ৪০০০ অক্ষর';
         $limits = ['Title' => 300, 'StudentGender' => 100, 'StudentClass' => 200, 'Subjects' => 300, 'DaysPerWeek' => 50,
             'PreferredTime' => 200, 'Salary' => 100, 'Area' => 300, 'MediaFee' => 200, 'TuitionCode' => 50,
             'TutorGenderPreference' => 50, 'Status' => 20];
@@ -3167,11 +3462,7 @@ class AdminController extends Controller
         try {
             $m->PostedDate = now();
             $m->Status = is_blank($m->Status) ? 'Open' : $m->Status;
-            if (is_blank($m->TuitionCode)) {
-                $areaPart = is_blank($m->Area) ? 'TUITION' : strtoupper(substr(preg_replace('/[^\p{L}]/u', '', $m->Area), 0, 8));
-                if (is_blank($areaPart)) $areaPart = 'TUITION';
-                $m->TuitionCode = $areaPart . random_int(1000, 9998);
-            }
+            if (is_blank($m->TuitionCode)) $m->TuitionCode = $this->makeTuitionCode($m->Area);
             $this->db->CreateTuitionPost($m);
             tempdata_set('Success', 'Tuition post added successfully!');
             $this->redirectToAction('TuitionPosts');
@@ -3188,6 +3479,13 @@ class AdminController extends Controller
             tempdata_set('Error', 'Tuition post not found.');
             $this->redirectToAction('TuitionPosts');
         }
+        // পুরোনো লম্বা ফর্মের তথ্য লেখার বক্সে বসিয়ে দেওয়া — সেভ করলে সব এক লেখায় থাকবে, কিছু হারাবে না
+        $extra = [];
+        foreach (['TutorGenderPreference' => '👨‍🏫 টিচার', 'StudentGender' => '🧑‍🎓 শিক্ষার্থী', 'StudentClass' => '🎓 ক্লাস', 'Subjects' => '📚 বিষয়',
+                     'Area' => '📍 এলাকা', 'DaysPerWeek' => '📅 সপ্তাহে', 'PreferredTime' => '⏰ সময়', 'Salary' => '💰 বেতন', 'MediaFee' => '🧾 মিডিয়া ফি'] as $f => $lb) {
+            if (!is_blank($p->$f)) $extra[] = $lb . ': ' . ($f === 'Salary' && preg_match('/^[\d,\s]+$/', (string)$p->$f) ? '৳' . trim((string)$p->$f) : trim((string)$p->$f));
+        }
+        if ($extra) $p->SpecialNote = trim(implode("\n", $extra) . (is_blank($p->SpecialNote) ? '' : "\n\n" . trim((string)$p->SpecialNote)));
         $this->view(null, $p);
     }
 

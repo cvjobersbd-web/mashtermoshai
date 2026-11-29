@@ -123,7 +123,7 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
         }
 
             .td-meta-row span i {
-                color: #028EA5;
+                color: #03758A;
                 font-size: 13px;
             }
 
@@ -180,7 +180,7 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
 
         .td-pref-banner small {
             display: block;
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 12.5px;
             margin-top: 2px;
         }
@@ -201,7 +201,7 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
     }
 
         .td-section-title i {
-            color: #028EA5;
+            color: #03758A;
             font-size: 15px;
         }
 
@@ -223,7 +223,7 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
     }
 
         .td-info-item i {
-            color: #028EA5;
+            color: #03758A;
             font-size: 14px;
             width: 20px;
             text-align: center;
@@ -308,7 +308,7 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
         gap: 9px;
         padding: 15px 40px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border-radius: 12px;
         font-weight: 700;
         font-size: 15px;
@@ -322,8 +322,7 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
 
         .td-btn-apply:hover {
             background: #0099D6;
-            color: white;
-            transform: translateY(-2px);
+            color: white; 
             box-shadow: 0 8px 22px rgba(2,184,245,0.25);
         }
 
@@ -446,11 +445,15 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
             <!-- ======================
                  STUDENT INFORMATION
                  ====================== -->
+            <?php $hasStu = !is_blank($Model->StudentGender) || !is_blank($Model->StudentClass) || !is_blank($Model->Subjects);
+                  $hasSch = !is_blank($Model->DaysPerWeek) || !is_blank($Model->PreferredTime) || !is_blank($Model->MediaFee) || !is_blank($Model->Salary); ?>
+            <?php if ($hasStu): ?>
             <h3 class="td-section-title">
                 <i class="fas fa-users"></i> Student Information
             </h3>
+            <?php endif; ?>
 
-            <div class="td-info-grid">
+            <div class="td-info-grid"<?= $hasStu ? '' : ' style="display:none"' ?>>
                 <?php if (!is_blank($Model->StudentGender)): ?>
                     <div class="td-info-item">
                         <i class="fas fa-venus-mars"></i>
@@ -476,11 +479,13 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
             <!-- ======================
                  SCHEDULE & PAYMENT
                  ====================== -->
+            <?php if ($hasSch): ?>
             <h3 class="td-section-title">
                 <i class="fas fa-clock"></i> Schedule & Payment
             </h3>
+            <?php endif; ?>
 
-            <div class="td-info-grid">
+            <div class="td-info-grid"<?= $hasSch ? '' : ' style="display:none"' ?>>
                 <?php if (!is_blank($Model->DaysPerWeek)): ?>
                     <div class="td-info-item">
                         <i class="fas fa-calendar-week"></i>
@@ -514,9 +519,9 @@ $isSv = $canSave && db()->IsSaved((int)current_user_id(), 'tuition', (int)$Model
                  SPECIAL NOTE
                  ====================== -->
             <?php if (!is_blank($Model->SpecialNote)): ?>
-                <div class="td-note">
-                    <strong>বিঃদ্রঃ / Special Note</strong>
-                    <?= e($Model->SpecialNote) ?>
+                <div class="td-note" style="white-space:pre-line;">
+                    <strong><?= ($hasStu || $hasSch) ? 'বিঃদ্রঃ / Special Note' : 'টিউশনের বিস্তারিত' ?></strong>
+                    <?= e(trim((string)$Model->SpecialNote)) ?>
                 </div>
             <?php endif; ?>
 

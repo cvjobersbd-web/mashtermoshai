@@ -115,12 +115,12 @@ $waLink = function (?string $phone): string {
                 width: 24px;
                 font-size: 16px;
                 margin-right: 12px;
-                color: #7A8CA0;
+                color: #5E6B7D;
                 text-align: center;
             }
 
             .ud-menu li a.active i {
-                color: #028EA5;
+                color: #03758A;
             }
 
     /* ======================
@@ -226,7 +226,7 @@ $waLink = function (?string $phone): string {
 
     .btn-new-post {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         text-decoration: none;
         padding: 10px 20px;
         border-radius: 10px;
@@ -240,8 +240,7 @@ $waLink = function (?string $phone): string {
 
         .btn-new-post:hover {
             background: #0099D6;
-            color: white;
-            transform: translateY(-1px);
+            color: white; 
         }
 
     .post-feed {
@@ -264,7 +263,7 @@ $waLink = function (?string $phone): string {
         align-items: center;
         margin-bottom: 12px;
         font-size: 12.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
     }
 
     .post-content {
@@ -305,7 +304,7 @@ $waLink = function (?string $phone): string {
     }
 
         .post-stats i {
-            color: #028EA5;
+            color: #03758A;
             margin-right: 4px;
         }
 
@@ -330,7 +329,7 @@ $waLink = function (?string $phone): string {
         }
 
         .empty-state p {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 14px;
             margin: 0;
         }
@@ -391,7 +390,7 @@ $waLink = function (?string $phone): string {
         border: 1px solid #DCECF5; background: white; color: #334155;
         padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .app-filter.active { background: #02B8F5; border-color: #02B8F5; color: white; }
+    .app-filter.active { background: #02B8F5; border-color: #02B8F5; color: #08224A; }
 
     .ta-card {
         background: white; border-radius: 16px; padding: 20px; margin-bottom: 14px;
@@ -415,18 +414,18 @@ $waLink = function (?string $phone): string {
     }
     .ta-status.Pending { background: #FFF7E0; color: #8a5a00; }
     .ta-status.Accepted { background: #d4edda; color: #155724; }
-    .ta-btn.chat { background: #00CFFF; color: #fff !important; }
+    .ta-btn.chat { background: #00CFFF; color: #08224A !important; }
     .ta-btn.chat[hidden] { display: none !important; }
     .ta-status.Rejected { background: #f8d7da; color: #721c24; }
 
     .ta-info { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; font-size: 13.5px; color: #334155; }
-    .ta-info i { color: #028EA5; margin-right: 4px; }
+    .ta-info i { color: #03758A; margin-right: 4px; }
     .ta-msg {
         background: #F5FBFF; border: 1px dashed #DCECF5; border-radius: 10px; padding: 12px 14px;
         margin-top: 12px; font-size: 13.5px; color: #334155; white-space: pre-wrap;
     }
     .ta-post { margin-top: 10px; font-size: 12.5px; color: #64748B; }
-    .ta-post i { color: #028EA5; }
+    .ta-post i { color: #03758A; }
     .ta-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid #EEF5FA; }
     .ta-btn {
         border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600;
@@ -649,7 +648,7 @@ $waLink = function (?string $phone): string {
                                 <?php endif; ?>
                             </div>
                             <div>
-                                <p class="ta-name"><?= e($a->TeacherName) ?> <span class="badge" style="background:#CFF2FC; color:#028EA5; font-size:10px; vertical-align:middle;">TEACHER</span></p>
+                                <p class="ta-name"><?= e($a->TeacherName) ?> <span class="badge" style="background:#CFF2FC; color:#03758A; font-size:10px; vertical-align:middle;">TEACHER</span></p>
                                 <div class="ta-sub"><i class="far fa-clock"></i> <?= e($a->TimeAgo) ?> Apply করেছেন</div>
                             </div>
                             <span class="ta-status <?= e($a->Status) ?>" id="ta-status-<?= e($a->Id) ?>"><?= e($a->Status) ?></span>

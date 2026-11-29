@@ -33,7 +33,7 @@ $q = fn(array $o) => '/Profile/Views' . (($a = array_filter(array_merge(['role' 
     .pvp-bars i { flex: 1; background: #BFDBFE; border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
     .pvp-bars i.on { background: linear-gradient(180deg, #3B82F6, #60A5FA); }
     .pvp-bars i:hover::after { content: attr(data-t); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #08224A; color: #fff; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; font-style: normal; z-index: 2; }
-    .pvp-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: #94A3B8; margin-top: 6px; }
+    .pvp-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: #6B7280; margin-top: 6px; }
     .pvp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .pvp-chips a { padding: 8px 15px; border-radius: 999px; background: #fff; border: 1px solid #DCE5EF; color: #334155; font-size: 13.5px; font-weight: 700; text-decoration: none; }
     .pvp-chips a.on { background: #08224A; border-color: #08224A; color: #fff; }
@@ -51,14 +51,14 @@ $q = fn(array $o) => '/Profile/Views' . (($a = array_filter(array_merge(['role' 
     .pvp-role.t { background: #DCFCE7; color: #15803D; }
     .pvp-newb { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 8px; margin-left: 4px; vertical-align: 2px; background: #EF4444; color: #fff; }
     .pvp-who p { margin: 2px 0 0; color: #475569; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pvp-who small { color: #94A3B8; font-size: 12.5px; }
+    .pvp-who small { color: #6B7280; font-size: 12.5px; }
     .pvp-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 999px; border: 1.5px solid #1D63E0; color: #1D63E0; font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
     .pvp-btn:hover { background: #EFF6FF; color: #1D63E0; }
     .pvp-empty { padding: 44px 20px; text-align: center; color: #64748B; }
     .pvp-empty i { font-size: 38px; color: #B9D6E6; display: block; margin-bottom: 12px; }
     .pvp-empty a { color: #0369A1; font-weight: 700; }
     .pvp-more { display: block; text-align: center; margin-top: 14px; color: #1D63E0; font-weight: 700; text-decoration: none; }
-    .pvp-note { font-size: 12.5px; color: #94A3B8; margin-top: 14px; display: flex; gap: 7px; }
+    .pvp-note { font-size: 12.5px; color: #6B7280; margin-top: 14px; display: flex; gap: 7px; }
     @media (max-width: 640px) {
         .pvp { padding-top: 16px; } .pvp-wrap { padding: 0 10px; }
         .pvp-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

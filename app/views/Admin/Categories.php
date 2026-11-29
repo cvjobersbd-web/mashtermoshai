@@ -15,7 +15,7 @@ $total = array_sum(array_map(fn($g) => count($g->Categories), $groups));
     .ca-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 10px; border: 1.5px solid #DCECF5; background: #fff; color: #08224A;
         font-weight: 600; font-size: 13.5px; text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
     .ca-btn:hover { border-color: #02B8F5; color: #08224A; }
-    .ca-btn.pri { border: none; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; }
+    .ca-btn.pri { border: none; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; }
     .ca-btn.pri:hover { color: #fff; filter: brightness(1.05); }
     .ca-btn.del { color: #B91C1C; border-color: #FBD5D5; }
     .ca-btn.del:hover { border-color: #F87171; color: #B91C1C; }
@@ -78,7 +78,7 @@ $total = array_sum(array_map(fn($g) => count($g->Categories), $groups));
 <div class="admin-main-content">
     <div class="ca-head">
         <div>
-            <h2><i class="fas fa-layer-group me-2" style="color:#1D7FE5;"></i>Categories</h2>
+            <h2><i class="fas fa-layer-group me-2" style="color:#1A6FD8;"></i>Categories</h2>
             <p>ওয়েবসাইটের <b>Categories</b> পেজের সব ক্যাটাগরি। প্রত্যেক ক্যাটাগরির ছবি, ব্যানার, “What you will learn”, “About This Category” আর “Why Choose” লেখা <b>Edit</b> চেপে বদলানো যায়। মোট <?= (int)$total ?>টি ক্যাটাগরি।</p>
         </div>
         <a class="ca-btn" href="/Categories" target="_blank"><i class="fas fa-external-link-alt"></i> Categories পেজ দেখুন</a>
@@ -89,7 +89,7 @@ $total = array_sum(array_map(fn($g) => count($g->Categories), $groups));
         <b>Suggested Tutors</b> মেলানো হয় ক্যাটাগরির “Keywords” দিয়ে — টিউটরের প্রোফাইলের Subject বা Class/Level এর সাথে হুবহু মিললে দেখায়।</div>
 
     <form class="ca-new" id="caNewGroup" autocomplete="off">
-        <b><i class="fas fa-folder-plus" style="color:#1D7FE5;"></i> নতুন গ্রুপ</b>
+        <b><i class="fas fa-folder-plus" style="color:#1A6FD8;"></i> নতুন গ্রুপ</b>
         <input class="ca-in" name="name" maxlength="60" placeholder="যেমন: Skill Development" style="flex:1 1 240px;" />
         <button class="ca-btn pri" type="submit"><i class="fas fa-plus"></i> গ্রুপ যোগ করুন</button>
     </form>

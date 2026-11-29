@@ -2,6 +2,8 @@
 /**
  * Categories — সব টিউশন ক্যাটাগরি (/Categories) আর একটা ক্যাটাগরির পেজ (/Categories/Details/{slug})
  */
+require_once APP_ROOT . '/app/core/tutor_filters.php';
+
 class CategoriesController extends Controller
 {
     public function Index(): void

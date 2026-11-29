@@ -17,7 +17,7 @@ $total = array_sum(array_map(fn($g) => count($g->Categories), $groups));
     .ct-head h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(26px, 3.2vw, 36px); font-weight: 700; color: #08224A; }
     .ct-head p { margin: 6px 0 0; color: #64748B; font-size: 15px; }
     .ct-search { position: relative; width: 320px; max-width: 100%; }
-    .ct-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
+    .ct-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #6B7280; }
     .ct-search input { width: 100%; height: 46px; border: 1px solid #DCE5EF; border-radius: 12px; background: #fff; padding: 0 14px 0 42px; font-size: 15px; outline: none; font-family: inherit; color: #08224A; }
     .ct-search input:focus { border-color: #02B8F5; box-shadow: 0 0 0 3px rgba(2,184,245,.12); }
     .ct-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6px; }
@@ -51,9 +51,11 @@ $total = array_sum(array_map(fn($g) => count($g->Categories), $groups));
             <div class="ct-empty"><i class="fas fa-layer-group fa-2x" style="color:#B9D6E6;"></i><p style="margin:10px 0 0;">এখনো কোনো ক্যাটাগরি যোগ করা হয়নি।</p></div>
         <?php else: ?>
             <nav class="ct-chips" aria-label="Category groups">
+                <?php foreach (tf_curriculum_groups() as $cg): ?><a href="#grp-<?= e($cg['id']) ?>"><?= e($cg['name']) ?></a><?php endforeach; ?>
                 <?php foreach ($groups as $g): ?><a href="#grp-<?= (int)$g->Id ?>"><?= e($g->Name) ?></a><?php endforeach; ?>
             </nav>
 
+            <?php partial('Categories/_Curricula'); ?>
             <?php foreach ($groups as $g): ?>
                 <section class="ct-group" id="grp-<?= (int)$g->Id ?>">
                     <h2><?= e($g->Name) ?></h2>

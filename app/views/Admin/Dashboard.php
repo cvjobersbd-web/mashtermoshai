@@ -250,7 +250,7 @@ $ViewBag->PendingCount = $pendingTeacherCount;
     .susp-chips label { cursor: pointer; margin: 0; }
     .susp-chips input { position: absolute; opacity: 0; pointer-events: none; }
     .susp-chips span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 20px; border: 1.5px solid #DCECF5; background: #fff; font-size: 13.5px; font-weight: 600; color: #334155; transition: all .15s; }
-    .susp-chips input:checked + span { background: #02B8F5; border-color: #02B8F5; color: #fff; }
+    .susp-chips input:checked + span { background: #02B8F5; border-color: #02B8F5; color: #08224A; }
     .susp-chips .perm input:checked + span { background: #e74c3c; border-color: #e74c3c; }
     .susp-chips input:focus-visible + span { outline: 2px solid #08224A; outline-offset: 2px; }
     .susp-summary { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #FFF5F4; border: 1px solid #F5C6C0; color: #8B1E15; font-size: 13px; }

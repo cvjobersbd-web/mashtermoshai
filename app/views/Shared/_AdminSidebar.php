@@ -93,7 +93,7 @@ try {
         }
 
         .admin-sidebar-brand small {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 12px;
         }
 
@@ -187,7 +187,7 @@ try {
             display: flex; align-items: center; justify-content: center; border: 2px solid #F5FBFF;
         }
         .admin-mbar-title { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-        .admin-mbar-title small { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #028EA5; }
+        .admin-mbar-title small { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #03758A; }
         .admin-mbar-title strong { font-size: 15px; color: #08224A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* সাইডবার → বাম দিক থেকে ড্রয়ার */
@@ -280,7 +280,7 @@ try {
         .admin-cards-table td:last-child { border-bottom: none !important; }
         .admin-cards-table td::before {
             content: attr(data-label); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
-            color: #7A8CA0; text-align: left; flex-shrink: 0;
+            color: #5E6B7D; text-align: left; flex-shrink: 0;
         }
         .admin-cards-table td.td-actions { justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding-top: 10px !important; }
         .admin-cards-table td.td-actions::before { display: none; }
@@ -320,7 +320,7 @@ try {
         'UserOverview' => 'User Overview', 'StudentOverview' => 'Student Overview', 'TuitionPosts' => 'Tuition Posts', 'AddTuitionPost' => 'Add Tuition Post',
         'EditTuitionPost' => 'Edit Tuition Post', 'TuitionApplications' => 'Tuition Applications', 'TutorRequests' => 'Tutor Requests',
         'ManageNotices' => 'News & Announcements', 'AddNotice' => 'Add Notice', 'EditNotice' => 'Edit Notice', 'Settings' => 'Settings',
-        'Reviews' => 'Reviews', 'Packages' => 'Packages', 'Coupons' => 'Coupons', 'CouponUsers' => 'Coupons', 'Payments' => 'Payments', 'PaymentMethods' => 'Payment Methods', 'Referrals' => 'Referrals', 'ReferralUser' => 'Referrals', 'Withdrawals' => 'Withdraw', 'Courses' => 'Courses', 'CourseView' => 'Course Details', 'LiveSettings' => 'Live Class Server', 'DeleteUsers' => 'Delete User', 'References' => 'Reference / Agency', 'Partners' => 'Agency Link & Code', 'Partner' => 'Agency Link & Code', 'MetaPixel' => 'Meta Pixel', 'Subscriptions' => 'Subscriptions', 'Devices' => 'Devices',
+        'Reviews' => 'Reviews', 'Packages' => 'Packages', 'Coupons' => 'Coupons', 'CouponUsers' => 'Coupons', 'Payments' => 'Payments', 'PaymentMethods' => 'Payment Methods', 'Referrals' => 'Referrals', 'ReferralUser' => 'Referrals', 'Withdrawals' => 'Withdraw', 'Refunds' => 'Refund Requests', 'Courses' => 'Courses', 'CourseView' => 'Course Details', 'LiveSettings' => 'Live Class Server', 'DeleteUsers' => 'Delete User', 'References' => 'Reference / Agency', 'Partners' => 'Agency Link & Code', 'Partner' => 'Agency Link & Code', 'MetaPixel' => 'Meta Pixel', 'Games' => 'Games', 'Subscriptions' => 'Subscriptions', 'Devices' => 'Devices', 'ChatFree' => 'ফ্রি চ্যাট ও ক্লাস',
         'Categories' => 'Categories', 'EditCategory' => 'Edit Category', 'EduFeed' => 'Educational Feed', 'ProfilePosts' => 'Profile Posts', 'PublicPosts' => 'পড়াতে চাই ও সার্কুলার পোস্ট', 'PackageDetails' => 'Package Details', 'UserRoles' => 'User Role', 'Settings' => 'Settings', 'Admins' => 'Admins', 'ActivityLog' => 'Activity Log',
     ];
     $adminPageTitle = $adminPages[$currentAction] ?? 'Admin';
@@ -396,6 +396,13 @@ try {
             <a href="/Admin/LivePayments" class="<?= $currentAction === 'LivePayments' ? 'active' : '' ?>">
                 <i class="fas fa-tower-broadcast"></i> Live Class Payment Requests
                 <?php if ($payPend['Live'] > 0): ?><span class="badge-sidebar warning"><?= (int)$payPend['Live'] ?></span><?php endif; ?>
+            </a>
+        </li>
+        <?php $rfPend = 0; try { $rfPend = db()->CountPendingRefunds(); } catch (Throwable $e) { } ?>
+        <li>
+            <a href="/Admin/Refunds" class="<?= $currentAction === 'Refunds' ? 'active' : '' ?>">
+                <i class="fas fa-rotate-left"></i> Refund Requests
+                <?php if ($rfPend > 0): ?><span class="badge-sidebar warning"><?= (int)$rfPend ?></span><?php endif; ?>
             </a>
         </li>
         <?php endif; ?>
@@ -506,6 +513,13 @@ try {
             </a>
         </li>
         <?php endif; ?>
+        <?php if (admin_can(admin_action_rule('ChatFree'))): ?>
+        <li>
+            <a href="/Admin/ChatFree" class="<?= $currentAction === 'ChatFree' ? 'active' : '' ?>">
+                <i class="fas fa-handshake"></i> ফ্রি চ্যাট ও ক্লাস
+            </a>
+        </li>
+        <?php endif; ?>
         <?php if (admin_can(admin_action_rule('Subscriptions'))): ?>
         <li>
             <a href="/Admin/Subscriptions" class="<?= $currentAction === 'Subscriptions' ? 'active' : '' ?>">
@@ -567,6 +581,13 @@ try {
             </a>
         </li>
         <?php endif; ?>
+        <?php if (admin_can(admin_action_rule('Games'))): ?>
+        <li>
+            <a href="/Admin/Games" class="<?= $currentAction === 'Games' ? 'active' : '' ?>">
+                <i class="fas fa-gamepad"></i> Games<?php if (!games_enabled()): ?> <span class="badge-sidebar warning">OFF</span><?php endif; ?>
+            </a>
+        </li>
+        <?php endif; ?>
         <?php if (admin_can(admin_action_rule('MetaPixel'))): ?>
         <li>
             <a href="/Admin/MetaPixel" class="<?= $currentAction === 'MetaPixel' ? 'active' : '' ?>">
@@ -603,6 +624,11 @@ try {
         </li>
         <?php endif; ?>
         <?php if (admin_is_super()): ?>
+        <li>
+            <a href="/Chat" title="যেকোনো ইউজারের সাথে চ্যাট আর লাইভ ক্লাস (প্র্যাকটিস) — শুধু Super Admin">
+                <i class="fas fa-video"></i> চ্যাট ও লাইভ ক্লাস
+            </a>
+        </li>
         <li>
             <a href="/Admin/Admins" class="<?= $currentAction === 'Admins' ? 'active' : '' ?>">
                 <i class="fas fa-user-shield"></i> Admins
