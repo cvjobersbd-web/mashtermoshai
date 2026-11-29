@@ -113,21 +113,22 @@ $hbLogged = session_get('UserName') !== null;
 $hbTeachHref = !$hbLogged ? '/Account/Register' : (session_get('UserRole') === 'Teacher' ? '/Teacher/TeacherDashboard' : '/Teacher/RequestForm');
 $hbSlides = [
     // শেষের দুটো সংখ্যা: বাটনের জায়গা (ছবির 1600×710 মাপে বাঁ / উপর থেকে px)
-    ['/uploads/hero/hero-student', '/Tutors', 138, 530, t('আপনার পছন্দের টিউটর, আপনার শর্তে — বিষয়, ক্লাস, এলাকা আর বাজেট দিয়ে খুঁজে নিন যাচাই করা টিউটর।', 'Your preferred tutor, on your terms — find verified tutors by subject, class, area and budget.')],
-    ['/uploads/hero/hero-teacher', $hbTeachHref, 178, 498, t('পড়াতে চান? আপনার প্রোফাইল তৈরি করুন — টিউশনের সুযোগ পান, নিজের শিক্ষার্থী, ক্লাস ও পেমেন্ট ম্যানেজ করুন।', 'Want to teach? Create your profile — get tuition opportunities and manage your students, classes and payments.')],
+    ['/uploads/hero/hero-student', '/Tutors', 138, 530, '#e7f6fc,#d7f6fe,#daf7fd,#cff4fe,#cbf4fd', t('আপনার পছন্দের টিউটর, আপনার শর্তে — বিষয়, ক্লাস, এলাকা আর বাজেট দিয়ে খুঁজে নিন যাচাই করা টিউটর।', 'Your preferred tutor, on your terms — find verified tutors by subject, class, area and budget.')],
+    ['/uploads/hero/hero-teacher', $hbTeachHref, 178, 498, '#e9f8ff,#e0f5fe,#d9f5fe,#d6f4ff,#d7f5ff', t('পড়াতে চান? আপনার প্রোফাইল তৈরি করুন — টিউশনের সুযোগ পান, নিজের শিক্ষার্থী, ক্লাস ও পেমেন্ট ম্যানেজ করুন।', 'Want to teach? Create your profile — get tuition opportunities and manage your students, classes and payments.')],
 ];
 ?>
 <style>
-    /* ব্যানার পুরো চওড়া জুড়ে; বড় স্ক্রিনে উচ্চতা সীমিত (উপর-নিচ একটু কাটে, লেখা আর মানুষ পুরো থাকে) */
-    .hb { position: relative; width: 100%; background: #EAF6FC; overflow: hidden; container-type: inline-size; }
-    .hb-track { position: relative; width: 100%; aspect-ratio: 1600 / 710; max-height: min(660px, 74vh); }
+    /* ব্যানার পুরো চওড়া জুড়ে, উচ্চতা সর্বোচ্চ ৬৬০px; ছবি কখনো কাটে না — পুরোটা ডান দিকে বসে,
+       বাঁয়ের বাড়তি জায়গা ছবির বাঁ কিনারার রঙেই ভরা থাকে (তাই ফাঁকা লাগে না, জোড়াও বোঝা যায় না) */
+    .hb { position: relative; width: 100%; background: #EAF6FC; overflow: hidden; }
+    .hb-track { position: relative; width: 100%; aspect-ratio: 1600 / 710; max-height: min(660px, 74vh); container-type: size; }
     .hb-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
     .hb-slide.on { opacity: 1; visibility: visible; transition: opacity .8s ease, visibility 0s; }
     .hb-slide .hb-img { position: absolute; inset: 0; display: block; }
-    .hb-slide img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+    .hb-slide img { width: 100%; height: 100%; object-fit: contain; object-position: right center; display: block; }
     /* ছবির লেখার নিচে "Find a Tutor" বাটন — জায়গা ছবির মাপের % এ, তাই সব স্ক্রিনে একই জায়গায় থাকে */
-    .hb-cta { position: absolute; z-index: 1; left: var(--x); top: calc(var(--yq) - (44.375cqw - 100%) * .22); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
-        padding: .75em 1.5em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(9px, 1.25cqw, 21px); text-decoration: none;
+    .hb-cta { position: absolute; z-index: 1; left: calc(100cqw - 225.352cqh * (1 - var(--bx))); top: calc(var(--by) * 100cqh); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
+        padding: .75em 1.5em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(9px, 2.82cqh, 21px); text-decoration: none;
         box-shadow: 0 6px 16px rgba(8,34,74,.16); transition: background .2s ease, box-shadow .2s ease; }
     .hb-cta:hover { background: #00B5E0; box-shadow: 0 8px 20px rgba(8,34,74,.2); }
     .hb-dots { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
@@ -141,9 +142,9 @@ $hbSlides = [
 <section class="hb" aria-roledescription="carousel" aria-label="<?= e($hxTitle) ?>">
     <h1 class="sr-only"><?= e($hxTitle) ?></h1>
     <div class="hb-track">
-        <?php foreach ($hbSlides as $i => [$img, $href, $bx, $by, $alt]): ?>
+        <?php foreach ($hbSlides as $i => [$img, $href, $bx, $by, $edge, $alt]): ?>
             <div class="hb-slide<?= $i === 0 ? ' on' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= ($i + 1) . ' / ' . count($hbSlides) ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?>
-                style="--x:<?= round($bx / 16, 2) ?>%;--yq:<?= round($by / 16, 3) ?>cqw;">
+                style="--bx:<?= round($bx / 1600, 4) ?>;--by:<?= round($by / 710, 4) ?>;background:linear-gradient(180deg,<?= e($edge) ?>);">
                 <a class="hb-img" href="<?= e($href) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>>
                     <img src="<?= $img ?>.webp" srcset="<?= $img ?>-900.webp 900w, <?= $img ?>.webp 1600w" sizes="100vw" width="1600" height="710" alt="<?= e($alt) ?>"<?= $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> />
                 </a>
