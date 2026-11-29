@@ -1701,7 +1701,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             <a href="/Tutors" class="<?= $bnOn(['/Tutors', '/FindTutor']) ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর', 'Tutors') ?></span></a>
             <a href="/Tuition/Circular" class="<?= $bnOn(['/Tuition']) ?>"><i class="fas fa-clipboard-list"></i><span><?= t('সার্কুলার', 'Circular') ?></span></a>
             <?php if (!empty($mLoggedIn)): ?>
-                <a href="#" id="bnBell" role="button"><i class="fas fa-bell"></i><span><?= t('নোটিফিকেশন', 'Alerts') ?></span><em class="bn-badge" id="bnBadge"></em></a>
+                <a href="/Package" class="<?= $bnOn(['/Package']) ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
                 <a href="<?= e($bnDash) ?>" class="<?= $bnOn(['/User', '/Teacher', '/Profile']) ?>"><b class="bn-me"><?= e(initials((string)($mName ?? ''), 'U')) ?><?php if (!is_blank($mImg ?? '')): ?><img src="<?= e($mImg) ?>" alt="" onerror="this.remove()" /><?php endif; ?></b><span><?= t('আমার পেজ', 'Me') ?></span></a>
             <?php else: ?>
                 <a href="/Package" class="<?= $bnOn(['/Package']) ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
@@ -1712,7 +1712,11 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .bnav { display: none; }
             @media (max-width: 1023px) {
                 .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1045; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-                    background: #fff; border-top: 1px solid #E5ECF3; box-shadow: 0 -4px 18px rgba(8,34,74,.07); }
+                    background: #fff; border-top: 1px solid #E5ECF3; box-shadow: 0 -4px 18px rgba(8,34,74,.07);
+                    transition: transform .32s cubic-bezier(.22,1,.36,1); will-change: transform; }
+                /* নিচের দিকে স্ক্রল করলে বার নেমে লুকায়, উপরের দিকে স্ক্রল করলে আবার আসে */
+                .bnav.bn-off { transform: translateY(105%); }
+                body:has(.bnav) .exp-bar, body:has(.bnav) .chat-fab { transition: bottom .32s cubic-bezier(.22,1,.36,1); }
                 .bnav a { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748B; text-decoration: none; font-size: 11.5px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
                 .bnav a i { font-size: 20px; }
                 .bnav a span { line-height: 1; white-space: nowrap; }
@@ -1739,10 +1743,27 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 body:has(.bnav) .exp-bar { bottom: calc(60px + env(safe-area-inset-bottom)); }
                 body:has(.bnav) .chat-fab:not(.moved) { bottom: 74px; }
                 body:has(.bnav):has(.exp-bar) .chat-fab:not(.moved) { bottom: 150px; }
+                body:has(.bnav.bn-off) .exp-bar { bottom: 0; }
+                body:has(.bnav.bn-off) .chat-fab:not(.moved) { bottom: 14px; }
+                body:has(.bnav.bn-off):has(.exp-bar) .chat-fab:not(.moved) { bottom: 96px; }
             }
         </style>
         <script>
             (function () {
+                // ===== স্ক্রল: নিচে নামলে বার লুকায়, উপরে উঠলে ফিরে আসে (একদম উপরে / নিচে পৌঁছালে সবসময় দেখায়) =====
+                (function () {
+                    var bar = document.getElementById('bNav'); if (!bar) return;
+                    var last = window.scrollY, ticking = false;
+                    var upd = function () {
+                        var y = window.scrollY, d = y - last, atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+                        if (y < 60 || atEnd) bar.classList.remove('bn-off');
+                        else if (d > 6) bar.classList.add('bn-off');
+                        else if (d < -6) bar.classList.remove('bn-off');
+                        if (Math.abs(d) > 6 || y < 60) last = y;
+                        ticking = false;
+                    };
+                    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+                })();
                 // ===== তরল হাইলাইট: চাপা বাটনে গড়িয়ে যায় (সামনের দিক আগে, পেছনের দিক পরে) — শুধু transform, তাই মসৃণ =====
                 var nav = document.getElementById('bNav'), pill = document.getElementById('bnPill'), drop = document.getElementById('bnDrop');
                 if (nav && pill) {
