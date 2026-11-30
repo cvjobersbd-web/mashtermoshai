@@ -17,7 +17,7 @@ $total = array_sum(array_map(fn($g) => count($g->Categories), $groups));
     .ct-head h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(26px, 3.2vw, 36px); font-weight: 700; color: #08224A; }
     .ct-head p { margin: 6px 0 0; color: #64748B; font-size: 15px; }
     .ct-search { position: relative; width: 320px; max-width: 100%; }
-    .ct-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; }
+    .ct-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #6B7280; }
     .ct-search input { width: 100%; height: 46px; border: 1px solid #DCE5EF; border-radius: 12px; background: #fff; padding: 0 14px 0 42px; font-size: 15px; outline: none; font-family: inherit; color: #08224A; }
     .ct-search input:focus { border-color: #02B8F5; box-shadow: 0 0 0 3px rgba(2,184,245,.12); }
     .ct-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6px; }

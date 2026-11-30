@@ -32,8 +32,8 @@ $prev = $lessons[$idx - 1] ?? null; $next = $lessons[$idx + 1] ?? null;
     .cl-li:hover { background: #F1F5F9; color: #0F172A; }
     .cl-li.on { background: #E0F2FE; border-color: #BAE6FD; color: #0B1F44; font-weight: 700; }
     .cl-li .ic { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #F1F5F9; color: #64748B; font-size: 12px; }
-    .cl-li .ic.done { background: #DCFCE7; color: #16A34A; } .cl-li .ic.live { background: #FEE2E2; color: #DC2626; } .cl-li .ic.lock { color: #94A3B8; }
-    .cl-li .tx { flex: 1; min-width: 0; } .cl-li .tx small { display: block; color: #94A3B8; font-size: 11.5px; font-weight: 500; }
+    .cl-li .ic.done { background: #DCFCE7; color: #16A34A; } .cl-li .ic.live { background: #FEE2E2; color: #DC2626; } .cl-li .ic.lock { color: #6B7280; }
+    .cl-li .tx { flex: 1; min-width: 0; } .cl-li .tx small { display: block; color: #6B7280; font-size: 11.5px; font-weight: 500; }
     .cl-pg .r { display: flex; justify-content: space-between; font-size: 13.5px; color: #475569; margin-top: 8px; } .cl-pg .r b { color: #0F172A; }
     .cl-cert { background: linear-gradient(135deg, #FEF3C7, #FDE68A); border: 1px solid #FCD34D; border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 18px; }
     .cl-cert i { font-size: 34px; color: #B45309; } .cl-cert b { display: block; font-size: 16px; color: #78350F; margin: 6px 0 10px; }
@@ -163,7 +163,7 @@ $prev = $lessons[$idx - 1] ?? null; $next = $lessons[$idx + 1] ?? null;
                     <div class="r"><span><i class="fas fa-paperclip"></i> অ্যাসাইনমেন্ট</span><b data-pg="assignments"><?= $pg['assignments'][0] ?>/<?= $pg['assignments'][1] ?></b></div>
                     <div class="r"><span><i class="fas fa-list-check"></i> কুইজ (পাস)</span><b data-pg="quizzes"><?= $pg['quizzes'][0] ?>/<?= $pg['quizzes'][1] ?></b></div>
                     <?php if ($pg['marks'][1] > 0): ?><div class="r"><span><i class="fas fa-star"></i> অ্যাসাইনমেন্টের নম্বর</span><b><?= $pg['marks'][0] ?>/<?= $pg['marks'][1] ?></b></div><?php endif; ?>
-                    <?php if ($cert === ''): ?><p style="font-size:12.5px;color:#94A3B8;margin:10px 0 0;">সব ক্লাস শেষ, সব অ্যাসাইনমেন্ট জমা আর সব কুইজে পাস করলে নিজে থেকেই সার্টিফিকেট পাবেন।</p><?php endif; ?>
+                    <?php if ($cert === ''): ?><p style="font-size:12.5px;color:#6B7280;margin:10px 0 0;">সব ক্লাস শেষ, সব অ্যাসাইনমেন্ট জমা আর সব কুইজে পাস করলে নিজে থেকেই সার্টিফিকেট পাবেন।</p><?php endif; ?>
                 </div>
                 <?php endif; ?>
                 <div class="cx-card">

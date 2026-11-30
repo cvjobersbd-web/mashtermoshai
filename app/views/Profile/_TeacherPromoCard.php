@@ -23,7 +23,7 @@ $ext = preg_match('#^https?://#i', $href);
     .tpc-btn { position: relative; z-index: 1; margin-top: auto; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         height: 42px; padding: 0 16px; border-radius: 11px; background: #1D63E0; color: #fff !important; font-size: 14px; font-weight: 700; text-decoration: none;
         box-shadow: 0 6px 16px rgba(29,99,224,.28); transition: background .15s, transform .15s; }
-    .tpc-btn:hover { background: #1853BF; transform: translateY(-1px); }
+    .tpc-btn:hover { background: #1853BF;  }
 </style>
 <div class="tpc">
     <h5>আরও বেশি শিক্ষার্থীর কাছে পৌঁছান</h5>

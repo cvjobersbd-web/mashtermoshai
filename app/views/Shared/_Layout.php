@@ -610,13 +610,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
 
                 .notif-content .notif-time {
                     font-size: 11px;
-                    color: #7A8CA0;
+                    color: #5E6B7D;
                 }
 
             .notif-empty {
                 text-align: center;
                 padding: 40px 20px;
-                color: #7A8CA0;
+                color: #5E6B7D;
             }
 
                 .notif-empty i {
@@ -675,6 +675,15 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
 
             /* ===== মোবাইলে দ্রুত আর মসৃণ: পেজ বদলের ভারী অ্যানিমেশন আর হেডারের blur বন্ধ (কম দামি ফোনে এগুলোই ল্যাগ করে) ===== */
             html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+            /* ===== ব্রাউজারের নিজের অংশগুলোও সাইটের রঙে (Impeccable: browser surfaces) ===== */
+            ::selection { background: #BDEFFF; color: #08224A; }
+            input, textarea { caret-color: #0277B6; }
+            ::placeholder { color: #6B7280; opacity: 1; }
+            :focus-visible { outline: 2px solid #0277B6; outline-offset: 2px; }
+            h1, h2, h3 { text-wrap: balance; }
+            p { text-wrap: pretty; }
+            html { scrollbar-color: #B6C6D6 transparent; }
             @media (max-width: 1023px) {
                 @view-transition { navigation: none; }
                 html.no-vt main { animation: none !important; transition: none !important; }
@@ -740,8 +749,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             }
 
                 .btn-primary-custom:hover,
-                a.rounded-full[style*="background-color"]:hover {
-                    transform: translateY(-1px);
+                a.rounded-full[style*="background-color"]:hover { 
                     box-shadow: 0 6px 16px rgba(2,184,245, 0.22);
                 }
 
@@ -851,6 +859,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .site-header .brand-sep { width: 1.5px; height: 34px; background: #94A3B8; opacity: .55; margin: 0 16px 0 14px; flex-shrink: 0; }
             .site-header .brand-word { font-family: var(--font-heading); font-size: 20px; font-weight: 700; color: #0B1F44; letter-spacing: .1px; white-space: nowrap; }
             @media (max-width: 1679px) and (min-width: 1280px) { .site-header .brand-sep, .site-header .brand-word { display: none; } }
+            /* জায়গা না ধরলে (যেমন ইংরেজিতে বা মেনু বাড়লে) ধাপে ধাপে জায়গা বাঁচায় — JS হেডার মেপে ক্লাস দেয় */
+            @media (min-width: 1680px) { #siteHeader > nav { max-width: 1680px; } }   /* বড় স্ক্রিনে হেডার একটু চওড়া — নামসহ সব এক লাইনে ধরে */
+            .site-header.hd-fit1 .nav-desktop-link { padding-left: 6px; padding-right: 6px; gap: 5px; }
+            .site-header.hd-fit1 .profile-dropdown .dropdown-toggle > span:not(.caret) { max-width: 110px; }
+            .site-header.hd-fit2 .brand-sep, .site-header.hd-fit2 .brand-word { display: none; }
+            .site-header.hd-fit3 .nav-desktop-link { padding-left: 4px; padding-right: 4px; font-size: 12.5px; }
+            .site-header.hd-fit3 .nav-desktop-link i { display: none; }
             @media (max-width: 420px) { .site-header .brand-sep { margin: 0 10px; height: 28px; } .site-header .brand-word { font-size: 16px; } }
             @media (max-width: 359px) { .site-header .brand-sep, .site-header .brand-word { display: none; } }
             /* লগইন থাকলে মোবাইলে Messages + Bell + মেনু বাটনের জায়গা লাগে — তখন শুধু লোগো */
@@ -858,13 +873,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .site-header .nav-desktop-link { color: #0B1F44 !important; opacity: 1; font-weight: 600; border-radius: 9px; }
             .site-header .nav-desktop-link i { color: #0B1F44; }
             .site-header .nav-desktop-link:hover { background: none; color: #00A8D6 !important; }
-            .site-header .nav-desktop-link:hover i { color: #00A8D6; }
+            .site-header .nav-desktop-link:hover i { color: #0277B6; }
             /* ✅ যে পেজে আছেন — বক্স নয়, #00CFFF আন্ডারলাইন */
             .site-header .nav-desktop-link.active, .site-header .nav-desktop-link.active:hover { background: none; box-shadow: none; color: #0B1F44 !important; font-weight: 700; }
-            .site-header .nav-desktop-link.active i { color: #00CFFF; }
+            .site-header .nav-desktop-link.active i { color: #0277B6; }
             .site-header .nav-desktop-link.active::after { display: block; background: #00CFFF; height: 3px; bottom: 0; }
             .site-header .notification-bell { color: #0B1F44; }
-            .site-header .notification-bell:hover { color: #1677E5; }
+            .site-header .notification-bell:hover { color: #1769CF; }
             .site-header .profile-dropdown .nav-av { border-color: #CFE0F2; }
             .site-header .m-burger { background: rgba(11,31,68,.06); }
             .site-header .m-burger:hover { background: rgba(11,31,68,.11); }
@@ -907,19 +922,18 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .nav-dd-menu a { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: #0B1F44; }
             .nav-dd-menu a:hover, .nav-dd-menu a.on { background: #E6F9FF; }
             .nav-dd-menu a > i { width: 34px; height: 34px; border-radius: 9px; background: #E6F9FF; color: #00A8D6; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-            .nav-dd-menu a:hover > i, .nav-dd-menu a.on > i { background: #00CFFF; color: #fff; }
+            .nav-dd-menu a:hover > i, .nav-dd-menu a.on > i { background: #00CFFF; color: #08224A; }
             .nav-dd-menu b { display: block; font-size: 14px; font-weight: 700; }
             .nav-dd-menu small { display: block; font-size: 12px; color: #64748B; margin-top: 1px; white-space: normal; }
             /* ===== নেভবারের চলমান আন্ডারলাইন — মাউস যেদিকে যায়, বাতাসের মতো আলতো করে সেদিকে সরে; মাউস সরালে আবার বর্তমান পেজে ফিরে আসে ===== */
             #navLinks { position: relative; }
             .nav-ink { position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 3px; background: #00CFFF; pointer-events: none; opacity: 0; z-index: 1;
-                box-shadow: 0 2px 10px rgba(0,207,255,.45); will-change: transform, width;
-                transition: transform .6s cubic-bezier(.25,1.2,.45,1), width .6s cubic-bezier(.25,1.2,.45,1), opacity .35s ease; }
+                transition: transform .45s cubic-bezier(.22,1,.36,1), width .45s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
             #navLinks.ink-on .nav-ink { opacity: 1; }
             /* JS চালু থাকলে স্থির আন্ডারলাইন লুকায় — চলমানটাই দেখায়; অন্য মেনুতে গেলে বর্তমান পেজে হালকা একটা দাগ থাকে */
             .site-header #navLinks.ink-ready .nav-desktop-link.active::after { opacity: 0; transition: opacity .35s ease; }
             .site-header #navLinks.ink-ready.ink-away .nav-desktop-link.active::after { opacity: .28; }
-            .site-header #navLinks.ink-ready .nav-desktop-link.ink-hover { color: #00A8D6 !important; }
+            .site-header #navLinks.ink-ready .nav-desktop-link.ink-hover { color: #0277B6 !important; }
             @media (prefers-reduced-motion: reduce) { .nav-ink { transition: opacity .2s; } }
             .footer-brand-logo-box img { height: 104px; max-width: 340px; }
             /* ফুটার: লোগো, তার নিচে সাইটের নাম + ট্যাগলাইন (ফোনে মাঝখানে, বড় স্ক্রিনে বাম দিকে) */
@@ -1008,7 +1022,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             }
             .m-avatar {
                 width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-                background: var(--primary-color); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+                background: var(--primary-color); color: #08224A; font-weight: 700; display: flex; align-items: center; justify-content: center;
                 border: 2px solid rgba(255,255,255,0.6);
             }
             .m-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -1027,7 +1041,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .m-nav a i { width: 20px; text-align: center; font-size: 15px; opacity: .85; flex-shrink: 0; }
             .m-nav a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .m-nav a:hover { background: rgba(255,255,255,0.08); padding-left: 16px; color: #fff; }
-            .m-nav a.active { background: var(--primary-color); color: #fff; box-shadow: 0 6px 16px rgba(2,184,245,0.3); }
+            .m-nav a.active { background: var(--primary-color); color: #08224A; box-shadow: 0 6px 16px rgba(2,184,245,0.3); }
             .m-nav a.active i { opacity: 1; }
             .m-badge { margin-left: auto; font-style: normal; background: #e74c3c; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px; }
 
@@ -1047,9 +1061,10 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             }
             .m-logout { background: rgba(231,76,60,0.12); color: #ff8a7a; border: 1px solid rgba(231,76,60,0.35); }
             .m-logout:hover { background: rgba(231,76,60,0.22); }
-            .m-cta { background: var(--primary-color); color: #fff; border: none; }
+            .m-cta { background: var(--primary-color); color: #08224A; border: none; }
             .m-cta:hover { background: var(--button-hover); color: #fff; }
-            .m-cta.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.35); }
+            .m-cta.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+            .m-cta.ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
             /* ছোট ফোনে ৫০% চওড়ায় সব যেন সুন্দরভাবে ধরে */
             @media (max-width: 520px) {
@@ -1089,7 +1104,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
         .footer-social-link { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
             background: rgba(255,255,255,0.08); color: var(--footer-muted); font-size: 15px; text-decoration: none;
             transition: background .2s, color .2s, transform .2s; }
-        .footer-social-link:hover { background: #fff; color: var(--brand); transform: translateY(-2px); }
+        .footer-social-link:hover { background: #fff; color: var(--brand);  }
         @media (max-width: 640px) { .footer-social { justify-content: center; width: 100%; } }
         /* ফুটারের লিংক কলাম */
         .footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 30px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,0.15); }
@@ -1412,7 +1427,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                         </div>
                     <?php else: ?>
                         <div class="hidden xl:flex items-center gap-2">
-                            <a href="/Account/Login" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-semibold text-white text-sm transition hover:opacity-90" style="background-color:var(--primary-color);">
+                            <a href="/Account/Login" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-semibold text-sm transition hover:opacity-90" style="background-color:var(--primary-color);color:#08224A;">
                                 <i class="fas fa-sign-in-alt"></i> <?= t('লগইন', 'Login') ?>
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0-4 4m4-4H3" />
@@ -1686,7 +1701,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             <a href="/Tutors" class="<?= $bnOn(['/Tutors', '/FindTutor']) ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর', 'Tutors') ?></span></a>
             <a href="/Tuition/Circular" class="<?= $bnOn(['/Tuition']) ?>"><i class="fas fa-clipboard-list"></i><span><?= t('সার্কুলার', 'Circular') ?></span></a>
             <?php if (!empty($mLoggedIn)): ?>
-                <a href="#" id="bnBell" role="button"><i class="fas fa-bell"></i><span><?= t('নোটিফিকেশন', 'Alerts') ?></span><em class="bn-badge" id="bnBadge"></em></a>
+                <a href="/Package" class="<?= $bnOn(['/Package']) ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
                 <a href="<?= e($bnDash) ?>" class="<?= $bnOn(['/User', '/Teacher', '/Profile']) ?>"><b class="bn-me"><?= e(initials((string)($mName ?? ''), 'U')) ?><?php if (!is_blank($mImg ?? '')): ?><img src="<?= e($mImg) ?>" alt="" onerror="this.remove()" /><?php endif; ?></b><span><?= t('আমার পেজ', 'Me') ?></span></a>
             <?php else: ?>
                 <a href="/Package" class="<?= $bnOn(['/Package']) ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
@@ -1697,19 +1712,23 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
             .bnav { display: none; }
             @media (max-width: 1023px) {
                 .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 1045; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-                    background: #fff; border-top: 1px solid #E5ECF3; box-shadow: 0 -4px 18px rgba(8,34,74,.07); }
-                .bnav a { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748B; text-decoration: none; font-size: 10.5px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+                    background: #fff; border-top: 1px solid #E5ECF3; box-shadow: 0 -4px 18px rgba(8,34,74,.07);
+                    transition: transform .32s cubic-bezier(.22,1,.36,1); will-change: transform; }
+                /* নিচের দিকে স্ক্রল করলে বার নেমে লুকায়, উপরের দিকে স্ক্রল করলে আবার আসে */
+                .bnav.bn-off { transform: translateY(105%); }
+                body:has(.bnav) .exp-bar, body:has(.bnav) .chat-fab { transition: bottom .32s cubic-bezier(.22,1,.36,1); }
+                .bnav a { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748B; text-decoration: none; font-size: 11.5px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
                 .bnav a i { font-size: 20px; }
                 .bnav a span { line-height: 1; white-space: nowrap; }
-                .bnav a.on { color: #00A8D6; }
+                .bnav a.on { color: #0277B6; }
                 /* ===== তরল (liquid) হাইলাইট — চাপা বাটনের দিকে আগে সামনের দিক লম্বা হয়ে যায়, পেছনের দিক পরে টেনে আসে, সাথে ছোট্ট ফোঁটা ===== */
                 .bnav a { z-index: 1; }
                 .bnav a i, .bnav a span, .bnav a .bn-me { transition: color .35s, transform .35s; }
-                .bnav a.on { color: #0284C7; }
+                .bnav a.on { color: #0369A1; }
                 .bnav a.on i { transform: scale(1.08); }
                 /* শুধু transform দিয়ে নড়ে (GPU) — তাই লেআউট / রি-পেইন্ট হয় না, ল্যাগ করে না */
                 .bn-pill { position: absolute; z-index: 0; top: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); left: 0; width: 60px; border-radius: 24px; pointer-events: none; opacity: 0;
-                    background: linear-gradient(135deg, rgba(0,207,255,.20), rgba(2,132,199,.16)); box-shadow: inset 0 0 0 1px rgba(0,207,255,.18);
+                    background: #DDF4FC; box-shadow: inset 0 0 0 1px #BDE7F7;
                     transform-origin: 0 50%; will-change: transform; transition: opacity .2s; }
                 .bn-pill.ready { opacity: 1; }
                 .bn-drop { position: absolute; z-index: 0; top: 50%; left: 0; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; pointer-events: none; opacity: 0;
@@ -1724,10 +1743,27 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 body:has(.bnav) .exp-bar { bottom: calc(60px + env(safe-area-inset-bottom)); }
                 body:has(.bnav) .chat-fab:not(.moved) { bottom: 74px; }
                 body:has(.bnav):has(.exp-bar) .chat-fab:not(.moved) { bottom: 150px; }
+                body:has(.bnav.bn-off) .exp-bar { bottom: 0; }
+                body:has(.bnav.bn-off) .chat-fab:not(.moved) { bottom: 14px; }
+                body:has(.bnav.bn-off):has(.exp-bar) .chat-fab:not(.moved) { bottom: 96px; }
             }
         </style>
         <script>
             (function () {
+                // ===== স্ক্রল: নিচে নামলে বার লুকায়, উপরে উঠলে ফিরে আসে (একদম উপরে / নিচে পৌঁছালে সবসময় দেখায়) =====
+                (function () {
+                    var bar = document.getElementById('bNav'); if (!bar) return;
+                    var last = window.scrollY, ticking = false;
+                    var upd = function () {
+                        var y = window.scrollY, d = y - last, atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 4;
+                        if (y < 60 || atEnd) bar.classList.remove('bn-off');
+                        else if (d > 6) bar.classList.add('bn-off');
+                        else if (d < -6) bar.classList.remove('bn-off');
+                        if (Math.abs(d) > 6 || y < 60) last = y;
+                        ticking = false;
+                    };
+                    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+                })();
                 // ===== তরল হাইলাইট: চাপা বাটনে গড়িয়ে যায় (সামনের দিক আগে, পেছনের দিক পরে) — শুধু transform, তাই মসৃণ =====
                 var nav = document.getElementById('bNav'), pill = document.getElementById('bnPill'), drop = document.getElementById('bnDrop');
                 if (nav && pill) {
@@ -1808,6 +1844,21 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 document.addEventListener('touchstart', function (e) { var a = pick(e); if (a) window.mmPrefetch(a.href); }, { passive: true, capture: true });
                 var tm = null;
                 document.addEventListener('mouseover', function (e) { var a = pick(e); clearTimeout(tm); if (a) tm = setTimeout(function () { window.mmPrefetch(a.href); }, 80); }, { passive: true });
+            })();
+
+            // ===== হেডার এক লাইনে ধরানো: উপচে পড়লে ধাপে ধাপে ছোট করে (নাম / মেনু বাইরে চলে যায় না) =====
+            (function () {
+                var h = document.getElementById('siteHeader'); if (!h) return;
+                var row = h.querySelector('nav > div'); if (!row) return;
+                var fit = function () {
+                    h.classList.remove('hd-fit1', 'hd-fit2', 'hd-fit3');
+                    if (window.innerWidth < 1280) return;   // ছোট স্ক্রিনে মোবাইল মেনু
+                    for (var i = 1; i <= 3 && row.scrollWidth > row.clientWidth + 1; i++) h.classList.add('hd-fit' + i);
+                };
+                fit();
+                window.addEventListener('resize', fit);
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+                window.addEventListener('load', fit);
             })();
 
             // ===== SMOOTH PAGE TRANSITION =====

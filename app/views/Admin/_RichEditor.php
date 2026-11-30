@@ -8,7 +8,7 @@
  * @var array  $colors  রঙের সোয়াচ
  * @var bool   $sizes   সাইজ বদলানো যাবে কিনা
  */
-$colors = $colors ?? ['#1F2937', '#00CFFF', '#1677E5', '#08224A', '#16A34A', '#DC2626', '#F59E0B', '#7C3AED', '#FFFFFF'];
+$colors = $colors ?? ['#1F2937', '#00CFFF', '#1769CF', '#08224A', '#16A34A', '#DC2626', '#F59E0B', '#7C3AED', '#FFFFFF'];
 $sizes = $sizes ?? true;
 ?>
 <?php if (empty($GLOBALS['__rteCss'])): $GLOBALS['__rteCss'] = true; ?>

@@ -52,7 +52,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
         }
 
         .notice-search i {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 16px;
             flex-shrink: 0;
         }
@@ -74,7 +74,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
 
         .notice-search button {
             background: #02B8F5;
-            color: white;
+            color: #08224A;
             border: none;
             padding: 10px 24px;
             border-radius: 9px;
@@ -139,8 +139,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
         flex-direction: column;
     }
 
-        .news-card:hover {
-            transform: translateY(-4px);
+        .news-card:hover { 
             box-shadow: 0 12px 32px rgba(2,184,245,0.12);
             border-color: rgba(2,184,245,0.25);
         }
@@ -176,7 +175,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
 
             .news-card .card-img-placeholder i {
                 font-size: 56px;
-                color: #028EA5;
+                color: #03758A;
                 opacity: 0.35;
             }
 
@@ -196,7 +195,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
 
             .news-card .card-badge.workshop {
                 background: #02B8F5;
-                color: white;
+                color: #08224A;
             }
 
             .news-card .card-badge.course {
@@ -424,7 +423,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
     .ann-empty {
         text-align: center;
         padding: 50px 20px;
-        color: #7A8CA0;
+        color: #5E6B7D;
     }
 
         .ann-empty i {
@@ -463,7 +462,7 @@ $selectedCategory = (string)($ViewBag->SelectedCategory ?? 'all');
         }
 
         .news-empty p {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 14px;
             margin: 0;
         }

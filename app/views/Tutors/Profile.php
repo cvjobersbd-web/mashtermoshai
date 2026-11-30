@@ -62,7 +62,7 @@ if (!$full) $ViewData['Description'] = $t->FullName . ' — Tutor। ' . ($subje
     .tp-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 20px; text-align: left; font-size: 13px; }
     .tp-meta b { display: block; color: #1F2937; font-weight: 700; }
     .tp-meta span { color: #6B7280; word-break: break-word; }
-    .tp-meta .eye { color: #00B5E0; }
+    .tp-meta .eye { color: #0277B6; }
     .tp-about h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #1F2937; }
     .tp-about p { margin: 0 0 16px; font-size: 13.5px; color: #4B5563; line-height: 1.6; white-space: pre-line; }
     .tp-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
@@ -70,7 +70,7 @@ if (!$full) $ViewData['Description'] = $t->FullName . ' — Tutor। ' . ($subje
     .tp-acts { display: flex; gap: 10px; flex-wrap: wrap; }
     .tp-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 8px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid #DCE5EF; background: #fff; color: #1F2937 !important; cursor: pointer; font-family: inherit; }
     .tp-btn:hover { background: #F1F5F9; }
-    .tp-btn.pri { background: #00CFFF; border-color: #00CFFF; color: #fff !important; }
+    .tp-btn.pri { background: #00CFFF; border-color: #00CFFF; color: #08224A !important; }
     .tp-btn.pri:hover { background: #00B5E0; }
     .tp-btn.chat { background: #0B1F44; border-color: #0B1F44; color: #fff !important; }
     .tp-btn.chat:hover { background: #13305F; }
@@ -80,7 +80,7 @@ if (!$full) $ViewData['Description'] = $t->FullName . ' — Tutor। ' . ($subje
     .tp-rows > div { color: #374151; padding-top: 3px; }
     .tp-rows .gap { grid-column: 1 / -1; height: 8px; }
     .tp-chip { display: inline-block; border: 1px solid #00CFFF; color: #0F172A; border-radius: 999px; padding: 3px 12px; font-size: 12.5px; margin: 0 6px 6px 0; background: #fff; }
-    .tp-na { color: #9CA3AF; }
+    .tp-na { color: #6B7280; }
     .tp-sub { font-size: 12.5px; color: #6B7280; margin: -8px 0 10px; }
     .tp-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .tp-tbl th { background: #2B2F36; color: #fff; text-align: left; padding: 11px 12px; font-weight: 600; white-space: nowrap; }
@@ -119,7 +119,7 @@ if (!$full) $ViewData['Description'] = $t->FullName . ' — Tutor। ' . ($subje
     .tp-r .av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #08224A, #0A5A86); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; flex-shrink: 0; }
     .tp-r .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .tp-r b { font-size: 14px; color: #1F2937; }
-    .tp-r small { color: #9CA3AF; font-size: 12px; margin-left: 6px; }
+    .tp-r small { color: #6B7280; font-size: 12px; margin-left: 6px; }
     .tp-r p { margin: 4px 0 0; font-size: 13.5px; color: #4B5563; white-space: pre-line; }
     .tp-empty { text-align: center; font-weight: 700; color: #1F2937; margin: 26px 0 6px; }
     .tp-hire { text-align: center; }
@@ -136,7 +136,7 @@ if (!$full) $ViewData['Description'] = $t->FullName . ' — Tutor। ' . ($subje
     .tp-dlg textarea:focus { border-color: #00CFFF; }
     .tp-dlg .acts { display: flex; gap: 10px; margin-top: 14px; }
     .tp-dlg .acts button { flex: 1; height: 42px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .tp-dlg .ok { background: #00CFFF; color: #fff; } .tp-dlg .no { background: #F1F5F9; color: #334155; }
+    .tp-dlg .ok { background: #00CFFF; color: #08224A; } .tp-dlg .no { background: #F1F5F9; color: #334155; }
     .tp-dlg .err { color: #DC2626; font-size: 13px; margin-top: 8px; min-height: 1px; }
     @media (max-width: 860px) {
         .tp-head { grid-template-columns: minmax(0, 1fr); gap: 22px; }

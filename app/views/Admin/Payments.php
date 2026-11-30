@@ -16,7 +16,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     .ap-head a { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 10px; border: 1.5px solid #DCECF5; background: #fff; color: #08224A; font-weight: 600; font-size: 13.5px; text-decoration: none; }
     .ap-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
     .ap-stat { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 16px rgba(0,0,0,.06); border-left: 4px solid #F59E0B; }
-    .ap-stat.g { border-left-color: #22C55E; } .ap-stat.r { border-left-color: #EF4444; } .ap-stat.b { border-left-color: #1D7FE5; }
+    .ap-stat.g { border-left-color: #22C55E; } .ap-stat.r { border-left-color: #EF4444; } .ap-stat.b { border-left-color: #1A6FD8; }
     .ap-stat .n { font-size: 26px; font-weight: 800; color: #08224A; line-height: 1.2; }
     .ap-stat .l { font-size: 13px; color: #64748B; }
     .ap-aud { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -29,7 +29,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     .ap-jl { color: #64748B; font-weight: 700; white-space: nowrap; }
     .ap-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .ap-tab { padding: 9px 18px; border-radius: 30px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1.5px solid #DCECF5; color: #475569; background: #fff; display: inline-flex; gap: 7px; align-items: center; }
-    .ap-tab.on { background: #1D7FE5; border-color: #1D7FE5; color: #fff; }
+    .ap-tab.on { background: #1A6FD8; border-color: #1A6FD8; color: #fff; }
     .ap-tab .c { background: rgba(0,0,0,.08); border-radius: 10px; padding: 0 8px; font-size: 11px; }
     .ap-tab.on .c { background: rgba(255,255,255,.25); }
 
@@ -64,7 +64,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
     .ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 16px; margin-top: 14px; }
     .ap-grid div small { display: block; font-size: 11.5px; color: #94A3B8; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
     .ap-grid div b { font-size: 14px; color: #0F172A; word-break: break-all; }
-    .ap-grid .amt b { font-size: 18px; color: #1D7FE5; }
+    .ap-grid .amt b { font-size: 18px; color: #1A6FD8; }
     .ap-grid .txn b { font-family: ui-monospace, Menlo, Consolas, monospace; background: #F1F5F9; border-radius: 6px; padding: 1px 6px; }
     .ap-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #F8FAFC; font-size: 13.5px; color: #334155; white-space: pre-wrap; }
     .ap-note.adm { background: #FEF2F2; color: #991B1B; }

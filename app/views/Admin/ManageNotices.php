@@ -126,7 +126,7 @@ $announcementCount = count(array_filter($notices, fn($n) => $n->IsAnnouncement))
 
         .cat-badge.workshop {
             background: #02B8F5;
-            color: white;
+            color: #08224A;
         }
 
         .cat-badge.course {
@@ -250,7 +250,7 @@ $announcementCount = count(array_filter($notices, fn($n) => $n->IsAnnouncement))
         gap: 8px;
         padding: 11px 26px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 10px;
         font-weight: 600;

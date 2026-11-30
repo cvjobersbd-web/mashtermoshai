@@ -67,7 +67,7 @@ $tuitionApps = $ViewBag->TuitionApps ?? [];
         border-radius: 50%;
         object-fit: cover;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         display: flex;
         align-items: center;
         justify-content: center;

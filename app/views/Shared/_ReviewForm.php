@@ -24,7 +24,7 @@ $statusInfo = [
     .rv-status .rv-note { display: block; margin-top: 4px; font-style: italic; }
 
     .rv-label { display: block; font-weight: 700; font-size: 13.5px; color: #08224A; margin-bottom: 6px; }
-    .rv-label small { font-weight: 400; color: #7A8CA0; }
+    .rv-label small { font-weight: 400; color: #5E6B7D; }
     .rv-stars { display: inline-flex; flex-direction: row-reverse; gap: 4px; margin-bottom: 18px; }
     .rv-stars input { position: absolute; opacity: 0; pointer-events: none; }
     .rv-stars label { font-size: 30px; color: #DCECF5; cursor: pointer; transition: color .15s, transform .15s; line-height: 1; }
@@ -33,12 +33,12 @@ $statusInfo = [
     .rv-input { width: 100%; border: 1.5px solid #DCECF5; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; background: #F5FBFF; color: #08224A; outline: none; transition: border-color .2s, background .2s; }
     .rv-input:focus { border-color: #02B8F5; background: #fff; }
     textarea.rv-input { min-height: 130px; resize: vertical; line-height: 1.6; }
-    .rv-count { text-align: right; font-size: 12px; color: #7A8CA0; margin-top: 4px; }
-    .rv-btn { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 12px; padding: 12px 26px; font-weight: 700; font-size: 15px; color: #fff; background: #02B8F5; box-shadow: 0 8px 20px rgba(2,184,245,.3); cursor: pointer; transition: background .2s, transform .15s; }
+    .rv-count { text-align: right; font-size: 12px; color: #5E6B7D; margin-top: 4px; }
+    .rv-btn { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 12px; padding: 12px 26px; font-weight: 700; font-size: 15px; color: #08224A; background: #02B8F5; box-shadow: 0 8px 20px rgba(2,184,245,.3); cursor: pointer; transition: background .2s, transform .15s; }
     .rv-btn:hover { background: #0099D6; }
     .rv-btn:active { transform: scale(.97); }
     .rv-btn:disabled { opacity: .6; cursor: default; }
-    .rv-tip { font-size: 12.5px; color: #7A8CA0; margin-top: 10px; }
+    .rv-tip { font-size: 12.5px; color: #5E6B7D; margin-top: 10px; }
     @media (max-width: 576px) { .rv-card { padding: 18px 14px; } .rv-btn { width: 100%; justify-content: center; } .rv-stars label { font-size: 34px; } }
 </style>
 

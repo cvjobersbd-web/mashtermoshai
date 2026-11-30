@@ -31,8 +31,8 @@ $v = [
     .er-rows b { color: #08224A; word-break: break-all; text-align: right; }
     .er-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
     .er-acts a { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; }
-    .er-acts .pri { background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; }
-    .er-acts .sec { background: #EFF6FF; color: #1D7FE5; }
+    .er-acts .pri { background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; }
+    .er-acts .sec { background: #EFF6FF; color: #1A6FD8; }
     .er-sb { display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 20px; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 800; letter-spacing: .3px; }
 </style>
 <div class="er-wrap">

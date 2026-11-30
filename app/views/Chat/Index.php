@@ -40,10 +40,10 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-tm { min-width: 0; flex: 1; }
     .ch-tn { display: flex; gap: 6px; align-items: baseline; }
     .ch-tn b { font-size: 14.5px; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ch-tn small { margin-left: auto; font-size: 11.5px; color: #94A3B8; white-space: nowrap; }
+    .ch-tn small { margin-left: auto; font-size: 11.5px; color: #6B7280; white-space: nowrap; }
     .ch-tl { font-size: 13px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .ch-t.unread .ch-tl { color: #0F172A; font-weight: 700; }
-    .ch-t .dot { width: 20px; height: 20px; border-radius: 10px; background: #00CFFF; color: #fff; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; flex-shrink: 0; padding: 0 6px; }
+    .ch-t .dot { width: 20px; height: 20px; border-radius: 10px; background: #00CFFF; color: #08224A; font-size: 11px; font-weight: 800; display: none; align-items: center; justify-content: center; flex-shrink: 0; padding: 0 6px; }
     .ch-t.unread .dot { display: inline-flex; }
     .ch-tr { font-size: 10.5px; font-weight: 700; color: #0369A1; background: #E0F2FE; border-radius: 6px; padding: 0 6px; }
     .ch-none { padding: 30px 22px; text-align: center; color: #64748B; font-size: 14px; line-height: 1.6; }
@@ -68,11 +68,11 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-m { max-width: min(72%, 560px); display: flex; flex-direction: column; }
     .ch-m .bb { padding: 9px 13px; border-radius: 18px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
     .ch-m .bb a { color: inherit; text-decoration: underline; font-weight: 600; }
-    .ch-m .tm { font-size: 10.5px; color: #94A3B8; margin: 2px 8px 6px; }
+    .ch-m .tm { font-size: 10.5px; color: #6B7280; margin: 2px 8px 6px; }
     .ch-m.them { align-self: flex-start; }
     .ch-m.them .bb { background: #fff; color: #0F172A; border: 1px solid #E5ECF3; border-bottom-left-radius: 6px; }
     .ch-m.me { align-self: flex-end; align-items: flex-end; }
-    .ch-m.me .bb { background: #00CFFF; color: #fff; border-bottom-right-radius: 6px; }
+    .ch-m.me .bb { background: #00CFFF; color: #08224A; border-bottom-right-radius: 6px; }
     .ch-m.me .bb a { color: #fff; }
     .ch-m.pending .bb { opacity: .6; }
     .ch-m.failed .bb { background: #FEE2E2; color: #991B1B; }
@@ -80,7 +80,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-form { display: flex; gap: 10px; align-items: flex-end; padding: 12px 14px; border-top: 1px solid #EAEFF5; background: #fff; }
     .ch-form textarea { flex: 1; resize: none; border: 1px solid #DCE5EF; border-radius: 20px; padding: 10px 16px; font-size: 14.5px; font-family: inherit; line-height: 1.4; max-height: 140px; outline: none; background: #F6F9FC; color: #0F172A; }
     .ch-form textarea:focus { border-color: #00CFFF; background: #fff; }
-    .ch-form button { width: 44px; height: 44px; border-radius: 50%; border: none; background: #00CFFF; color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0; transition: background .2s; }
+    .ch-form button { width: 44px; height: 44px; border-radius: 50%; border: none; background: #00CFFF; color: #08224A; font-size: 17px; cursor: pointer; flex-shrink: 0; transition: background .2s; }
     .ch-form button:hover { background: #00B5E0; }
     .ch-form button:disabled { opacity: .5; cursor: default; }
     .ch-closed { margin: auto; text-align: center; max-width: 420px; padding: 30px 20px; color: #64748B; font-size: 14.5px; line-height: 1.65; }
@@ -88,16 +88,16 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-closed b { color: #0F172A; }
     .ch-closedbar { background: #FEF3C7; color: #92400E; font-size: 13.5px; font-weight: 600; padding: 12px 16px; text-align: center; border-top: 1px solid #FDE68A; }
     /* ===== অনলাইন ক্লাস ===== */
-    .ch-mh .cls-btn { height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #00CFFF; color: #fff; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .ch-mh .cls-btn { height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #00CFFF; color: #08224A; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-family: inherit; white-space: nowrap; }
     .ch-mh .cls-btn:hover { background: #00B5E0; }
     .ch-mh .cls-btn + .prof { margin-left: 0; }
     .ch-next { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: #E6F9FF; border-bottom: 1px solid #C9F0FB; font-size: 13.5px; color: #0F172A; }
     .ch-next[hidden] { display: none; }
-    .ch-next i.ic { color: #00A8D6; font-size: 18px; }
+    .ch-next i.ic { color: #0277B6; font-size: 18px; }
     .ch-next .tx { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ch-next .tx b { font-weight: 800; }
     .ch-next .live { color: #DC2626; font-weight: 800; }
-    .ch-join { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 16px; border-radius: 9px; background: #00CFFF; color: #fff !important; font-weight: 800; font-size: 13px; text-decoration: none; white-space: nowrap; }
+    .ch-join { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 16px; border-radius: 9px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: 13px; text-decoration: none; white-space: nowrap; }
     .ch-join:hover { background: #00B5E0; }
     .ch-join.live { background: #16A34A; } .ch-join.live:hover { background: #15803D; }
     .ch-cc { width: min(360px, 100%); border-radius: 16px; overflow: hidden; border: 1px solid #CFEFFA; background: #fff; box-shadow: 0 4px 14px rgba(15,27,45,.06); }
@@ -107,7 +107,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-cc .hd b { display: block; font-size: 14.5px; line-height: 1.3; }
     .ch-cc .hd small { font-size: 11.5px; opacity: .85; }
     .ch-cc .bd { padding: 12px 14px; font-size: 13.5px; color: #334155; display: grid; gap: 6px; }
-    .ch-cc .bd i { width: 18px; color: #00A8D6; }
+    .ch-cc .bd i { width: 18px; color: #0277B6; }
     .ch-cc .st { font-weight: 800; font-size: 12px; }
     .ch-cc .st.soon { color: #D97706; } .ch-cc .st.live { color: #16A34A; } .ch-cc .st.end { color: #64748B; } .ch-cc .st.cx { color: #DC2626; } .ch-cc .st.up { color: #0284C7; }
     .ch-cc .ft { display: flex; gap: 8px; padding: 0 14px 14px; }
@@ -119,7 +119,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-dlg.open { display: flex; }
     .ch-dlg form { background: #fff; border-radius: 18px; width: min(460px, 100%); max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
     .ch-dlg h3 { margin: 0 0 4px; font-size: 19px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 9px; }
-    .ch-dlg h3 i { color: #00CFFF; }
+    .ch-dlg h3 i { color: #0277B6; }
     .ch-dlg p.sub { margin: 0 0 16px; font-size: 13px; color: #64748B; }
     .ch-dlg label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
     .ch-dlg input, .ch-dlg select { width: 100%; height: 44px; border: 1px solid #DCE5EF; border-radius: 10px; padding: 0 12px; font-size: 14.5px; font-family: inherit; color: #0F172A; outline: none; background: #fff; }
@@ -129,11 +129,11 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-dlg .err { color: #DC2626; font-size: 13px; font-weight: 600; margin-top: 12px; min-height: 1px; }
     .ch-dlg .acts { display: flex; gap: 10px; margin-top: 18px; }
     .ch-dlg .acts button { flex: 1; height: 44px; border-radius: 10px; border: none; font-weight: 800; font-size: 14.5px; cursor: pointer; font-family: inherit; }
-    .ch-dlg .acts .ok { background: #00CFFF; color: #fff; } .ch-dlg .acts .ok:hover { background: #00B5E0; } .ch-dlg .acts .ok:disabled { opacity: .6; }
+    .ch-dlg .acts .ok { background: #00CFFF; color: #08224A; } .ch-dlg .acts .ok:hover { background: #00B5E0; } .ch-dlg .acts .ok:disabled { opacity: .6; }
     .ch-dlg .acts .no { background: #F1F5F9; color: #334155; }
     /* ===== খোঁজা + ফিল্টার ===== */
     .ch-srch { position: relative; margin-top: 12px; }
-    .ch-srch i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; }
+    .ch-srch i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #6B7280; font-size: 13px; }
     .ch-srch input { width: 100%; height: 40px; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0 12px 0 36px; font-size: 13.5px; font-family: inherit; background: #F6F9FC; outline: none; color: #0F172A; }
     .ch-srch input:focus { border-color: #00CFFF; background: #fff; }
     .ch-chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
@@ -149,9 +149,9 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .tf-row .ch-av { width: 38px; height: 38px; font-size: 13px; }
     .tf-row .nm { flex: 1; min-width: 0; } .tf-row .nm b { display: block; font-size: 13.5px; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tf-row .nm small { font-size: 11.5px; color: #64748B; }
-    .tf-row button { height: 32px; padding: 0 12px; border-radius: 9px; border: none; background: #00CFFF; color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .tf-row button { height: 32px; padding: 0 12px; border-radius: 9px; border: none; background: #00CFFF; color: #08224A; font-weight: 800; font-size: 12.5px; cursor: pointer; font-family: inherit; white-space: nowrap; }
     .tf-row button:disabled { background: #CBD5E1; cursor: default; }
-    .tf-none { font-size: 12.5px; color: #94A3B8; padding: 4px 2px 8px; }
+    .tf-none { font-size: 12.5px; color: #6B7280; padding: 4px 2px 8px; }
     .tf-hint { margin-top: 10px; font-size: 12.5px; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
     .tf-hint a { color: #B45309; font-weight: 800; }
     /* ===== প্যাকেজ ছাড়া টিচার — লক ===== */
@@ -163,7 +163,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-buy { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px; border-radius: 10px; background: #F59E0B; color: #fff !important; font-weight: 800; font-size: 14px; text-decoration: none; }
     .ch-buy:hover { background: #D97706; }
     .ch-lockbar { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid #FDE68A; background: #FFFBEB; color: #92400E; font-size: 13.5px; font-weight: 600; }
-    .ch-note { font-size: 11.5px; color: #94A3B8; padding: 0 16px 8px; background: #fff; }
+    .ch-note { font-size: 11.5px; color: #6B7280; padding: 0 16px 8px; background: #fff; }
     .ch-note i { color: #F59E0B; }
     /* ===== ডান পাশের প্রোফাইল কার্ড ===== */
     .ch-info { border-left: 1px solid #EAEFF5; overflow-y: auto; padding: 22px 18px; background: #fff; }
@@ -174,7 +174,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-info .un { font-size: 12.5px; color: #64748B; margin-top: 2px; }
     .ch-info .rt { margin-top: 8px; font-size: 13px; color: #334155; font-weight: 700; } .ch-info .rt i { color: #F59E0B; }
     .ch-info dl { margin: 18px 0 0; text-align: left; display: grid; gap: 10px; }
-    .ch-info dt { font-size: 11.5px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: .3px; }
+    .ch-info dt { font-size: 11.5px; font-weight: 800; color: #6B7280; text-transform: uppercase; letter-spacing: .3px; }
     .ch-info dd { margin: 2px 0 0; font-size: 13.5px; color: #0F172A; line-height: 1.45; }
     .ch-info .vp { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; height: 42px; border-radius: 11px; background: #0F172A; color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; }
     .ch-info .vp:hover { background: #1E293B; }
@@ -199,7 +199,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .gp-row b { flex: 1; font-size: 14px; color: #0F172A; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .gp-row small { font-size: 11px; font-weight: 800; color: #0369A1; background: #E0F2FE; padding: 2px 8px; border-radius: 999px; }
     .gp-row .rm { border: none; background: #FEE2E2; color: #B91C1C; border-radius: 8px; height: 30px; padding: 0 10px; font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
-    .gp-empty { padding: 14px; text-align: center; color: #94A3B8; font-size: 13px; }
+    .gp-empty { padding: 14px; text-align: center; color: #6B7280; font-size: 13px; }
     .gp-sec { font-size: 12.5px; font-weight: 800; color: #64748B; margin: 16px 0 4px; text-transform: uppercase; letter-spacing: .3px; }
     .gp-danger { margin-top: 16px; width: 100%; height: 40px; border-radius: 10px; border: 1px solid #FECACA; background: #fff; color: #B91C1C; font-weight: 700; cursor: pointer; font-family: inherit; }
     .gp-rename { display: flex; gap: 8px; } .gp-rename input { flex: 1; } .gp-rename button { height: 44px; padding: 0 14px; border-radius: 10px; border: none; background: #0F172A; color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -229,7 +229,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .sa-res button:hover { border-color: #00B5E0; background: #F0FBFF; }
     .sa-res .ch-av { width: 32px; height: 32px; font-size: 12px; flex-shrink: 0; }
     .sa-res small { display: block; color: #64748B; font-size: 11.5px; }
-    .sa-res .none { font-size: 12.5px; color: #94A3B8; padding: 4px 2px; }
+    .sa-res .none { font-size: 12.5px; color: #6B7280; padding: 4px 2px; }
 </style>
 
 <div class="ch">
@@ -363,7 +363,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                         <h2><?= e($cur->OtherName) ?></h2>
                         <?php if ($card && ($card['code'] ?? '') !== ''): ?><div class="cd">Teacher ID: <?= e($card['code']) ?></div><?php endif; ?>
                         <?php if ($card && ($card['user'] ?? '') !== ''): ?><div class="un">@<?= e($card['user']) ?></div><?php endif; ?>
-                        <?php if ($card && !empty($card['rating'])): ?><div class="rt"><i class="fas fa-star"></i> <?= e(number_format($card['rating'][0], 1)) ?> <span style="color:#94A3B8;font-weight:600;">(<?= (int)$card['rating'][1] ?> রিভিউ)</span></div><?php elseif ($cur->OtherRole === 'Teacher'): ?><div class="rt" style="color:#94A3B8;font-weight:600;"><i class="far fa-star"></i> এখনো রিভিউ নেই</div><?php endif; ?>
+                        <?php if ($card && !empty($card['rating'])): ?><div class="rt"><i class="fas fa-star"></i> <?= e(number_format($card['rating'][0], 1)) ?> <span style="color:#6B7280;font-weight:600;">(<?= (int)$card['rating'][1] ?> রিভিউ)</span></div><?php elseif ($cur->OtherRole === 'Teacher'): ?><div class="rt" style="color:#6B7280;font-weight:600;"><i class="far fa-star"></i> এখনো রিভিউ নেই</div><?php endif; ?>
                     </div>
                     <?php if ($card && !empty($card['rows'])): ?><dl><?php foreach ($card['rows'] as $k => $v): ?><div><dt><?= e($k) ?></dt><dd><?= e($v) ?></dd></div><?php endforeach; ?></dl><?php endif; ?>
                     <a class="vp" href="/Profile/Show/<?= (int)$cur->OtherId ?>"><i class="fas fa-user"></i> View Profile</a>

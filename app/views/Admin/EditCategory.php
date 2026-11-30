@@ -23,7 +23,7 @@ $opts = function_exists('tuition_options') ? tuition_options() : ['subjects' => 
     .ec-btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid #DCECF5; background: #fff; color: #08224A;
         font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
     .ec-btn:hover { border-color: #02B8F5; color: #08224A; }
-    .ec-btn.pri { border: none; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; }
+    .ec-btn.pri { border: none; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; }
     .ec-btn.pri:hover { color: #fff; filter: brightness(1.05); }
     .ec-btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
     .ec-btn:disabled { opacity: .55; cursor: default; }
@@ -82,7 +82,7 @@ $opts = function_exists('tuition_options') ? tuition_options() : ['subjects' => 
     <div class="ec-head">
         <div>
             <a class="back" href="/Admin/Categories"><i class="fas fa-arrow-left"></i> সব ক্যাটাগরি</a>
-            <h2><i class="fas fa-layer-group me-2" style="color:#1D7FE5;"></i><?= $isNew ? 'নতুন ক্যাটাগরি' : 'Edit: ' . e($c->Name) ?></h2>
+            <h2><i class="fas fa-layer-group me-2" style="color:#1A6FD8;"></i><?= $isNew ? 'নতুন ক্যাটাগরি' : 'Edit: ' . e($c->Name) ?></h2>
         </div>
         <?php if (!$isNew): ?><a class="ec-btn" href="<?= e($c->Url) ?>" target="_blank" id="ecView"><i class="fas fa-eye"></i> সাইটে দেখুন</a><?php endif; ?>
     </div>
@@ -93,7 +93,7 @@ $opts = function_exists('tuition_options') ? tuition_options() : ['subjects' => 
         <div class="ec-layout">
             <div>
                 <div class="ec-card">
-                    <h5><i class="fas fa-id-card" style="color:#1D7FE5;"></i> মূল তথ্য</h5>
+                    <h5><i class="fas fa-id-card" style="color:#1A6FD8;"></i> মূল তথ্য</h5>
                     <p class="sub">কার্ডে আর পেজের শিরোনামে এই নাম দেখাবে।</p>
                     <div class="ec-f">
                         <div class="ec-fg"><label for="ecName">ক্যাটাগরির নাম *</label><input class="ec-in" id="ecName" name="name" maxlength="60" value="<?= e($c->Name) ?>" placeholder="যেমন: Play, Class 5, IELTS, Guitar" required /></div>
@@ -165,7 +165,7 @@ $opts = function_exists('tuition_options') ? tuition_options() : ['subjects' => 
 
             <aside class="ec-side">
                 <div class="ec-card">
-                    <h5 style="margin-bottom:12px;"><i class="fas fa-eye" style="color:#1D7FE5;"></i> কার্ড প্রিভিউ</h5>
+                    <h5 style="margin-bottom:12px;"><i class="fas fa-eye" style="color:#1A6FD8;"></i> কার্ড প্রিভিউ</h5>
                     <div class="cc-card" id="ecPrev">
                         <div class="cc-img"><?php if ($c->ImageUrl !== ''): ?><img src="<?= e($c->ImageUrl) ?>" alt="<?= e(($c->Name !== '' ? $c->Name : 'ক্যাটাগরি') . ' — কার্ডের ছবি') ?>" /><?php else: ?><span class="cc-ic" style="background:<?= $tbg ?>;color:<?= $tfg ?>;"><i class="fas <?= e($c->Icon) ?>"></i></span><?php endif; ?></div>
                         <div class="cc-name"><?= e($c->Name !== '' ? $c->Name : 'Category') ?></div>

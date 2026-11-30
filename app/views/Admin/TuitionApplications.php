@@ -104,7 +104,7 @@ $ViewData['Title'] = 'Tuition Applications - Admin Panel';
 
         .filter-tab.active {
             background: #02B8F5;
-            color: white;
+            color: #08224A;
             border-color: #02B8F5;
         }
 

@@ -3,7 +3,7 @@
     .cc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; }
     .cc-card { display: flex; flex-direction: column; align-items: center; background: #fff; border: 1px solid #DCE5EF; border-radius: 8px;
         padding: 24px 16px 22px; text-decoration: none; color: #1E293B; box-shadow: 0 2px 6px rgba(15,27,45,.06); transition: transform .25s, box-shadow .25s, border-color .25s; min-width: 0; }
-    .cc-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15,27,45,.10); border-color: #BFD9EC; color: #08224A; }
+    .cc-card:hover {  box-shadow: 0 14px 30px rgba(15,27,45,.10); border-color: #BFD9EC; color: #08224A; }
     .cc-img { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; }
     .cc-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
     .cc-ic { width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 58px; position: relative; }

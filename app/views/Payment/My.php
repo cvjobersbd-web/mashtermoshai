@@ -14,12 +14,12 @@ $fmtDate = fn($d) => $d ? date('d M Y', strtotime((string)$d)) : '';
     .mp-wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 60px; }
     .mp-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
     .mp-h h1 { font-size: clamp(22px, 3vw, 28px); font-weight: 800; color: #08224A; margin: 0; }
-    .mp-h a { display: inline-flex; gap: 7px; align-items: center; padding: 10px 16px; border-radius: 12px; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
+    .mp-h a { display: inline-flex; gap: 7px; align-items: center; padding: 10px 16px; border-radius: 12px; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
     .mp-ok { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 14.5px; line-height: 1.6; margin-bottom: 16px; }
     .mp-ok i { font-size: 20px; margin-top: 2px; }
     .mp-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 22px; }
     .mp-s { background: #fff; border: 1px solid #DCECF5; border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
-    .mp-s .ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; background: #E3F2FF; color: #1D7FE5; }
+    .mp-s .ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; background: #E3F2FF; color: #1A6FD8; }
     .mp-s.on .ic { background: #DCFCE7; color: #15803D; }
     .mp-s.off .ic { background: #FEF3C7; color: #B45309; }
     .mp-s small { display: block; color: #64748B; font-size: 12.5px; }
@@ -32,13 +32,13 @@ $fmtDate = fn($d) => $d ? date('d M Y', strtotime((string)$d)) : '';
     .mp-item.new { box-shadow: 0 0 0 3px rgba(29,127,229,.2); }
     .mp-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .mp-top .nm { font-size: 16px; font-weight: 800; color: #08224A; }
-    .mp-top .amt { font-weight: 800; color: #1D7FE5; }
+    .mp-top .amt { font-weight: 800; color: #1A6FD8; }
     .mp-pill { margin-left: auto; font-size: 11.5px; font-weight: 800; padding: 4px 11px; border-radius: 20px; background: #FEF3C7; color: #92400E; }
     .mp-pill.Approved { background: #DCFCE7; color: #166534; }
     .mp-pill.Rejected { background: #FEE2E2; color: #991B1B; }
     .mp-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: #64748B; }
     .mp-meta b { color: #334155; font-weight: 600; }
-    .mp-meta a { color: #1D7FE5; font-weight: 600; text-decoration: none; }
+    .mp-meta a { color: #1A6FD8; font-weight: 600; text-decoration: none; }
     .mp-note { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #FEF2F2; color: #991B1B; font-size: 13px; }
     .mp-note.ok { background: #F0FDF4; color: #166534; }
     .mp-empty { text-align: center; padding: 46px 16px; border: 2px dashed #DCECF5; border-radius: 18px; color: #64748B; background: #fff; }
@@ -47,7 +47,7 @@ $fmtDate = fn($d) => $d ? date('d M Y', strtotime((string)$d)) : '';
 
 <div class="mp-wrap">
     <div class="mp-h">
-        <h1><i class="fas fa-receipt" style="color:#1D7FE5;"></i> আমার পেমেন্ট</h1>
+        <h1><i class="fas fa-receipt" style="color:#1A6FD8;"></i> আমার পেমেন্ট</h1>
         <a href="/Package"><i class="fas fa-tags"></i> প্যাকেজ দেখুন</a>
     </div>
 

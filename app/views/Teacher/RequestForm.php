@@ -17,9 +17,9 @@ $ViewData['Title'] = 'Become a Tutor';
     .form-section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid #F5FBFF; }
     .form-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .form-section-title { font-size: 18px; font-weight: 600; color: #08224A; margin-bottom: 15px; }
-    .form-section-title i { margin-right: 10px; color: #028EA5; }
+    .form-section-title i { margin-right: 10px; color: #03758A; }
     .form-control:focus { border-color: #02B8F5; box-shadow: 0 0 0 0.2rem rgba(2,184,245, 0.25); }
-    .btn-submit { background-color: #02B8F5; color: white; padding: 12px 40px; border-radius: 8px; border: none; font-weight: 600; transition: opacity 0.3s; width: 100%; }
+    .btn-submit { background-color: #02B8F5; color: #08224A; padding: 12px 40px; border-radius: 8px; border: none; font-weight: 600; transition: opacity 0.3s; width: 100%; }
     .btn-submit:hover { opacity: 0.8; color: white; }
     .btn-cancel { background-color: #6c757d; color: white; padding: 12px 40px; border-radius: 8px; border: none; font-weight: 600; transition: opacity 0.3s; text-decoration: none; display: inline-block; text-align: center; }
     .btn-cancel:hover { opacity: 0.8; color: white; }
@@ -72,7 +72,7 @@ $ViewData['Title'] = 'Become a Tutor';
     }
     .success-modal-content .btn-ok {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         padding: 12px 50px;
         border-radius: 8px;
@@ -162,15 +162,15 @@ $ViewData['Title'] = 'Become a Tutor';
                         </div>
                     <?php endforeach; ?>
                 </div>
-                <div class="row"><div class="col-md-4 mb-2"><label for="kycNid" class="form-label fw-bold"><span id="kycNidLbl"><?= $idType === 'birth' ? 'জন্ম নিবন্ধন নম্বর' : 'NID নম্বর' ?></span> <span style="color:#94A3B8;font-weight:500;">(ঐচ্ছিক)</span></label><input type="text" name="kycNid" id="kycNid" class="form-control" maxlength="20" inputmode="numeric" placeholder="১০ / ১৩ / ১৭ ডিজিট" value="<?= e((string)input_str('kycNid', $kD['nid'] ?? '')) ?>" /></div></div>
+                <div class="row"><div class="col-md-4 mb-2"><label for="kycNid" class="form-label fw-bold"><span id="kycNidLbl"><?= $idType === 'birth' ? 'জন্ম নিবন্ধন নম্বর' : 'NID নম্বর' ?></span> <span style="color:#6B7280;font-weight:500;">(ঐচ্ছিক)</span></label><input type="text" name="kycNid" id="kycNid" class="form-control" maxlength="20" inputmode="numeric" placeholder="১০ / ১৩ / ১৭ ডিজিট" value="<?= e((string)input_str('kycNid', $kD['nid'] ?? '')) ?>" /></div></div>
             </div>
             <style>
-                .kyc-h { font-weight: 800; color: #08224A; font-size: 15px; margin: 4px 0 10px; } .kyc-h i { color: #028EA5; margin-right: 6px; } .kyc-h small { font-weight: 500; color: #64748B; font-size: 13px; }
+                .kyc-h { font-weight: 800; color: #08224A; font-size: 15px; margin: 4px 0 10px; } .kyc-h i { color: #03758A; margin-right: 6px; } .kyc-h small { font-weight: 500; color: #64748B; font-size: 13px; }
                 .kyc-drop { display: flex; align-items: center; justify-content: center; border: 2px dashed #BFE3F2; border-radius: 14px; background: #F5FBFF; min-height: 170px; cursor: pointer; overflow: hidden; text-align: center; padding: 10px; }
                 .kyc-drop:hover { border-color: #028EA5; }
                 .kyc-drop img { max-width: 100%; max-height: 220px; border-radius: 10px; }
                 .kyc-drop span { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #475569; }
-                .kyc-drop span i { font-size: 30px; color: #028EA5; } .kyc-drop small { color: #94A3B8; }
+                .kyc-drop span i { font-size: 30px; color: #03758A; } .kyc-drop small { color: #6B7280; }
                 .kyc-idt { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
                 .kyc-idt-note { flex-basis: 100%; font-size: 13px; color: #075985; display: flex; gap: 7px; } .kyc-idt-note i { margin-top: 3px; }
                 .kyc-idt label { font-weight: 600; font-size: 14px; color: #0F172A; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin: 0; }

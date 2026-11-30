@@ -46,7 +46,7 @@ $st = (string)$ViewBag->State;
                 <?php if ($st === 'rejected'): ?><div class="auth-alert err"><i class="fas fa-circle-xmark"></i><div>অ্যাডমিন এই ডিভাইসের অনুরোধ বাতিল করেছেন। দরকার হলে কারণ লিখে আবার অনুরোধ পাঠান বা <a href="/Helpdesk">Helpdesk</a> এ যোগাযোগ করুন।</div></div><?php endif; ?>
                 <form method="post" action="/Account/Device">
                     <?= csrf_field() ?>
-                    <label class="auth-label" for="dvNote">কেন নতুন ডিভাইস? <span style="font-weight:500;color:#94A3B8;">(ঐচ্ছিক)</span></label>
+                    <label class="auth-label" for="dvNote">কেন নতুন ডিভাইস? <span style="font-weight:500;color:#6B7280;">(ঐচ্ছিক)</span></label>
                     <textarea class="dv-note" id="dvNote" name="note" maxlength="300" placeholder="যেমন: আগের মোবাইল নষ্ট হয়ে গেছে, নতুন ফোন কিনেছি"></textarea>
                     <?php if (!empty($ViewBag->Auto)): ?>
                     <button type="submit" class="auth-btn"><i class="fas fa-mobile-screen-button"></i> অনুরোধ পাঠান — এই ডিভাইস চালু করুন</button>

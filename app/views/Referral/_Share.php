@@ -38,7 +38,7 @@ $uid = 'rf' . substr(md5($code . ($compact ? 'c' : 'f')), 0, 6);
     .rf-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #0369A1; text-transform: uppercase; letter-spacing: .3px; }
     .rf-link { display: flex; gap: 8px; margin-top: 8px; }
     .rf-link input { flex: 1; min-width: 0; height: 42px; border: 1.5px solid #00CFFF; border-radius: 10px; padding: 0 12px; font-weight: 700; font-size: 14px; color: #0F172A; background: #fff; outline: none; }
-    .rf-copy { flex-shrink: 0; height: 42px; padding: 0 14px; border: none; border-radius: 10px; background: #00CFFF; color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
+    .rf-copy { flex-shrink: 0; height: 42px; padding: 0 14px; border: none; border-radius: 10px; background: #00CFFF; color: #08224A; font-weight: 800; font-size: 13.5px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
     .rf-copy:hover { background: #00B5E0; } .rf-copy.ok { background: #16A34A; }
     .rf-tag2 { margin-top: 12px; }
     .rf-code { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
@@ -49,7 +49,7 @@ $uid = 'rf' . substr(md5($code . ($compact ? 'c' : 'f')), 0, 6);
     .rf-earn b { font-size: 16px; color: #B45309; } .rf-earn i { color: #F59E0B; }
     .rf-socials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
     .rf-socials a { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 4px; border-radius: 10px; background: #F6F9FC; text-decoration: none; color: #334155; font-size: 11.5px; font-weight: 600; transition: transform .15s, background .15s; }
-    .rf-socials a:hover { transform: translateY(-2px); background: #EEF4FA; }
+    .rf-socials a:hover {  background: #EEF4FA; }
     .rf-socials i { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
     .rf-socials .wa i { background: #25D366; } .rf-socials .fb i { background: #1877F2; } .rf-socials .ms i { background: linear-gradient(135deg, #00B2FF, #A033FF); }
     .rf-socials .ig i { background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FD5949 45%, #D6249F 60%, #285AEB 90%); } .rf-socials .tg i { background: #229ED9; }

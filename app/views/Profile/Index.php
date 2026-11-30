@@ -73,7 +73,7 @@ $activeSection = (string)(input_str('section') ?? '');
     .sidebar-menu-list li a:hover { background-color: #F5FBFF; color: #08224A; }
     .sidebar-menu-list li a.active { background-color: #F5FBFF; color: #08224A; border-left-color: #02B8F5; font-weight: 600; }
     .sidebar-menu-list li a i { width: 24px; margin-right: 12px; font-size: 16px; text-align: center; color: #64748B; }
-    .sidebar-menu-list li a.active i { color: #028EA5; }
+    .sidebar-menu-list li a.active i { color: #03758A; }
     .sidebar-menu-list li a .badge-status { margin-left: auto; font-size: 10px; padding: 2px 10px; border-radius: 12px; background-color: #DCECF5; color: #08224A; }
 
     .profile-content { flex: 1; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 30px; min-height: 500px; }
@@ -85,14 +85,14 @@ $activeSection = (string)(input_str('section') ?? '');
     .form-control { border-radius: 8px; border: 1px solid #ddd; padding: 10px 14px; width: 100%; transition: border-color 0.3s; }
     .form-control:focus { border-color: #02B8F5; box-shadow: 0 0 0 3px rgba(2,184,245, 0.1); outline: none; }
 
-    .btn-save { background-color: #02B8F5; color: white; padding: 12px 40px; border-radius: 8px; border: none; font-weight: 600; transition: opacity 0.3s; cursor: pointer; }
+    .btn-save { background-color: #02B8F5; color: #08224A; padding: 12px 40px; border-radius: 8px; border: none; font-weight: 600; transition: opacity 0.3s; cursor: pointer; }
     .btn-save:hover { opacity: 0.8; color: white; }
     .btn-save i { margin-right: 8px; }
 
     .image-upload-container { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
     .image-preview { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #02B8F5; }
     .image-upload-btn { display: inline-block; padding: 10px 24px; background-color: #F5FBFF; color: #08224A; border: 2px dashed #02B8F5; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.3s; text-align: center; }
-    .image-upload-btn:hover { background-color: #02B8F5; color: white; border-color: #02B8F5; }
+    .image-upload-btn:hover { background-color: #02B8F5; color: #08224A; border-color: #02B8F5; }
     .image-upload-btn input[type="file"] { display: none; }
 
     .profile-section { display: none; animation: fadeIn 0.3s ease; }
@@ -128,7 +128,7 @@ $activeSection = (string)(input_str('section') ?? '');
                 <span class="badge bg-success"><?= e($Model->Role) ?></span>
                 <span class="badge bg-info text-white"><?= e($Model->UserName) ?></span>
             </p>
-            <a href="/Profile/Show" style="display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 16px;border-radius:20px;background:#02B8F5;color:#fff;font-size:13px;font-weight:600;text-decoration:none;">
+            <a href="/Profile/Show" style="display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 16px;border-radius:20px;background:#02B8F5;color:#08224A;font-size:13px;font-weight:600;text-decoration:none;">
                 <i class="fas fa-eye"></i> View my profile
             </a>
         </div>

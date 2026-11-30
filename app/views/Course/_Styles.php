@@ -23,24 +23,24 @@
     .cx-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #F1F5F9; color: #475569; white-space: nowrap; }
     .cx-pill.ok { background: #DCFCE7; color: #166534; } .cx-pill.warn { background: #FEF3C7; color: #92400E; } .cx-pill.no { background: #FEE2E2; color: #991B1B; }
     .cx-pill.blue { background: #E0F2FE; color: #0369A1; } .cx-pill.live { background: #FEE2E2; color: #B91C1C; } .cx-pill.purple { background: #F3E8FF; color: #7E22CE; }
-    .cx-price { font-weight: 800; color: #0B1F44; } .cx-price s { color: #94A3B8; font-weight: 600; font-size: .8em; margin-left: 6px; }
+    .cx-price { font-weight: 800; color: #0B1F44; } .cx-price s { color: #6B7280; font-weight: 600; font-size: .8em; margin-left: 6px; }
     .cx-price.free { color: #15803D; }
     .cx-thumb { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #0B3B6B, #0EA5E9); color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
     .cx-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .cx-thumb .ini { font-size: 34px; font-weight: 800; letter-spacing: 1px; opacity: .9; padding: 0 16px; text-align: center; line-height: 1.2; }
     .cx-f { margin-bottom: 14px; }
     .cx-f label { display: block; font-size: 13.5px; font-weight: 700; color: #1E293B; margin-bottom: 6px; }
-    .cx-f label small { color: #94A3B8; font-weight: 500; }
+    .cx-f label small { color: #6B7280; font-weight: 500; }
     .cx-f input[type=text], .cx-f input[type=number], .cx-f input[type=url], .cx-f input[type=datetime-local], .cx-f select, .cx-f textarea {
         width: 100%; border: 1.5px solid #DCE6F0; border-radius: 11px; padding: 10px 13px; font-size: 14.5px; font-family: inherit; outline: none; background: #fff; color: #0F172A; }
     .cx-f textarea { min-height: 90px; resize: vertical; line-height: 1.55; }
     .cx-f input:focus, .cx-f select:focus, .cx-f textarea:focus { border-color: #0EA5E9; box-shadow: 0 0 0 3px rgba(14,165,233,.12); }
     .cx-f.bad input, .cx-f.bad textarea, .cx-f.bad select { border-color: #DC2626; }
-    .cx-f .hint { font-size: 12.5px; color: #94A3B8; margin-top: 5px; }
+    .cx-f .hint { font-size: 12.5px; color: #6B7280; margin-top: 5px; }
     .cx-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
     .cx-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
     .cx-msg { font-size: 13.5px; font-weight: 600; } .cx-msg.ok { color: #15803D; } .cx-msg.err { color: #B91C1C; }
-    .cx-empty { text-align: center; color: #94A3B8; padding: 34px 10px; }
+    .cx-empty { text-align: center; color: #6B7280; padding: 34px 10px; }
     .cx-empty i { font-size: 36px; display: block; margin-bottom: 10px; color: #CBD5E1; }
     .cx-bar { height: 9px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
     .cx-bar > div { height: 100%; background: linear-gradient(90deg, #22C55E, #16A34A); border-radius: 999px; transition: width .4s; }

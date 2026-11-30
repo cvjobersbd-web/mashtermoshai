@@ -292,12 +292,12 @@ $fmtMin = function (int $m): string { $h = intdiv($m, 60); $r = $m % 60; return 
                                 </ul>
                                 <div class="am-subj">
                                     <?php foreach ($intro->Subjects as $sj): ?><span><?= e($sj) ?></span><?php endforeach; ?>
-                                    <?php if (!$intro->Subjects): ?><span style="background:none;border:none;color:#94A3B8;padding-left:0;font-style:italic;"><?= $isOwner ? 'Edit চেপে বিষয় যোগ করুন' : 'যোগ করা হয়নি' ?></span><?php endif; ?>
+                                    <?php if (!$intro->Subjects): ?><span style="background:none;border:none;color:#6B7280;padding-left:0;font-style:italic;"><?= $isOwner ? 'Edit চেপে বিষয় যোগ করুন' : 'যোগ করা হয়নি' ?></span><?php endif; ?>
                                 </div>
                                 <?php if ($intro->Quote !== ''): ?>
                                     <div class="am-quote"><?= e($intro->Quote) ?></div>
                                 <?php elseif ($isOwner): ?>
-                                    <div class="am-quote" style="font-style:italic;color:#94A3B8;">একটা প্রিয় উক্তি যোগ করুন — যেমন "Learning today for a brighter tomorrow."</div>
+                                    <div class="am-quote" style="font-style:italic;color:#6B7280;">একটা প্রিয় উক্তি যোগ করুন — যেমন "Learning today for a brighter tomorrow."</div>
                                 <?php endif; ?>
                             </div>
 

@@ -31,7 +31,7 @@ $radio = function (string $name, string $val, string $label, bool $on) {
     @media (min-width: 992px) { .tf-panel { left: auto; top: 0; width: 470px; height: 100vh; border-radius: 0; transform: translateX(105%); box-shadow: -10px 0 40px rgba(0,0,0,.18); } }
     .tf-h { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #EEF2F7; flex-shrink: 0; }
     .tf-h h3 { margin: 0; font-size: 20px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 10px; }
-    .tf-h h3 i { color: #00B5E0; }
+    .tf-h h3 i { color: #0277B6; }
     .tf-x { width: 38px; height: 38px; border-radius: 50%; border: none; background: #F1F5F9; font-size: 18px; color: #334155; cursor: pointer; }
     .tf-grab { width: 44px; height: 5px; border-radius: 5px; background: #CBD5E1; margin: 8px auto 0; flex-shrink: 0; }
     @media (min-width: 992px) { .tf-grab { display: none; } }
@@ -39,7 +39,7 @@ $radio = function (string $name, string $val, string $label, bool $on) {
     .tf-sec { padding: 16px 0; border-bottom: 1px solid #F1F5F9; }
     .tf-sec:last-child { border-bottom: none; }
     .tf-sec h4 { margin: 0 0 10px; font-size: 15.5px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; }
-    .tf-sec h4 i { color: #00B5E0; width: 18px; text-align: center; }
+    .tf-sec h4 i { color: #0277B6; width: 18px; text-align: center; }
     .tf-sec h4 small { font-weight: 600; color: #64748B; font-size: 12px; margin-left: auto; }
     .tf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .tf-chip { margin: 0; cursor: pointer; }
@@ -47,7 +47,7 @@ $radio = function (string $name, string $val, string $label, bool $on) {
     .tf-chip span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; background: #F1F8FC; border: 1.5px solid #DCEFF7; color: #1E293B; font-size: 13.5px; font-weight: 600; transition: .15s; line-height: 1.25; }
     .tf-chip span em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #64748B; background: #fff; border-radius: 8px; padding: 0 6px; }
     .tf-chip span small { display: block; font-size: 11px; color: #64748B; font-weight: 600; }
-    .tf-chip input:checked + span { background: #00B5E0; border-color: #00B5E0; color: #fff; }
+    .tf-chip input:checked + span { background: #00B5E0; border-color: #00B5E0; color: #08224A; }
     .tf-chip input:checked + span em { color: #0369A1; }
     .tf-chip input:checked + span small { color: #E0F7FF; }
     .tf-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(0,181,224,.35); }
@@ -63,7 +63,7 @@ $radio = function (string $name, string $val, string $label, bool $on) {
     .tf-f { display: flex; gap: 10px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #EEF2F7; flex-shrink: 0; background: #fff; }
     .tf-f button { border: none; border-radius: 14px; font-weight: 800; font-size: 15px; padding: 14px 10px; cursor: pointer; }
     .tf-reset { flex: 0 0 34%; background: #F1F5F9; color: #334155; }
-    .tf-go { flex: 1; background: #00B5E0; color: #fff; }
+    .tf-go { flex: 1; background: #00B5E0; color: #08224A; }
     .tf-go:disabled { background: #94A3B8; }
     body.tf-lock { overflow: hidden; }
 </style>

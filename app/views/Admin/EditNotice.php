@@ -48,7 +48,7 @@ $ViewData['Title'] = 'Edit Notice';
 
     .btn-save {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         padding: 12px 40px;
         border-radius: 10px;
         border: none;

@@ -10,9 +10,9 @@ $cur = $ViewBag->Current; $track = $ViewBag->Track; $next = (string)$ViewBag->Ne
     .cr-g label { margin: 0; cursor: pointer; }
     .cr-g input { position: absolute; opacity: 0; pointer-events: none; }
     .cr-g span { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 12px; border: 2px solid #DCE7F0; border-radius: 16px; background: #F8FBFF; text-align: center; transition: .15s; }
-    .cr-g span i { font-size: 32px; color: #94A3B8; margin-bottom: 4px; }
+    .cr-g span i { font-size: 32px; color: #6B7280; margin-bottom: 4px; }
     .cr-g span b { font-size: 17px; color: #0F172A; } .cr-g span small { font-size: 12.5px; color: #64748B; line-height: 1.5; }
-    .cr-g input:checked + span { border-color: #1677E5; background: #EAF4FF; box-shadow: 0 0 0 4px rgba(22,119,229,.12); } .cr-g input:checked + span i { color: #1677E5; }
+    .cr-g input:checked + span { border-color: #1769CF; background: #EAF4FF; box-shadow: 0 0 0 4px rgba(22,119,229,.12); } .cr-g input:checked + span i { color: #1769CF; }
     .cr-note { font-size: 13px; color: #475569; background: #F1F5F9; border-radius: 12px; padding: 10px 12px; line-height: 1.6; margin: 0 0 14px; }
     @media (max-width: 420px) { .cr-g { gap: 10px; } .cr-g span { padding: 16px 8px; } }
 </style>
@@ -37,7 +37,7 @@ $cur = $ViewBag->Current; $track = $ViewBag->Track; $next = (string)$ViewBag->Ne
                         <label><input type="radio" name="role" value="student"<?= $cur === 'student' ? ' checked' : '' ?> required /><span><i class="fas fa-user-graduate"></i><b><?= t('শিক্ষার্থী', 'Student') ?></b><small><?= t('টিচার খুঁজব, টিউশন পোস্ট করব', 'Find tutors and post tuitions') ?></small></span></label>
                         <label><input type="radio" name="role" value="teacher"<?= $cur === 'teacher' ? ' checked' : '' ?> /><span><i class="fas fa-chalkboard-teacher"></i><b><?= t('টিচার', 'Teacher') ?></b><small><?= t('পড়াতে চাই, টিউশন পেতে চাই', 'Teach and get tuitions') ?></small></span></label>
                     </div>
-                    <p class="cr-note"><i class="fas fa-circle-info" style="color:#1677E5;"></i> <?= t('Verification ফর্ম জমা দেওয়ার আগ পর্যন্ত এখান থেকে নিজে বদলাতে পারবেন। একটা অ্যাকাউন্ট হয় শিক্ষার্থী, নয় টিচার — দুটো একসাথে না।', 'You can change this yourself until you submit the verification form. One account is either a student or a teacher, not both.') ?></p>
+                    <p class="cr-note"><i class="fas fa-circle-info" style="color:#1769CF;"></i> <?= t('Verification ফর্ম জমা দেওয়ার আগ পর্যন্ত এখান থেকে নিজে বদলাতে পারবেন। একটা অ্যাকাউন্ট হয় শিক্ষার্থী, নয় টিচার — দুটো একসাথে না।', 'You can change this yourself until you submit the verification form. One account is either a student or a teacher, not both.') ?></p>
                     <button type="submit" class="auth-btn"><i class="fas fa-arrow-right"></i> <?= $cur ? t('সেভ করে এগিয়ে যান', 'Save and continue') : t('এগিয়ে যান', 'Continue') ?></button>
                 </form>
             <?php endif; ?>

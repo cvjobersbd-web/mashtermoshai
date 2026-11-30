@@ -13,7 +13,7 @@ $me = (int)current_user_id();
     .am-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 10px; border: 1.5px solid #DCECF5; background: #fff; color: #08224A;
         font-weight: 700; font-size: 13.5px; text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
     .am-btn:hover { border-color: #02B8F5; color: #08224A; }
-    .am-btn.pri { border: none; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; }
+    .am-btn.pri { border: none; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; }
     .am-btn.del { color: #B91C1C; border-color: #FBD5D5; }
     .am-btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
     .am-btn:disabled { opacity: .45; cursor: default; }
@@ -60,7 +60,7 @@ $me = (int)current_user_id();
     .am-info { background: #F0F9FF; border: 1px solid #BAE6FD; color: #0C4A6E; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 18px; line-height: 1.7; }
     .am-avw { position: relative; }
     .am-av { width: 56px; height: 56px; }
-    .am-cam { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: #02B8F5; color: #fff; font-size: 11px;
+    .am-cam { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: #02B8F5; color: #08224A; font-size: 11px;
         cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.2); padding: 0; transition: transform .2s; }
     .am-cam:hover { transform: scale(1.1); background: #0099D6; }
     .am-avw.busy .am-av::after { content: ''; position: absolute; inset: 0; background: rgba(8,34,74,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='white' stroke-width='3' stroke-dasharray='40 20'/%3E%3C/svg%3E") center / 22px no-repeat; animation: amSpin 1s linear infinite; }

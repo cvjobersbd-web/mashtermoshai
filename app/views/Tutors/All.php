@@ -62,8 +62,8 @@ else {
     .tl-acts { display: flex; gap: 10px; }
     .tl-gen { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .tl-gen label { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #CBD5E1; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 700; color: #1F2937; cursor: pointer; background: #fff; }
-    .tl-gen label i { color: #00B5E0; }
-    .tl-gen label.on { border-color: #00CFFF; background: #00CFFF; color: #fff; } .tl-gen label.on i { color: #fff; }
+    .tl-gen label i { color: #0277B6; }
+    .tl-gen label.on { border-color: #00CFFF; background: #00CFFF; color: #08224A; } .tl-gen label.on i { color: #fff; }
     .tl-gen input { display: none; }
     .tl-count { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: #475569; margin: 0 0 18px; }
     .tl-count b { color: #0F172A; font-size: 16px; }
@@ -75,7 +75,7 @@ else {
     .tl-pill.clr { background: #fff; border-color: #E2E8F0; color: #64748B; }
     .tl-pg { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 36px; flex-wrap: wrap; }
     .tl-pg a, .tl-pg span { min-width: 40px; height: 40px; padding: 0 12px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; text-decoration: none; background: #1F2328; color: #fff; }
-    .tl-pg a:hover { background: #00B5E0; color: #fff; }
+    .tl-pg a:hover { background: #00B5E0; color: #08224A; }
     .tl-pg .on { background: #00CFFF; }
     .tl-pg .dots { background: none; color: #1F2328; min-width: 20px; padding: 0; }
     .tl-pg .off { background: #6B7280; opacity: .6; }

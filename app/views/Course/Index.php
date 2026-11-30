@@ -24,7 +24,7 @@ $q = (string)$ViewBag->Q; $cat = (string)$ViewBag->Cat; $cats = $ViewBag->Cats ?
     .ci-cats a.on { background: #08224A; border-color: #08224A; color: #fff; }
     .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .ci-c { background: #fff; border: 1px solid #E3EAF3; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; box-shadow: 0 6px 22px rgba(15,52,103,.06); transition: transform .2s, box-shadow .2s; }
-    .ci-c:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(15,52,103,.13); color: inherit; }
+    .ci-c:hover {  box-shadow: 0 16px 36px rgba(15,52,103,.13); color: inherit; }
     .ci-b { padding: 15px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .ci-b h3 { margin: 0; font-size: 17px; font-weight: 800; color: #0F172A; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .ci-b .st { color: #64748B; font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

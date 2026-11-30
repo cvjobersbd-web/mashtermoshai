@@ -139,7 +139,7 @@ $ViewData['Title'] = 'Application Submitted';
         text-transform: uppercase;
         letter-spacing: 1px;
         font-weight: 800;
-        color: #7A8CA0;
+        color: #5E6B7D;
         margin-bottom: 14px;
         display: flex;
         align-items: center;
@@ -147,7 +147,7 @@ $ViewData['Title'] = 'Application Submitted';
     }
 
         .as-details-title i {
-            color: #028EA5;
+            color: #03758A;
             font-size: 12px;
         }
 
@@ -180,7 +180,7 @@ $ViewData['Title'] = 'Application Submitted';
     }
 
         .as-row-label i {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 12px;
             width: 14px;
         }
@@ -286,13 +286,12 @@ $ViewData['Title'] = 'Application Submitted';
 
     .as-btn-primary {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
     }
 
         .as-btn-primary:hover {
             background: #0099D6;
-            color: white;
-            transform: translateY(-2px);
+            color: white; 
             box-shadow: 0 8px 20px rgba(2,184,245,0.25);
         }
 
@@ -304,8 +303,7 @@ $ViewData['Title'] = 'Application Submitted';
 
         .as-btn-outline:hover {
             background: #F5FBFF;
-            color: #08224A;
-            transform: translateY(-2px);
+            color: #08224A; 
         }
 
     /* ======================
@@ -319,7 +317,7 @@ $ViewData['Title'] = 'Application Submitted';
 
     .as-contact-text {
         font-size: 13px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         margin-bottom: 12px;
     }
 
@@ -339,8 +337,7 @@ $ViewData['Title'] = 'Application Submitted';
 
         .as-wa-btn:hover {
             background: #128C7E;
-            color: white;
-            transform: translateY(-2px);
+            color: white; 
             box-shadow: 0 6px 16px rgba(37, 211, 102, 0.3);
         }
 
@@ -354,7 +351,7 @@ $ViewData['Title'] = 'Application Submitted';
     .as-footer-note {
         margin-top: 22px;
         font-size: 12.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         line-height: 1.6;
         display: flex;
         align-items: center;

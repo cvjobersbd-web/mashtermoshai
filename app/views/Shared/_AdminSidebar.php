@@ -93,7 +93,7 @@ try {
         }
 
         .admin-sidebar-brand small {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 12px;
         }
 
@@ -187,7 +187,7 @@ try {
             display: flex; align-items: center; justify-content: center; border: 2px solid #F5FBFF;
         }
         .admin-mbar-title { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-        .admin-mbar-title small { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #028EA5; }
+        .admin-mbar-title small { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #03758A; }
         .admin-mbar-title strong { font-size: 15px; color: #08224A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* সাইডবার → বাম দিক থেকে ড্রয়ার */
@@ -280,7 +280,7 @@ try {
         .admin-cards-table td:last-child { border-bottom: none !important; }
         .admin-cards-table td::before {
             content: attr(data-label); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
-            color: #7A8CA0; text-align: left; flex-shrink: 0;
+            color: #5E6B7D; text-align: left; flex-shrink: 0;
         }
         .admin-cards-table td.td-actions { justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding-top: 10px !important; }
         .admin-cards-table td.td-actions::before { display: none; }

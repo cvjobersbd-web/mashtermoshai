@@ -16,7 +16,7 @@ $reviews = is_array($Model) ? $Model : [];
     .filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
     .filter-tab { padding: 9px 20px; border-radius: 30px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1.5px solid #DCECF5; color: #475569; background: #fff; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
     .filter-tab:hover { border-color: #02B8F5; color: #08224A; }
-    .filter-tab.active { background: #02B8F5; color: #fff; border-color: #02B8F5; }
+    .filter-tab.active { background: #02B8F5; color: #08224A; border-color: #02B8F5; }
     .filter-tab .cnt { background: rgba(0,0,0,0.08); border-radius: 10px; padding: 0 8px; font-size: 11px; }
     .filter-tab.active .cnt { background: rgba(255,255,255,0.25); }
 
@@ -37,7 +37,7 @@ $reviews = is_array($Model) ? $Model : [];
     .rv-pill.Approved { background: #d4edda; color: #155724; }
     .rv-pill.Rejected { background: #f8d7da; color: #721c24; }
     .rv-text { margin: 14px 0 0; padding: 14px 16px; background: #F5FBFF; border-radius: 12px; font-size: 14.5px; line-height: 1.7; color: #334155; white-space: pre-wrap; position: relative; }
-    .rv-text::before { content: '\201C'; position: absolute; top: -10px; left: 10px; font-size: 44px; color: #02B8F5; font-family: var(--font-heading); line-height: 1; }
+    .rv-text::before { content: '\201C'; position: absolute; top: -10px; left: 10px; font-size: 44px; color: #0277B6; font-family: var(--font-heading); line-height: 1; }
     .rv-adm-note { margin-top: 8px; font-size: 12.5px; color: #8B1E15; }
     .rv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid #EEF5FA; }
     .rv-act { border: none; border-radius: 9px; padding: 8px 16px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: opacity .2s, transform .15s; }

@@ -219,7 +219,7 @@ $CommentIso = function ($dt): string {
 
     .fb-post-user-info .time {
         font-size: 12.5px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         display: flex;
         align-items: center;
         gap: 4px;
@@ -379,7 +379,7 @@ $CommentIso = function ($dt): string {
         height: 36px;
         border-radius: 50%;
         background: #02B8F5;
-        color: #fff;
+        color: #08224A;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -633,7 +633,7 @@ $CommentIso = function ($dt): string {
     }
 
         .modal-textarea::placeholder {
-            color: #7A8CA0;
+            color: #5E6B7D;
         }
 
     .modal-preview {
@@ -676,7 +676,7 @@ $CommentIso = function ($dt): string {
         background: none;
         border: none;
         font-size: 18px;
-        color: #7A8CA0;
+        color: #5E6B7D;
         cursor: pointer;
         padding: 5px;
     }
@@ -687,7 +687,7 @@ $CommentIso = function ($dt): string {
 
     .btn-post {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         border-radius: 8px;
         padding: 10px 20px;
@@ -730,7 +730,7 @@ $CommentIso = function ($dt): string {
 
         .list-header .count-badge {
             background: #02B8F5;
-            color: white;
+            color: #08224A;
             font-size: 12px;
             padding: 4px 12px;
             border-radius: 20px;
@@ -876,7 +876,7 @@ $CommentIso = function ($dt): string {
         }
 
         .tr-rating-line .count {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 12.5px;
         }
 
@@ -897,7 +897,7 @@ $CommentIso = function ($dt): string {
         }
 
             .tr-meta .m-item i {
-                color: #028EA5;
+                color: #03758A;
                 font-size: 12px;
                 width: 14px;
                 text-align: center;
@@ -952,7 +952,7 @@ $CommentIso = function ($dt): string {
 
         .tr-fee .fee-lbl {
             font-size: 10.5px;
-            color: #7A8CA0;
+            color: #5E6B7D;
             text-transform: uppercase;
             letter-spacing: 0.4px;
             font-weight: 600;
@@ -980,7 +980,7 @@ $CommentIso = function ($dt): string {
 
     .btn-request-tr {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         padding: 10px 16px;
         border-radius: 10px;
@@ -1112,8 +1112,7 @@ $CommentIso = function ($dt): string {
     }
 
         .btn-area-contact:hover {
-            background: #E6A100;
-            transform: translateY(-1px);
+            background: #E6A100; 
         }
 
     .helper-card h4 {
@@ -1157,7 +1156,7 @@ $CommentIso = function ($dt): string {
 
         .btn-helper:hover {
             background: #02B8F5;
-            color: white;
+            color: #08224A;
         }
 
     .tid-card {
@@ -1178,7 +1177,7 @@ $CommentIso = function ($dt): string {
         }
 
             .tid-card h5 i {
-                color: #028EA5;
+                color: #03758A;
             }
 
         .tid-card p {
@@ -1212,7 +1211,7 @@ $CommentIso = function ($dt): string {
 
         .tid-card button {
             background: #02B8F5;
-            color: white;
+            color: #08224A;
             border: none;
             padding: 9px 14px;
             border-radius: 8px;
@@ -1240,7 +1239,7 @@ $CommentIso = function ($dt): string {
             height: 70px;
             border-radius: 50%;
             background: #F5FBFF;
-            color: #7A8CA0;
+            color: #5E6B7D;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1378,7 +1377,7 @@ $CommentIso = function ($dt): string {
     }
 
         .tp-rating-line .count {
-            color: #7A8CA0;
+            color: #5E6B7D;
             font-size: 12.5px;
             font-weight: 400;
         }
@@ -1430,7 +1429,7 @@ $CommentIso = function ($dt): string {
     }
 
         .tp-block-title i {
-            color: #028EA5;
+            color: #03758A;
             font-size: 13px;
         }
 
@@ -1456,7 +1455,7 @@ $CommentIso = function ($dt): string {
         .tp-info-item .label {
             font-size: 10.5px;
             text-transform: uppercase;
-            color: #7A8CA0;
+            color: #5E6B7D;
             letter-spacing: 0.4px;
             font-weight: 700;
             margin-bottom: 4px;
@@ -1521,7 +1520,7 @@ $CommentIso = function ($dt): string {
     .ft-form .form-section-label {
         font-size: 11.5px;
         font-weight: 700;
-        color: #7A8CA0;
+        color: #5E6B7D;
         text-transform: uppercase;
         letter-spacing: 0.8px;
         margin: 22px 0 12px;
@@ -1594,7 +1593,7 @@ $CommentIso = function ($dt): string {
     .ft-form .btn-submit {
         width: 100%;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         padding: 15px;
         border-radius: 10px;
@@ -1716,7 +1715,7 @@ $CommentIso = function ($dt): string {
 
         .success-req-id .req-label {
             font-size: 11px;
-            color: #7A8CA0;
+            color: #5E6B7D;
             text-transform: uppercase;
             letter-spacing: 1px;
             font-weight: 700;
@@ -1734,7 +1733,7 @@ $CommentIso = function ($dt): string {
 
     .success-panel .btn-ok {
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border: none;
         padding: 12px 42px;
         border-radius: 10px;
@@ -1858,7 +1857,7 @@ $CommentIso = function ($dt): string {
 </style>
 
 <style>
-    .ft2 { --ft-navy: #0F1B2D; --ft-blue: #1D7FE5; --ft-blue-d: #1468C2; --ft-line: #E6EDF5; --ft-muted: #64748B; --ft-soft: #94A3B8;
+    .ft2 { --ft-navy: #0F1B2D; --ft-blue: #1A6FD8; --ft-blue-d: #1468C2; --ft-line: #E6EDF5; --ft-muted: #64748B; --ft-soft: #94A3B8;
         --ft-shadow: 0 1px 2px rgba(15,27,45,.04), 0 6px 20px rgba(15,27,45,.05); background: #F4F8FC; padding: 22px 0 70px; min-height: 80vh; color: var(--ft-navy); }
     .ft2 *, .ft2 *::before, .ft2 *::after { box-sizing: border-box; }
     .ft2 h1, .ft2 h2, .ft2 h3, .ft2 h4 { color: var(--ft-navy); font-family: inherit; }
@@ -1956,9 +1955,9 @@ $CommentIso = function ($dt): string {
 
     /* sidebar */
     .ft2-side { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 96px; }
-    .ft2-area { padding: 24px 22px; background: radial-gradient(120% 90% at 100% 0%, #1E4A7A 0%, rgba(30,74,122,0) 60%), linear-gradient(160deg, #0F2D4A 0%, #0B2238 100%); border: none; color: #fff; }
+    .ft2-area { padding: 24px 22px; background: #0F2D4A; border: none; color: #fff; }
     .ft2-pin { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.1); display: inline-flex; align-items: center; justify-content: center; color: #FFC21A; font-size: 20px; }
-    .ft2-area h3 { color: #fff !important; margin: 16px 0 10px; font-size: 20px; font-weight: 800; }
+    .ft2-area h3 { color: #fff !important; margin: 0 0 10px; font-size: 20px; font-weight: 800; }
     .ft2-area p { color: #D3DFEC; font-size: 14.5px; line-height: 1.6; margin: 0 0 18px; }
     .ft2-qf { padding: 20px; }
     .ft2-qf h3, .ft2-why h3 { margin: 0 0 16px; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
@@ -2307,7 +2306,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                         </div>
                                     </div>
                                 <?php else: ?>
-                                    <div style="text-align:center; font-size:13px; color:#7A8CA0;">
+                                    <div style="text-align:center; font-size:13px; color:#5E6B7D;">
                                         কমেন্ট করতে <a href="/Account/Login" style="color:#08224A; font-weight:bold;">লগইন করুন</a>
                                     </div>
                                 <?php endif; ?>
@@ -2322,8 +2321,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
             <!-- ======================= RIGHT ======================= -->
             <aside class="ft2-side">
                 <div class="ft2-card ft2-area">
-                    <span class="ft2-pin"><i class="fas fa-location-dot"></i></span>
-                    <h3>Need a Tutor in Your Area?</h3>
+                    <h3><i class="fas fa-location-dot" aria-hidden="true" style="color:#FFC233;margin-right:8px;"></i>Need a Tutor in Your Area?</h3>
                     <p>Can't find the right tutor? Tell us your requirements and our admin will help you find a suitable tutor.</p>
                     <button type="button" class="ft2-btn yellow block" onclick="openAreaTuitionModal()"><i class="fas fa-headset"></i> Contact Admin</button>
                 </div>
@@ -2363,7 +2361,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
 <div class="modal fade" id="postRulesModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title"><i class="far fa-clock me-1" style="color:#1D7FE5;"></i> পোস্ট করার নিয়ম</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-header"><h5 class="modal-title"><i class="far fa-clock me-1" style="color:#1A6FD8;"></i> পোস্ট করার নিয়ম</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
             <div class="modal-body">
                 <ul class="ft2-rules">
                     <li><i class="fas fa-check"></i> শুধু যাচাইকৃত টিচাররা পোস্ট করতে পারবেন — পোস্ট করা সম্পূর্ণ ফ্রি।</li>
@@ -3691,7 +3689,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                     + '  <div class="field"><label>Monthly Budget (৳)</label><input type="text" id="atBudget" /></div>'
                     + '  <div class="field"><label>Additional Requirements</label><textarea id="atNotes"></textarea></div>'
                     + '  <button type="submit" class="btn-submit" id="atSubmitBtn"><i class="fas fa-headset"></i> Send to Admin</button>'
-                    + '  <p style="font-size:12px; color:#7A8CA0; text-align:center; margin:12px 0 0;"><i class="fas fa-shield-alt me-1"></i> Our admin team will contact you within 24 hours.</p>'
+                    + '  <p style="font-size:12px; color:#5E6B7D; text-align:center; margin:12px 0 0;"><i class="fas fa-shield-alt me-1"></i> Our admin team will contact you within 24 hours.</p>'
                     + '</form>';
 
                 new bootstrap.Modal(document.getElementById('areaTuitionModal')).show();
@@ -3882,7 +3880,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                             <i class="${u.isSaved ? 'fas' : 'far'} fa-bookmark"></i> <span>${u.isSaved ? 'Saved' : 'Save'}</span>
                                         </button>`;
                     html += `
-                                        <a href="/Profile/Show/${encodeURIComponent(u.id)}" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; padding:12px; border-radius:12px; background:#02B8F5; color:#fff; font-weight:700; text-decoration:none;">
+                                        <a href="/Profile/Show/${encodeURIComponent(u.id)}" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; padding:12px; border-radius:12px; background:#02B8F5; color:#08224A; font-weight:700; text-decoration:none;">
                                             <i class="fas fa-user"></i> View Full Profile
                                         </a>`;
 

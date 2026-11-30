@@ -12,19 +12,19 @@
         filter: drop-shadow(0 2px 2px rgba(8,34,74,.25)); }
     .tl-card:has(.tl-crown) { padding-top: 30px; }
     .tl-badges { display: flex; gap: 5px; justify-content: center; align-items: center; min-height: 20px; margin-top: 8px; font-size: 14px; }
-    .tl-badges .pr { color: #F59E0B; } .tl-badges .tp { color: #A855F7; } .tl-badges .vf { color: #00B5E0; }
+    .tl-badges .pr { color: #F59E0B; } .tl-badges .tp { color: #A855F7; } .tl-badges .vf { color: #0277B6; }
     .tl-name { margin: 6px 0 0; font-size: 16px; font-weight: 700; color: #1F2937; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tl-inst { margin-top: 8px; font-size: 13px; color: #6B7280; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tl-rate { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; color: #F59E0B; font-size: 12.5px; text-decoration: none; }
     .tl-rate span { color: #64748B; font-size: 12px; margin-left: 5px; font-weight: 600; }
     .tl-rate:hover span { color: #0284C7; text-decoration: underline; }
     .tl-loc { margin-top: 6px; font-size: 13.5px; color: #374151; }
-    .tl-loc i { color: #00CFFF; margin-right: 3px; }
+    .tl-loc i { color: #0277B6; margin-right: 3px; }
     .tl-see { margin-top: 16px; align-self: stretch; margin-left: -14px; margin-right: -14px; display: block; background: #1F2328; color: #fff !important; font-weight: 700; font-size: 14px; padding: 10px 0; text-decoration: none; transition: background .2s; }
     .tl-see:hover { background: #00B5E0; }
     .tl-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
     .tl-h h2, .tl-h h1 { margin: 0; font-size: 26px; font-weight: 600; color: #1F2937; font-family: var(--font-heading); }
-    .tl-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 6px; background: #00CFFF; color: #fff !important; font-weight: 700; font-size: 13px; text-decoration: none; border: none; cursor: pointer; font-family: inherit; }
+    .tl-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 6px; background: #00CFFF; color: #08224A !important; font-weight: 700; font-size: 13px; text-decoration: none; border: none; cursor: pointer; font-family: inherit; }
     .tl-btn:hover { background: #00B5E0; }
     .tl-btn.light { background: #fff; color: #1F2937 !important; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
     .tl-btn.light:hover { background: #F1F5F9; }

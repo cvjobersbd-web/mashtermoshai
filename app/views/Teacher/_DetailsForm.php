@@ -54,9 +54,9 @@ $subChips = function (array $list) use ($selSub) {
 <style>
     .la-box { border: 1.5px solid #DCE7F0; border-radius: 14px; padding: 12px; background: #FBFDFF; }
     .la-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; padding-bottom: 10px; border-bottom: 1px dashed #E2E8F0; margin-bottom: 10px; }
-    .la-tags .la-empty { color: #94A3B8; font-size: 13px; font-style: normal; }
+    .la-tags .la-empty { color: #6B7280; font-size: 13px; font-style: normal; }
     .la-tags .la-tag ~ .la-empty { display: none; }
-    .la-tag { display: inline-flex; align-items: center; gap: 6px; background: #00B5E0; color: #fff; border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 13px; font-weight: 600; }
+    .la-tag { display: inline-flex; align-items: center; gap: 6px; background: #00B5E0; color: #08224A; border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 13px; font-weight: 600; }
     .la-tag button { border: none; background: rgba(255,255,255,.25); color: #fff; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; line-height: 1; cursor: pointer; padding: 0; }
     .la-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .la-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 210px; overflow-y: auto; padding: 2px; }
@@ -71,7 +71,7 @@ $subChips = function (array $list) use ($selSub) {
     .td-sec { margin-bottom: 26px; padding-bottom: 22px; border-bottom: 2px solid #F1F7FC; }
     .td-sec:last-of-type { border-bottom: none; }
     .td-sec h4 { font-size: 17px; font-weight: 700; color: #08224A; margin: 0 0 4px; display: flex; align-items: center; gap: 9px; }
-    .td-sec h4 i { color: #00B5E0; }
+    .td-sec h4 i { color: #0277B6; }
     .td-sec .hint { font-size: 12.5px; color: #64748B; margin: 0 0 14px; }
     .td-sec label.form-label { font-weight: 600; font-size: 13.5px; color: #334155; margin-bottom: 5px; }
     .td-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -84,7 +84,7 @@ $subChips = function (array $list) use ($selSub) {
     .td-edu td { padding: 0 4px; vertical-align: middle; }
     .td-edu td:first-child { font-weight: 700; font-size: 13px; color: #08224A; white-space: nowrap; padding-right: 10px; }
     .td-edu input { font-size: 13px; padding: 7px 9px; }
-    .td-edu tr.edu-off td { opacity: .45; } .td-edu .edu-na { display: none; font-weight: 600; color: #94A3B8; font-size: 11px; margin-left: 6px; }
+    .td-edu tr.edu-off td { opacity: .45; } .td-edu .edu-na { display: none; font-weight: 600; color: #6B7280; font-size: 11px; margin-left: 6px; }
     .td-edu tr.edu-off .edu-na { display: inline; }
     .td-subs { border: 1px solid #E5ECF3; border-radius: 12px; padding: 10px 12px; max-height: 420px; overflow-y: auto; }
     .td-subs-hint { font-size: 12.5px; color: #64748B; margin: 0 0 8px; }
@@ -106,7 +106,7 @@ $subChips = function (array $list) use ($selSub) {
 <div class="td-sec">
     <h4><i class="fas fa-user-pen"></i> নিজের সম্পর্কে (Preface)</h4>
     <p class="hint">স্টুডেন্ট আর অভিভাবকরা আপনার ডিটেইলস পেজে এগুলো প্রথমে দেখবে।</p>
-    <div class="mb-3"><label class="form-label">Preface — নিজের পরিচয় ও কেন আপনাকে নেবে <span style="color:#94A3B8;font-weight:400;">(ঐচ্ছিক)</span></label><textarea name="td[preface]" class="form-control" rows="5" maxlength="3000" placeholder="যেমন: আমি ঢাকা বিশ্ববিদ্যালয়ে পদার্থবিজ্ঞানে পড়ছি। ধৈর্য নিয়ে বেসিক থেকে বুঝিয়ে পড়াই, নিয়মিত পরীক্ষা নিই..."><?= e(td_preface($d)) ?></textarea></div>
+    <div class="mb-3"><label class="form-label">Preface — নিজের পরিচয় ও কেন আপনাকে নেবে <span style="color:#6B7280;font-weight:400;">(ঐচ্ছিক)</span></label><textarea name="td[preface]" class="form-control" rows="5" maxlength="3000" placeholder="যেমন: আমি ঢাকা বিশ্ববিদ্যালয়ে পদার্থবিজ্ঞানে পড়ছি। ধৈর্য নিয়ে বেসিক থেকে বুঝিয়ে পড়াই, নিয়মিত পরীক্ষা নিই..."><?= e(td_preface($d)) ?></textarea></div>
     <div><label class="form-label">Tuition Job Experience — পড়ানোর অভিজ্ঞতা</label><textarea name="td[tuitionExperience]" class="form-control" rows="3" maxlength="1500" placeholder="কোন ক্লাস, কত বছর, কেমন ফলাফল..."><?= e($d['tuitionExperience']) ?></textarea></div>
 </div>
 
@@ -139,7 +139,7 @@ $subChips = function (array $list) use ($selSub) {
         <div class="col-md-4 mb-3"><label class="form-label">Living Location (এলাকা)</label>
             <select id="tdAreaSel" class="form-select"><option value="">— আগে জেলা বাছাই করুন —</option></select>
             <input name="td[livingArea]" id="tdArea" class="form-control mt-2" maxlength="80" value="<?= e($d['livingArea']) ?>" placeholder="এলাকার নাম লিখুন" style="display:none;" /></div>
-        <div class="col-12 mb-3"><label class="form-label">Preferred Tutoring Locations <span style="color:#94A3B8; font-weight:400;">(যেসব এলাকায় পড়াতে পারবেন — একাধিক বাছাই করুন)</span></label>
+        <div class="col-12 mb-3"><label class="form-label">Preferred Tutoring Locations <span style="color:#6B7280; font-weight:400;">(যেসব এলাকায় পড়াতে পারবেন — একাধিক বাছাই করুন)</span></label>
             <div class="la-box" id="laBox">
                 <div class="la-tags" id="laTags"><?php foreach ($d['preferredAreas'] as $pa): ?><span class="la-tag"><?= e($pa) ?><input type="hidden" name="td[preferredAreas][]" value="<?= e($pa) ?>" /><button type="button" aria-label="সরান">✕</button></span><?php endforeach; ?><em class="la-empty">এখনো কোনো এলাকা বাছাই করা হয়নি</em></div>
                 <div class="la-ctl">
@@ -259,7 +259,7 @@ $subChips = function (array $list) use ($selSub) {
         <div class="col-6 col-md-4 mb-3"><label class="form-label">Religion</label><?= $sel('religion', ['Islam', 'Hinduism', 'Christianity', 'Buddhism', 'Other'], $d['religion'], 'বাছাই করুন') ?></div>
         <div class="col-6 col-md-4 mb-3"><label class="form-label">Nationality</label><input name="td[nationality]" class="form-control" maxlength="40" value="<?= e($d['nationality'] !== '' ? $d['nationality'] : 'Bangladeshi') ?>" /></div>
         <?php [$dbY, $dbM, $dbD] = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$d['dob'], $dm) ? [$dm[1], (int)$dm[2], (int)$dm[3]] : ['', 0, 0]; ?>
-        <div class="col-12 col-md-4 mb-3"><label class="form-label">Date of Birth <span style="color:#94A3B8;font-weight:400;">(দিন / মাস / সাল)</span></label>
+        <div class="col-12 col-md-4 mb-3"><label class="form-label">Date of Birth <span style="color:#6B7280;font-weight:400;">(দিন / মাস / সাল)</span></label>
             <div class="td-dob">
                 <select name="td[dobD]" class="form-select" aria-label="দিন"><option value="">দিন</option><?php for ($i = 1; $i <= 31; $i++): ?><option value="<?= $i ?>"<?= $i === $dbD ? ' selected' : '' ?>><?= $i ?></option><?php endfor; ?></select>
                 <select name="td[dobM]" class="form-select" aria-label="মাস"><option value="">মাস</option><?php foreach (['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as $i => $mn): ?><option value="<?= $i + 1 ?>"<?= $i + 1 === $dbM ? ' selected' : '' ?>><?= $mn ?></option><?php endforeach; ?></select>
@@ -314,7 +314,7 @@ $subChips = function (array $list) use ($selSub) {
             if (q && x[0].toLowerCase().indexOf(q) === -1 && (x[1] || '').indexOf(q) === -1) return;
             h += '<button type="button" class="la-chip' + (has(x[0]) ? ' on' : '') + '" data-v="' + esc(x[0]) + '">' + esc(x[0]) + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</button>';
         });
-        chips.innerHTML = h || '<span style="color:#94A3B8;font-size:13px;">এই নামে কোনো এলাকা নেই — নিচে নিজে লিখে যোগ করুন</span>';
+        chips.innerHTML = h || '<span style="color:#6B7280;font-size:13px;">এই নামে কোনো এলাকা নেই — নিচে নিজে লিখে যোগ করুন</span>';
     }
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     chips.addEventListener('click', function (e) { var b = e.target.closest('.la-chip'); if (!b) return; var v = b.getAttribute('data-v'); if (has(v)) removeTag(v); else addTag(v); drawChips(); });

@@ -322,7 +322,7 @@ $ViewData['Title'] = 'Tuition Posts - Admin Panel';
         gap: 8px;
         padding: 12px 24px;
         background: #02B8F5;
-        color: white;
+        color: #08224A;
         border-radius: 10px;
         font-weight: 700;
         font-size: 14px;

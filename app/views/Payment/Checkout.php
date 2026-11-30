@@ -27,7 +27,7 @@ $jsMethods = array_map(function ($m) {
 <style>
     .co-wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 60px; }
     .co-back { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: #475569; text-decoration: none; margin-bottom: 14px; }
-    .co-back:hover { color: #1D7FE5; }
+    .co-back:hover { color: #1A6FD8; }
     .co-h1 { font-size: clamp(22px, 3vw, 28px); font-weight: 800; color: #08224A; margin: 0 0 4px; }
     .co-lead { color: #64748B; font-size: 14.5px; margin: 0 0 20px; }
     .co-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
@@ -54,13 +54,13 @@ $jsMethods = array_map(function ($m) {
     .co-bal-res { margin-top: 10px; font-size: 14px; color: #0F172A; font-weight: 600; }
     .co-bal-res b { color: #15803D; font-size: 16px; }
     .co-step { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 16.5px; font-weight: 800; color: #08224A; }
-    .co-step b { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .co-step b { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
     .co-methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .co-m { position: relative; border: 2px solid #E2E8F0; background: #fff; border-radius: 14px; padding: 14px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 70px; transition: border-color .2s, box-shadow .2s, transform .15s; }
     .co-m:hover { border-color: #9EC2FA; }
-    .co-m.on { border-color: #1D7FE5; box-shadow: 0 0 0 4px rgba(29,127,229,.12); }
-    .co-m.on::after { content: '\f00c'; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free'; font-weight: 900; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #1D7FE5; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .co-m.on { border-color: #1A6FD8; box-shadow: 0 0 0 4px rgba(29,127,229,.12); }
+    .co-m.on::after { content: '\f00c'; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free'; font-weight: 900; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #1A6FD8; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 
     /* এজেন্ট নম্বর (Cash Out) ওয়ালেট */
     .co-methods.has-agent { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -69,8 +69,8 @@ $jsMethods = array_map(function ($m) {
     .co-m.agent .lg img { height: 100%; width: auto; max-width: 130px; object-fit: contain; }
     .co-m.agent .num { font-size: 15.5px; font-weight: 800; color: #0F172A; letter-spacing: .3px; font-family: var(--font-heading); }
     .co-m.agent small { font-size: 12px; color: #64748B; margin-top: -6px; }
-    .co-m.agent.on { border-color: var(--wc, #1D7FE5); background: color-mix(in srgb, var(--wc, #1D7FE5) 7%, #fff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wc, #1D7FE5) 14%, transparent); }
-    .co-m.agent.on::after { background: var(--wc, #1D7FE5); }
+    .co-m.agent.on { border-color: var(--wc, #1A6FD8); background: color-mix(in srgb, var(--wc, #1A6FD8) 7%, #fff); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wc, #1A6FD8) 14%, transparent); }
+    .co-m.agent.on::after { background: var(--wc, #1A6FD8); }
     .co-m.plain { grid-column: span 2; min-height: 64px; }
     .co-agent { border-radius: 16px; padding: 18px; background: #FBF7F3; border: 1px solid #EFE3D6; }
     .co-agent .lg img { height: 34px; width: auto; max-width: 150px; object-fit: contain; display: block; }
@@ -87,11 +87,11 @@ $jsMethods = array_map(function ($m) {
     .co-qr-img { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; border: 1px solid #DCECF5; background: #fff; padding: 8px; cursor: zoom-in; overflow: hidden; }
     .co-qr-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .co-qr-acts { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
-    .co-qr-acts a, .co-qr-acts button { font-size: 12.5px; font-weight: 700; color: #1D7FE5; background: #EFF6FF; border: none; border-radius: 9px; padding: 7px 12px; text-decoration: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-    .co-noqr { padding: 30px 12px; border: 2px dashed #DCECF5; border-radius: 16px; color: #94A3B8; font-size: 13px; }
+    .co-qr-acts a, .co-qr-acts button { font-size: 12.5px; font-weight: 700; color: #1A6FD8; background: #EFF6FF; border: none; border-radius: 9px; padding: 7px 12px; text-decoration: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .co-noqr { padding: 30px 12px; border: 2px dashed #DCECF5; border-radius: 16px; color: #6B7280; font-size: 13px; }
     .co-accsel { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .co-accsel button { border: 1.5px solid #DCECF5; background: #fff; border-radius: 30px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
-    .co-accsel button.on { border-color: #1D7FE5; background: #EFF6FF; color: #1D7FE5; }
+    .co-accsel button.on { border-color: #1A6FD8; background: #EFF6FF; color: #1A6FD8; }
     .co-amount { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #08224A, #134856); color: #fff; margin-bottom: 12px; }
     .co-amount small { display: block; font-size: 12px; color: #CFF2FC; }
     .co-amount b { font-size: 26px; font-weight: 800; font-family: var(--font-heading); }
@@ -111,17 +111,17 @@ $jsMethods = array_map(function ($m) {
     .co-f label .req { color: #DC2626; }
     .co-f input[type=text], .co-f input[type=date], .co-f textarea { width: 100%; border: 1.5px solid #DCECF5; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; outline: none; background: #F8FBFE; font-family: inherit; }
     .co-f .co-sel { width: 100%; border: 1.5px solid #DCECF5; border-radius: 12px; padding: 11px 14px; font-size: 14.5px; outline: none; background: #F8FBFE; font-family: inherit; cursor: pointer; }
-    .co-f .co-sel:focus { border-color: #1D7FE5; background: #fff; }
+    .co-f .co-sel:focus { border-color: #1A6FD8; background: #fff; }
     .co-f .bad .co-sel { border-color: #DC2626 !important; }
     .co-f input[hidden] { display: none; }
-    .co-f input:focus, .co-f textarea:focus { border-color: #1D7FE5; background: #fff; box-shadow: 0 0 0 3px rgba(29,127,229,.10); }
+    .co-f input:focus, .co-f textarea:focus { border-color: #1A6FD8; background: #fff; box-shadow: 0 0 0 3px rgba(29,127,229,.10); }
     .co-f .bad input, .co-f .bad .co-drop { border-color: #DC2626 !important; }
     .co-f textarea { min-height: 80px; resize: vertical; }
     .co-hint { margin-top: 6px; font-size: 12.5px; color: #64748B; line-height: 1.55; }
     .co-hint.warn { color: #9A5B00; background: #FFF8E6; border-radius: 9px; padding: 7px 10px; }
     .co-f .co-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 130px; border: 2px dashed #B9D6E6; border-radius: 14px; background: #F8FBFE; cursor: pointer; text-align: center; padding: 14px; transition: border-color .2s, background .2s; }
-    .co-drop:hover, .co-drop.drag { border-color: #1D7FE5; background: #EFF6FF; }
-    .co-drop i.big { font-size: 28px; color: #1D7FE5; }
+    .co-drop:hover, .co-drop.drag { border-color: #1A6FD8; background: #EFF6FF; }
+    .co-drop i.big { font-size: 28px; color: #1A6FD8; }
     .co-drop b { font-size: 14px; color: #08224A; }
     .co-drop small { color: #64748B; font-size: 12.5px; }
     .co-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -133,22 +133,22 @@ $jsMethods = array_map(function ($m) {
     .co-prev button { border: none; background: #FEF2F2; color: #DC2626; border-radius: 9px; padding: 7px 11px; cursor: pointer; font-weight: 700; font-size: 12.5px; }
     .co-err { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: #FEF2F2; color: #B91C1C; font-size: 13.5px; font-weight: 600; }
     .co-err.show { display: block; }
-    .co-submit { margin-top: 18px; width: 100%; border: none; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #1D7FE5, #02B8F5); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 10px 24px rgba(29,127,229,.25); }
+    .co-submit { margin-top: 18px; width: 100%; border: none; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #1A6FD8, #02B8F5); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 10px 24px rgba(29,127,229,.25); }
     .co-submit:disabled { opacity: .65; cursor: default; }
     .co-agree { margin: 10px 0 0; text-align: center; font-size: 12.5px; color: #64748B; } .co-agree a { color: #0284C7; font-weight: 700; }
 
     .co-sum { position: sticky; top: 96px; }
     .co-sum h3 { font-size: 15px; font-weight: 800; color: #08224A; margin: 0 0 12px; }
     .co-pkg { padding: 14px; border-radius: 14px; background: #F5F9FF; border: 1px solid #DCE9FB; }
-    .co-pkg .aud { font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #1D7FE5; }
+    .co-pkg .aud { font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #1A6FD8; }
     .co-pkg .nm { font-size: 19px; font-weight: 800; color: #08224A; margin-top: 2px; }
     .co-pkg .du { font-size: 13px; color: #64748B; margin-top: 2px; }
     .co-line { display: flex; justify-content: space-between; font-size: 14px; color: #475569; padding: 10px 0; border-bottom: 1px dashed #E2E8F0; }
     .co-line.tot { border: none; font-size: 16px; color: #08224A; font-weight: 800; }
-    .co-line s { color: #94A3B8; }
+    .co-line s { color: #6B7280; }
     .co-how { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
     .co-how li { display: flex; gap: 10px; font-size: 13px; color: #475569; line-height: 1.5; }
-    .co-how li i { color: #1D7FE5; width: 16px; margin-top: 3px; }
+    .co-how li i { color: #1A6FD8; width: 16px; margin-top: 3px; }
     .co-alert { padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.6; display: flex; gap: 10px; margin-bottom: 16px; }
     .co-alert.warn { background: #FFF8E6; border: 1px solid #F8E1A5; color: #7A4B00; }
     .co-alert.info { background: #EFF6FF; border: 1px solid #CFE0FB; color: #1E3A8A; }
@@ -161,7 +161,7 @@ $jsMethods = array_map(function ($m) {
     .co-eps img { display: block; width: 100%; max-width: 520px; height: auto; }
     .co-eps span { display: block; margin-top: 8px; font-size: 13px; color: #334155; font-weight: 600; line-height: 1.5; }
     .co-eps span b { color: #15803D; }
-    .co-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #94A3B8; font-size: 12.5px; font-weight: 700; }
+    .co-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #6B7280; font-size: 12.5px; font-weight: 700; }
     .co-or::before, .co-or::after { content: ''; flex: 1; height: 1px; background: #E2E8F0; }
     .co-how[hidden] { display: none; }
     .co-lb { position: fixed; inset: 0; z-index: 3000; background: rgba(2,6,23,.82); display: flex; align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; }
@@ -301,7 +301,7 @@ $jsMethods = array_map(function ($m) {
                         <?php $refOpts = $ViewBag->RefOptions ?? []; [$rk, $rn] = $ViewBag->RefSel ?? ['', '']; if (!isset($refOpts[$rk])) { $rk = ''; $rn = ''; } ?>
                         <?php if ($refOpts): ?>
                         <div class="full" data-f="reference">
-                            <label for="coRef">কোথা থেকে জেনে কিনছেন? <span style="font-weight:500;color:#94A3B8;">(ঐচ্ছিক)</span></label>
+                            <label for="coRef">কোথা থেকে জেনে কিনছেন? <span style="font-weight:500;color:#6B7280;">(ঐচ্ছিক)</span></label>
                             <select id="coRef" name="reference" class="co-sel">
                                 <option value="">— বাছাই করুন (ঐচ্ছিক) —</option>
                                 <?php foreach ($refOpts as $k => $o): ?><option value="<?= e($k) ?>"<?= $rk === $k ? ' selected' : '' ?>><?= e($o['label']) ?></option><?php endforeach; ?>
@@ -311,7 +311,7 @@ $jsMethods = array_map(function ($m) {
                         <?php $rfOn = false; try { $rfOn = db()->ReferralSettings()['enabled'] && (int)$pkg->Price > 0 && empty($pkg->IsApply); } catch (Throwable $e) { } ?>
                         <?php if ($rfOn): $preCode = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)input_str('code', ''))); ?>
                         <div class="full" data-f="refCode">
-                            <label for="coRefCode"><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল কোড <span style="font-weight:500;color:#94A3B8;">(ঐচ্ছিক)</span></label>
+                            <label for="coRefCode"><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল কোড <span style="font-weight:500;color:#6B7280;">(ঐচ্ছিক)</span></label>
                             <input type="text" id="coRefCode" name="refCode" maxlength="14" autocomplete="off" placeholder="কেউ কোড দিয়ে থাকলে লিখুন — যেমন MM7K2QXA" value="<?= e($preCode) ?>" style="text-transform:uppercase;letter-spacing:.5px;" />
                             <div class="co-hint" id="coRefMsg"><i class="fas fa-info-circle"></i> যে আপনাকে কোড দিয়েছে, পেমেন্ট Accept হলে সে বোনাস পাবে। আপনার দামে কোনো পরিবর্তন হবে না।</div>
                         </div>

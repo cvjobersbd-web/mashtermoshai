@@ -51,7 +51,7 @@ $benefitGrid = function (array $list, string $title) { if (!$list) return; ?>
 
 ?>
 <style>
-    .pk-offer { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, #F5F3FF, #FDF4FF); border: 1.5px dashed #8B5CF6; color: #5B21B6; font-size: 13px; line-height: 1.5; }
+    .pk-offer { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 4px; padding: 12px 0 2px; border-radius: 0; background: none; border: none; border-top: 1px dashed #C4B5FD; color: #5B21B6; font-size: 13px; line-height: 1.5; }
     .pk-apply { display: flex; gap: 14px; align-items: center; margin: 18px 0 4px; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1.5px dashed #F59E0B; box-shadow: 0 6px 18px rgba(8,34,74,.05); }
     .pk-apply .ic { width: 48px; height: 48px; border-radius: 14px; background: #FEF3C7; color: #B45309; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
     .pk-apply .tx { flex: 1; min-width: 0; } .pk-apply .tx b { display: block; color: #08224A; font-size: 16px; font-weight: 800; }
@@ -125,7 +125,7 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
     .pk-wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
     .pk-hero { position: relative; overflow: hidden; color: #fff; min-height: 300px; display: flex; align-items: center;
         background: linear-gradient(90deg, #0E4A5E 0%, #0E4A5E 34%, rgba(14,74,94,.82) 46%, rgba(14,74,94,0) 64%), var(--pk-img, none) right center / cover no-repeat, linear-gradient(120deg, #0E4A5E, #1B6A80); }
-    .pk-hero.noimg { background: radial-gradient(circle at 85% 30%, rgba(2,184,245,.35), transparent 45%), linear-gradient(120deg, #0E4A5E, #1B6A80); }
+    .pk-hero.noimg { background: #0E4A5E; }
     .pk-hero-in { position: relative; z-index: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 42px 16px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
     .pk-hero-art { position: relative; flex-shrink: 0; width: 380px; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
     .pk-bubble { position: relative; background: #fff; color: #1D4ED8; font-weight: 800; font-size: 19px; line-height: 1.45; padding: 14px 22px; border-radius: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
@@ -144,7 +144,7 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
     .pk-free-note a { margin-left: auto; white-space: nowrap; font-weight: 800; color: #fff; background: #16A34A; padding: 8px 14px; border-radius: 10px; text-decoration: none; }
     .pk-hero-txt { max-width: 520px; }
     .pk-hero small { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; padding: 6px 14px; border-radius: 20px; background: rgba(255,255,255,.16); color: #fff; }
-    .pk-hero h1 { margin: 14px 0 10px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; color: #fff; line-height: 1.2; }
+    .pk-hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; color: #fff; line-height: 1.2; }
     .pk-hero p { margin: 0; font-size: 16px; line-height: 1.7; color: rgba(255,255,255,.92); }
 
     .pk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -154,20 +154,20 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
     .pk-tabbar .pk-tabs-in { margin-top: 0; box-shadow: 0 12px 30px rgba(8,34,74,.18); }
     .pk-tabs-in { display: inline-flex; gap: 6px; padding: 6px; margin-top: 22px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
     .pk-tab { border: none; background: none; padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: #1E293B; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; transition: background .2s, color .2s; }
-    .pk-tab.on { background: linear-gradient(135deg, #1D7FE5, #2B8CF0); color: #fff; box-shadow: 0 6px 16px rgba(29,127,229,.35); }
+    .pk-tab.on { background: linear-gradient(135deg, #1A6FD8, #1F72D6); color: #fff; box-shadow: 0 6px 16px rgba(29,127,229,.35); }
 
     .pk-me { max-width: 760px; margin: 26px auto 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1px solid #DCECF5; font-size: 14px; color: #334155; }
-    .pk-me > i { color: #1D7FE5; font-size: 18px; }
+    .pk-me > i { color: #1A6FD8; font-size: 18px; }
     .pk-me > div { flex: 1; min-width: 200px; }
     .pk-me b { color: #08224A; }
     .pk-me-p { display: inline-flex; gap: 5px; align-items: center; margin-left: 8px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 12px; background: #FEF3C7; color: #92400E; }
-    .pk-me a { font-weight: 700; color: #1D7FE5; text-decoration: none; font-size: 13.5px; }
+    .pk-me a { font-weight: 700; color: #1A6FD8; text-decoration: none; font-size: 13.5px; }
     .pk-sec { margin-top: 30px; }
     .pk-ben-h { text-align: center; margin: 38px 0 16px; }
     .pk-ben-h h3 { font-size: 20px; font-weight: 800; color: #08224A; margin: 0; }
     .pk-ben { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
     .pk-ben-i { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #DCECF5; border-radius: 16px; padding: 16px; }
-    .pk-ben-i .ic { width: 44px; height: 44px; border-radius: 13px; background: #E3F2FF; color: #1D7FE5; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .pk-ben-i .ic { width: 44px; height: 44px; border-radius: 13px; background: #E3F2FF; color: #1A6FD8; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
     .pk-ben-i .ic .blue-tick { width: 26px; height: 26px; margin: 0; }
     .pk-ben-i b { display: block; color: #08224A; font-size: 15px; font-weight: 800; }
     .pk-ben-i p { margin: 4px 0 0; color: #475569; font-size: 13.5px; line-height: 1.6; }
@@ -190,25 +190,25 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
     .pk-grid.few { grid-template-columns: repeat(auto-fit, minmax(260px, 320px)); justify-content: center; }
     .pk-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; background: #fff; border: 1.5px solid #E3ECF5; border-radius: 18px; padding: 22px 20px 20px;
         box-shadow: 0 6px 22px rgba(8,34,74,.06); transition: transform .2s, box-shadow .2s; }
-    .pk-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(8,34,74,.10); }
-    .pk-card.featured { border: 2px solid #1D7FE5; box-shadow: 0 16px 38px rgba(29,127,229,.20); }
+    .pk-card:hover {  box-shadow: 0 16px 36px rgba(8,34,74,.10); }
+    .pk-card.featured { border: 2px solid #1A6FD8; box-shadow: 0 16px 38px rgba(29,127,229,.20); }
     .pk-top { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 30px; }
     .pk-name { font-size: 18px; font-weight: 800; color: #08224A; padding-top: 3px; }
     .pk-badge { font-size: 12.5px; font-weight: 800; padding: 5px 13px; border-radius: 20px; background: #FFD84D; color: #4A3200; white-space: nowrap; }
-    .pk-card.featured .pk-badge { background: #1D7FE5; color: #fff; }
+    .pk-card.featured .pk-badge { background: #1A6FD8; color: #fff; }
     .pk-dur { margin-top: 2px; font-size: 13px; color: #64748B; }
     .pk-price { margin-top: 14px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
     .pk-price b { font-size: 40px; font-weight: 800; color: #08224A; line-height: 1; font-family: var(--font-heading); letter-spacing: -.5px; }
-    .pk-price s { font-size: 17px; color: #94A3B8; font-weight: 600; }
+    .pk-price s { font-size: 17px; color: #6B7280; font-weight: 600; }
     .pk-pill { display: inline-flex; align-items: center; margin-top: 12px; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 8px; background: #EEF2F6; color: #334155; }
     .pk-pill.green { background: #DDF6E6; color: #12733B; }
     .pk-feat { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; flex: 1; width: 100%; }
     .pk-feat li { display: flex; gap: 10px; font-size: 14px; color: #1E293B; line-height: 1.5; }
     .pk-feat i { flex-shrink: 0; width: 19px; height: 19px; border-radius: 50%; background: #22C55E; color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; }
-    .pk-btn { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #1D7FE5; background: #fff; color: #1D7FE5 !important; font-weight: 700; font-size: 15px;
+    .pk-btn { margin-top: 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #1A6FD8; background: #fff; color: #1A6FD8 !important; font-weight: 700; font-size: 15px;
         padding: 12px; border-radius: 12px; cursor: pointer; text-decoration: none; transition: background .2s, color .2s, box-shadow .2s; }
     .pk-btn i { font-size: 13px; }
-    .pk-btn:hover, .pk-card.featured .pk-btn { background: linear-gradient(135deg, #1D7FE5, #2B8CF0); color: #fff !important; border-color: transparent; box-shadow: 0 8px 20px rgba(29,127,229,.3); }
+    .pk-btn:hover, .pk-card.featured .pk-btn { background: linear-gradient(135deg, #1A6FD8, #1F72D6); color: #fff !important; border-color: transparent; box-shadow: 0 8px 20px rgba(29,127,229,.3); }
 
     .pk-free { display: flex; flex-direction: column; background: linear-gradient(160deg, #F0FAFF 0%, #fff 60%); }
     .pk-free .pk-price b { color: #157347; }
@@ -218,7 +218,7 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
     .pk-note { margin: 22px auto 0; max-width: 760px; display: flex; gap: 10px; align-items: flex-start; padding: 13px 16px; border-radius: 14px; background: #FFF8E6; border: 1px solid #F8E1A5; color: #7A4B00; font-size: 13.5px; line-height: 1.6; }
     .pk-goal { margin-top: 40px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .pk-goal > div { background: #fff; border: 1px solid #DCECF5; border-radius: 18px; padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
-    .pk-goal i.big { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; background: #E3F2FF; color: #1D7FE5; }
+    .pk-goal i.big { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; background: #E3F2FF; color: #1A6FD8; }
     .pk-goal h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #08224A; }
     .pk-goal p { margin: 0; font-size: 13.5px; color: #475569; line-height: 1.65; }
     .pk-empty { text-align: center; padding: 40px 16px; border: 2px dashed #DCECF5; border-radius: 18px; color: #64748B; background: #fff; }
@@ -257,7 +257,6 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
     <section class="pk-hero<?= $bannerImg === '' ? ' noimg' : '' ?>"<?= $bannerImg !== '' ? ' style="--pk-img:url(\'' . e($bannerImg) . '\')"' : '' ?>>
         <div class="pk-hero-in">
             <div class="pk-hero-txt">
-                <small><i class="fas fa-graduation-cap"></i> <?= t('টিউটর ও শিক্ষার্থী সেবা', 'Tutor &amp; Student Service') ?></small>
                 <h1><?= t('মাষ্টার মশাই প্যাকেজ', 'Mashter Moshai Packages') ?></h1>
                 <p><?= t('শিক্ষক ও শিক্ষার্থীদের জন্য আলাদা সুবিধা — নিরাপদ ও সহজভাবে টিউশন শিখে-শিখাতে যুক্ত হোন মাষ্টার মশাইয়ের সাথে।', 'Separate benefits for teachers and students — join Mashter Moshai to learn and teach safely and easily.') ?></p>
                 <?= $tabsHtml ?>
@@ -276,7 +275,6 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
                     <li><i class="fas fa-check"></i> <?= t('সরাসরি যোগাযোগ', 'Direct contact') ?></li>
                     <li><i class="fas fa-check"></i> <?= t('পছন্দমতো বাজেট', 'Budget of your choice') ?></li>
                 </ul>
-                <i class="fas fa-graduation-cap pk-art-cap"></i><i class="fas fa-lightbulb pk-art-bulb"></i><i class="fas fa-book-open pk-art-book"></i>
             </div>
             <?php endif; ?>
         </div>

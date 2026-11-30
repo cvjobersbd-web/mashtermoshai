@@ -28,11 +28,11 @@ $ViewData['Description'] = 'মাষ্টার মশাই এর সাথ�
     .ct-btn.ghost { background: #F1F5F9; color: #334155; }
     .ct-extra { margin-top: 20px; background: #fff; border-radius: 18px; padding: 18px 22px; border: 1px solid #E3ECF6; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .ct-extra div { display: flex; gap: 12px; align-items: flex-start; color: #334155; font-size: 14.5px; line-height: 1.55; }
-    .ct-extra i { color: #00B5E0; font-size: 18px; margin-top: 2px; width: 20px; text-align: center; }
+    .ct-extra i { color: #0277B6; font-size: 18px; margin-top: 2px; width: 20px; text-align: center; }
     .ct-extra b { display: block; color: #0F172A; font-size: 13px; }
     .ct-help { margin-top: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: linear-gradient(120deg, #08224A, #0A5A86); color: #fff; border-radius: 18px; padding: 20px 24px; }
     .ct-help p { margin: 0; flex: 1; min-width: 220px; font-size: 15px; } .ct-help p b { display: block; font-size: 17px; }
-    .ct-help a { background: #00CFFF; color: #fff; font-weight: 800; padding: 11px 20px; border-radius: 12px; text-decoration: none; white-space: nowrap; }
+    .ct-help a { background: #00CFFF; color: #08224A; font-weight: 800; padding: 11px 20px; border-radius: 12px; text-decoration: none; white-space: nowrap; }
     .ct-toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; z-index: 9999; display: none; }
     @media (max-width: 860px) { .ct-cards { grid-template-columns: minmax(0, 1fr); } .ct-card { flex-direction: row; text-align: left; flex-wrap: wrap; padding: 18px; } .ct-card .ct-ic { width: 52px; height: 52px; font-size: 22px; } .ct-card .t { flex: 1; min-width: 0; } .ct-acts { width: 100%; justify-content: flex-start; } }
 </style>
@@ -122,7 +122,7 @@ $ViewData['Description'] = 'মাষ্টার মশাই এর সাথ�
             #rfForm label { font-weight: 700; font-size: 13.5px; color: #334155; margin-top: 6px; }
             #rfForm select, #rfForm input, #rfForm textarea { width: 100%; border: 1.5px solid #DCE7F0; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; background: #F8FBFF; }
             #rfForm .ct-btn { justify-self: start; margin-top: 8px; }
-            .rf-note { color: #94A3B8; font-size: 12.5px; }
+            .rf-note { color: #6B7280; font-size: 12.5px; }
             .rf-msg { font-size: 14px; font-weight: 600; } .rf-msg.ok { color: #15803D; } .rf-msg.err { color: #B91C1C; }
             .rf-mine { margin-top: 18px; border-top: 1px solid #EEF2F7; padding-top: 12px; display: grid; gap: 6px; font-size: 13.5px; color: #334155; }
             .rf-mine small { display: block; color: #64748B; margin-top: 2px; }

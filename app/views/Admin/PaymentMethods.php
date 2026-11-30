@@ -15,8 +15,8 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
     .pm-head h2 { color: #08224A; margin: 0; font-size: 24px; }
     .pm-head p { color: #64748B; margin: 4px 0 0; font-size: 14px; }
     .pm-btn { border: none; border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; display: inline-flex; gap: 7px; align-items: center; cursor: pointer; text-decoration: none; }
-    .pm-btn.pri { background: linear-gradient(135deg, #1D7FE5, #02B8F5); color: #fff; }
-    .pm-btn.out { background: #fff; color: #1D7FE5; border: 1.5px solid #DCECF5; }
+    .pm-btn.pri { background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; }
+    .pm-btn.out { background: #fff; color: #1A6FD8; border: 1.5px solid #DCECF5; }
     .pm-btn.del { background: #fff; color: #DC2626; border: 1.5px solid #FCA5A5; }
     .pm-btn.sm { padding: 6px 11px; font-size: 12.5px; }
     .pm-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 18px; }
@@ -48,7 +48,7 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
     .pm-a-t { font-weight: 800; color: #08224A; font-size: 14px; }
     .pm-a-s { font-size: 12.5px; color: #64748B; margin-top: 2px; word-break: break-all; }
     .pm-a-acts { display: flex; gap: 6px; margin-top: 8px; }
-    .pm-add-acc { border: 2px dashed #B9D6E6; border-radius: 14px; background: #F8FBFE; color: #1D7FE5; font-weight: 700; font-size: 13.5px; cursor: pointer; min-height: 104px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .pm-add-acc { border: 2px dashed #B9D6E6; border-radius: 14px; background: #F8FBFE; color: #1A6FD8; font-weight: 700; font-size: 13.5px; cursor: pointer; min-height: 104px; display: flex; align-items: center; justify-content: center; gap: 7px; }
 
     .pm-modal { position: fixed; inset: 0; z-index: 3000; background: rgba(8,34,74,.45); display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; }
     .pm-modal[hidden] { display: none; }
@@ -60,7 +60,7 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
     .pm-f label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
     .pm-f label small { font-weight: 500; color: #94A3B8; }
     .pm-f input[type=text], .pm-f input[type=url], .pm-f select, .pm-f textarea { width: 100%; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; background: #F8FBFE; font-family: inherit; }
-    .pm-f input:focus, .pm-f select:focus, .pm-f textarea:focus { border-color: #1D7FE5; background: #fff; }
+    .pm-f input:focus, .pm-f select:focus, .pm-f textarea:focus { border-color: #1A6FD8; background: #fff; }
     .pm-f input[type=color] { width: 100%; height: 40px; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 3px; background: #fff; }
     .pm-f textarea { min-height: 90px; resize: vertical; }
     .pm-f .chk { display: flex; gap: 18px; flex-wrap: wrap; }
@@ -84,7 +84,7 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
 <div class="admin-main-content">
     <div class="pm-head">
         <div>
-            <h2><i class="fas fa-wallet me-2" style="color:#1D7FE5;"></i>Payment Methods &amp; QR</h2>
+            <h2><i class="fas fa-wallet me-2" style="color:#1A6FD8;"></i>Payment Methods &amp; QR</h2>
             <p>পেমেন্ট মেথড, ব্যাংক / মোবাইল অ্যাকাউন্ট আর স্ক্যান করার QR ছবি যোগ বা পরিবর্তন করুন। লোগো আপলোড না করলে মেথডের রঙে নাম দেখায়।</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -115,14 +115,14 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
     </div>
     <style>
         .ag-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-        .ag-item { border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px 14px; background: #fff; border-top: 4px solid var(--wc, #1D7FE5); }
+        .ag-item { border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 12px 14px; background: #fff; border-top: 4px solid var(--wc, #1A6FD8); }
         .ag-item.bad { border-color: #DC2626; }
         .ag-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 32px; }
         .ag-logo { font-weight: 800; color: var(--wc); font-size: 16px; display: flex; align-items: center; height: 100%; }
         .ag-logo img { height: 28px; width: auto; max-width: 110px; object-fit: contain; }
         .ag-lbl { display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin: 10px 0 5px; }
         .ag-in { width: 100%; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 9px 11px; font-size: 16px; font-weight: 700; letter-spacing: .4px; color: #0F172A; font-family: inherit; background: #F8FBFE; }
-        .ag-in:focus { outline: none; border-color: var(--wc, #1D7FE5); background: #fff; }
+        .ag-in:focus { outline: none; border-color: var(--wc, #1A6FD8); background: #fff; }
         .ag-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         #agMsg { font-size: 13.5px; font-weight: 600; } #agMsg.ok { color: #15803D; } #agMsg.err { color: #B91C1C; }
         @media (max-width: 900px) { .ag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -194,7 +194,7 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
         <div class="pm-f">
             <div><label>নাম</label><input type="text" name="name" maxlength="40" placeholder="যেমন: Upay" /></div>
             <div><label>ধরন</label><select name="kind"><option value="agent">এজেন্ট নম্বর (Cash Out)</option><option value="mobile">মোবাইল ব্যাংকিং (QR)</option><option value="bank">ব্যাংক</option><option value="other">অন্যান্য</option></select></div>
-            <div><label>রঙ <small>— লোগো না থাকলে এই রঙে নাম দেখায়</small></label><input type="color" name="color" value="#1D7FE5" /></div>
+            <div><label>রঙ <small>— লোগো না থাকলে এই রঙে নাম দেখায়</small></label><input type="color" name="color" value="#1A6FD8" /></div>
             <div class="chk" style="align-items:flex-end;"><label><input type="checkbox" class="pm-sw" name="txnRequired" checked /> Transaction ID বাধ্যতামূলক</label></div>
             <div class="full"><label>লোগো <small>— PNG/JPG/WEBP, ৩ MB এর কম</small></label>
                 <div class="pm-img"><span class="pv logo" id="mLogoPv"><i class="fas fa-image"></i></span>
@@ -274,7 +274,7 @@ $kindBn = ['bank' => 'ব্যাংক', 'mobile' => 'মোবাইল ব�
     function openMethod(m) {
         mForm.reset(); mForm.querySelector('.pm-err').hidden = true;
         mForm.id.value = m ? m.Id : 0; mForm.name.value = m ? m.Name : ''; mForm.kind.value = m ? m.Kind : 'mobile';
-        mForm.color.value = m ? m.Color : '#1D7FE5'; mForm.txnRequired.checked = m ? !!m.TxnRequired : true;
+        mForm.color.value = m ? m.Color : '#1A6FD8'; mForm.txnRequired.checked = m ? !!m.TxnRequired : true;
         mForm.instructions.value = m ? (m.Instructions || '') : ''; mForm.isActive.checked = m ? !!m.IsActive : true;
         mForm.logoUrl.value = m && m.LogoUrl ? m.LogoUrl : '';
         pv(document.getElementById('mLogoPv'), m && m.LogoUrl, 'fa-image');
