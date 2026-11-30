@@ -109,18 +109,23 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
 <?php $hx = hero_texts(); $hxTitle = trim(html_entity_decode(strip_tags(str_replace('<br>', ' ', $hx['hx_title_html'])), ENT_QUOTES, 'UTF-8')); ?>
 <?php
 // ✅ হিরো: দুটো ব্যানার ছবি (লেখা ছাড়া) — বাঁ পাশে আসল লেখা + বাটন, ৫ সেকেন্ড পরপর বদলায় (uploads/hero)
-// [ছবি, বাঁ কিনারার রঙ (উপর→নিচ), শিরোনাম লাইন ১, শিরোনাম লাইন ২ (বড়/নীল), ছোট লেখা]
+// [ছবি, বাঁ কিনারার রঙ (উপর→নিচ), শিরোনাম লাইন ১, শিরোনাম লাইন ২ (বড়, গ্রেডিয়েন্ট), ছোট লেখা, ছবির বর্ণনা, বাটনের লেখা, লিংক, আইকন]
+// বাংলা লেখায় UN Bangla ফন্ট — uploads/fonts/ এ ফাইল থাকলে তবেই (না থাকলে সাইটের আগের বাংলা ফন্ট)
+$hbFontDir = '/uploads/fonts/';
+$hbUnReg = is_file(APP_ROOT . $hbFontDir . 'UNBangla-Regular.ttf'); $hbUnBold = is_file(APP_ROOT . $hbFontDir . 'UNBangla-Bold.ttf');
 $hbSlides = [
     ['/uploads/hero/hb-teacher', '#e7f7fd,#dff5fd,#d7f4fd,#d5f4fd,#d6f5fd',
         '', t('পড়াতে চান?', 'Want to teach?'),
         t('আপনার প্রোফাইল তৈরি করুন', 'Create your profile'),
         t('টিউশনের সুযোগ পান, নিজের শিক্ষার্থী, ক্লাস ও পেমেন্ট ম্যানেজ করুন।', 'Get tuition opportunities and manage your own students, classes and payments.'),
-        t('শিক্ষক ক্লাসরুমে হাসিমুখে দাঁড়িয়ে আছেন', 'A smiling teacher in a bright classroom')],
+        t('শিক্ষক ক্লাসরুমে হাসিমুখে দাঁড়িয়ে আছেন', 'A smiling teacher in a bright classroom'),
+        'Find Tuition', '/Tuition/Circular', 'fa-briefcase'],
     ['/uploads/hero/hb-student', '#e6f7fd,#d7f4fb,#dbf6fd,#cdf4fd,#c9f5fe',
         t('আপনার পছন্দের টিউটর,', 'Your preferred tutor,'), t('আপনার শর্তে', 'on your terms'),
         '',
         t('বিষয়, ক্লাস, এলাকা আর বাজেট দিয়ে খুঁজে নিন যাচাই করা টিউটর।', 'Find verified tutors by subject, class, area and budget.'),
-        t('লাইব্রেরিতে বই হাতে হাসিমুখে শিক্ষার্থী', 'A smiling student holding books in a library')],
+        t('লাইব্রেরিতে বই হাতে হাসিমুখে শিক্ষার্থী', 'A smiling student holding books in a library'),
+        'Find a Tutor', '/FindTutor', 'fa-magnifying-glass'],
 ];
 ?>
 <style>
@@ -136,12 +141,16 @@ $hbSlides = [
     .hb-txt > div { max-width: 560px; text-align: center; }
     .hb-l1 { display: block; font-family: var(--font-heading); font-weight: 600; color: #0B1F44; font-size: clamp(20px, 6.2cqh, 46px); line-height: 1.2; }
     .hb-t { margin: 0; font-family: var(--font-heading); font-weight: 800; color: #0A5EA8; font-size: clamp(28px, 9.4cqh, 70px); line-height: 1.1; letter-spacing: -.01em; }
+    /* বড় শিরোনামে গ্রেডিয়েন্ট (গাঢ় নীল → সাইটের সায়ান) */
+    .hb-g { display: inline-block; padding: .04em .02em .14em; background: linear-gradient(100deg, #0B3F86 0%, #0A6BC2 45%, #00B4E6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
     .hb-sub { margin: 8px 0 0; font-weight: 600; color: #0B1F44; font-size: clamp(16px, 4.4cqh, 32px); line-height: 1.3; }
     .hb-p { margin: clamp(10px, 3.2cqh, 22px) auto 0; color: #334155; font-size: clamp(13.5px, 2.9cqh, 20px); line-height: 1.6; max-width: 30em; }
     .hb-cta { margin-top: clamp(14px, 4cqh, 28px); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
         padding: .8em 1.6em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(13.5px, 2.7cqh, 19px); text-decoration: none;
         box-shadow: 0 6px 16px rgba(8,34,74,.14); transition: background .2s ease, box-shadow .2s ease; }
     .hb-cta:hover { background: #00B5E0; box-shadow: 0 8px 20px rgba(8,34,74,.2); }
+    .hb-cta .hb-arr { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+    .hb-cta:hover .hb-arr { transform: translateX(4px); }
     .hb-dots { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
     .hb-dots button { width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .hb-dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: rgba(8,34,74,.28); transition: width .3s ease, background .3s ease; }
@@ -157,17 +166,26 @@ $hbSlides = [
     }
     @media (prefers-reduced-motion: reduce) { .hb-slide, .hb-slide.on { transition: none; } }
 </style>
+<?php if ($hbUnReg || $hbUnBold): ?>
+<style>
+    <?php if ($hbUnReg): ?>@font-face { font-family: 'UN Bangla'; font-weight: 400 600; font-display: swap; src: url('<?= $hbFontDir ?>UNBangla-Regular.ttf') format('truetype'); unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }<?php endif; ?>
+    <?php if ($hbUnBold): ?>@font-face { font-family: 'UN Bangla'; font-weight: 700 900; font-display: swap; src: url('<?= $hbFontDir ?>UNBangla-Bold.ttf') format('truetype'); unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }<?php endif; ?>
+    /* বাংলা অক্ষরে UN Bangla, ইংরেজি অক্ষরে আগের ফন্ট (unicode-range দিয়ে) */
+    .hb-txt, .hb-txt .hb-t, .hb-txt .hb-l1 { font-family: 'UN Bangla', var(--font-heading), 'Hind Siliguri', sans-serif; }
+    .hb-txt .hb-sub, .hb-txt .hb-p { font-family: 'UN Bangla', Poppins, 'Hind Siliguri', sans-serif; }
+</style>
+<?php endif; ?>
 <section class="hb" aria-roledescription="carousel" aria-label="<?= e($hxTitle) ?>">
     <h1 class="sr-only"><?= e($hxTitle) ?></h1>
     <div class="hb-track">
-        <?php foreach ($hbSlides as $i => [$img, $edge, $l1, $title, $sub, $desc, $alt]): ?>
+        <?php foreach ($hbSlides as $i => [$img, $edge, $l1, $title, $sub, $desc, $alt, $btn, $btnHref, $btnIcon]): ?>
             <div class="hb-slide<?= $i === 0 ? ' on' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= ($i + 1) . ' / ' . count($hbSlides) ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?> style="background:linear-gradient(180deg,<?= e($edge) ?>);">
                 <img src="<?= $img ?>.webp" srcset="<?= $img ?>-960.webp 960w, <?= $img ?>.webp 1828w" sizes="100vw" width="1828" height="860" alt="<?= e($alt) ?>"<?= $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> />
                 <div class="hb-txt"><div>
-                    <h2 class="hb-t"><?php if ($l1 !== ''): ?><span class="hb-l1"><?= e($l1) ?></span><?php endif; ?><?= e($title) ?></h2>
+                    <h2 class="hb-t"><?php if ($l1 !== ''): ?><span class="hb-l1"><?= e($l1) ?></span><?php endif; ?><span class="hb-g"><?= e($title) ?></span></h2>
                     <?php if ($sub !== ''): ?><p class="hb-sub"><?= e($sub) ?></p><?php endif; ?>
                     <p class="hb-p"><?= e($desc) ?></p>
-                    <a class="hb-cta" href="/FindTutor"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find a Tutor</a>
+                    <a class="hb-cta" href="<?= e($btnHref) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><?= e($btn) ?> <i class="fas fa-arrow-right hb-arr" aria-hidden="true"></i></a>
                 </div></div>
             </div>
         <?php endforeach; ?>
