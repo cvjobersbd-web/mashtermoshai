@@ -155,14 +155,13 @@ $hbSlides = [
     .hb-dots button { width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .hb-dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: rgba(8,34,74,.28); transition: width .3s ease, background .3s ease; }
     .hb-dots button.on::before { width: 26px; background: #08224A; }
-    /* মোবাইল: পুরো ছবি উপরে, লেখা আর বাটন তার নিচে */
+    /* মোবাইল: আগের মতো — পুরো ছবি, তার বাঁ পাশে ছোট করে লেখা আর বাটন (ব্যানারের মাপ অনুযায়ী ছোট হয়) */
     @media (max-width: 640px) {
-        .hb-track { display: grid; aspect-ratio: auto; max-height: none; container-type: normal; }
-        .hb-slide { position: relative; inset: auto; grid-area: 1 / 1; display: flex; flex-direction: column; }
-        .hb-slide img { height: auto; aspect-ratio: 1828 / 860; }
-        .hb-txt { position: static; width: auto; padding: 18px 18px 46px; }
-        .hb-l1 { font-size: 20px; } .hb-t { font-size: 30px; } .hb-sub { font-size: 17px; margin-top: 4px; } .hb-p { font-size: 14px; margin-top: 8px; } .hb-cta { margin-top: 14px; font-size: 14px; }
-        .hb-dots { bottom: 8px; }
+        .hb-txt { padding: 0 1.5cqh 0 2.5cqh; }
+        .hb-l1 { font-size: 6.4cqh; } .hb-t { font-size: 10cqh; } .hb-sub { font-size: 4.8cqh; margin-top: 1cqh; }
+        .hb-p { font-size: 3.6cqh; margin-top: 2cqh; line-height: 1.45; }
+        .hb-cta { margin-top: 3cqh; font-size: max(9px, 4cqh); padding: .55em 1.05em; box-shadow: 0 3px 8px rgba(8,34,74,.14); }
+        .hb-dots { bottom: 0; } .hb-dots button { width: 20px; height: 20px; } .hb-dots button::before { width: 6px; height: 6px; } .hb-dots button.on::before { width: 16px; }
     }
     @media (prefers-reduced-motion: reduce) { .hb-slide, .hb-slide.on { transition: none; } }
 </style>
