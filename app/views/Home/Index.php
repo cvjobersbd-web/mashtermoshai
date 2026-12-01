@@ -238,13 +238,13 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc { padding: 56px 0 60px; }
     .hc-in { max-width: 980px; margin: 0 auto; padding: 0 20px; text-align: center; }
     .hc-h { margin: 0 0 34px; font-family: var(--font-heading); font-weight: 700; color: #08224A; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; }
-    /* বক্স: হালকা সায়ান ভরাট, বর্ডার উপরে সায়ান #00D0F9 → নিচে নেভি #021D4C */
+    /* বক্স: সাদা ভরাট, বর্ডার উপরে সায়ান #00D0F9 → নিচে নেভি #021D4C */
     .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid transparent; border-radius: 14px;
-        background: linear-gradient(#C4F4FF, #C4F4FF) padding-box, linear-gradient(180deg, #00D0F9, #021D4C) border-box; }
+        background: linear-gradient(#fff, #fff) padding-box, linear-gradient(180deg, #00D0F9, #021D4C) border-box; }
     .hc-item { padding: 30px 18px 28px; display: flex; flex-direction: column; align-items: center; }
     .hc-item + .hc-item { border-left: 1px solid #021D4C; }
-    .hc-item i { width: 34px; height: 34px; color: var(--c); }
-    .hc-item i svg { width: 100%; height: 100%; display: block; }
+    .hc-item i { width: 72px; height: 72px; display: block; }
+    .hc-item i img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .hc-item b { margin-top: 10px; font-size: clamp(40px, 5vw, 64px); font-weight: 800; line-height: 1; color: #0B1F44; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     .hc-item .ln { margin-top: 12px; width: 56px; height: 4px; border-radius: 2px; background: var(--c); transform-origin: center; }
     .hc-item > span { margin-top: 10px; font-size: 16px; color: #475569; }
@@ -253,9 +253,10 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc.js .hc-item { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .7s cubic-bezier(.22,1,.36,1); }
     .hc.js.in .hc-item { opacity: 1; transform: none; }
     .hc.js.in .hc-item.t { transition-delay: .1s; } .hc.js.in .hc-item.s { transition-delay: .2s; }
-    .hc.js .hc-item i svg * { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1) .15s; }
-    .hc.js.in .hc-item i svg * { stroke-dashoffset: 0; }
-    .hc.js.in .hc-item.t i svg * { transition-delay: .3s; } .hc.js.in .hc-item.s i svg * { transition-delay: .45s; }
+    /* আইকন হালকা বাউন্স করে ফুটে ওঠে */
+    .hc.js .hc-item i img { transform: scale(.4); opacity: 0; transition: transform .7s cubic-bezier(.34,1.56,.64,1) .15s, opacity .4s ease .15s; }
+    .hc.js.in .hc-item i img { transform: none; opacity: 1; }
+    .hc.js.in .hc-item.t i img { transition-delay: .3s; } .hc.js.in .hc-item.s i img { transition-delay: .45s; }
     .od { display: inline-flex; align-items: flex-start; }
     .od .dg { display: inline-block; height: 1.12em; overflow: hidden; }
     .od .col { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.8s cubic-bezier(.16,1,.3,1); }
@@ -270,16 +271,16 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     @media (prefers-reduced-motion: reduce) { .hc-item:hover i { animation: none; } }
     @media (max-width: 560px) {
         .hc { padding: 40px 0 44px; } .hc-h { margin-bottom: 24px; }
-        .hc-grid { border-radius: 12px; } .hc-item { padding: 18px 6px 16px; } .hc-item i { width: 26px; height: 26px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
+        .hc-grid { border-radius: 12px; } .hc-item { padding: 18px 6px 16px; } .hc-item i { width: 52px; height: 52px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
     }
 </style>
 <section class="hc" id="site-count" style="background-color:<?= e($settings->SecondaryColor) ?>;" aria-labelledby="hcH">
     <div class="hc-in">
         <h2 class="hc-h" id="hcH"><?= t('মাষ্টার মশাই পরিবারে এখন', 'The Mashter Moshai family today') ?></h2>
         <div class="hc-grid">
-            <div class="hc-item u"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle pathLength="1" cx="9" cy="8" r="3.5"/><path pathLength="1" d="M2.5 20c.6-3.6 3.3-5.8 6.5-5.8s5.9 2.2 6.5 5.8"/><circle pathLength="1" cx="17" cy="9" r="2.6"/><path pathLength="1" d="M16.5 14.4c2.8.2 4.6 2.2 5 5.1"/></svg></i><b data-n="<?= (int)$hcN['all'] ?>"><?= $hcNum($hcN['all']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('মোট ইউজার', 'Total users') ?></span></div>
-            <div class="hc-item t"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect pathLength="1" x="9" y="3" width="12.5" height="9" rx="1.5"/><path pathLength="1" d="M12 15.5 17 12"/><circle pathLength="1" cx="6" cy="8" r="2.8"/><path pathLength="1" d="M1.8 21c.4-3.6 2-6 4.2-6s3 1.2 4.2 2.4L13 15"/></svg></i><b data-n="<?= (int)$hcN['tch'] ?>"><?= $hcNum($hcN['tch']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('টিচার', 'Teachers') ?></span></div>
-            <div class="hc-item s"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M12 4 1.8 9 12 14l10.2-5L12 4Z"/><path pathLength="1" d="M5.6 11v4.6c0 1.6 2.9 3.4 6.4 3.4s6.4-1.8 6.4-3.4V11"/><path pathLength="1" d="M22.2 9v5.5"/></svg></i><b data-n="<?= (int)$hcN['stu'] ?>"><?= $hcNum($hcN['stu']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('শিক্ষার্থী', 'Students') ?></span></div>
+            <div class="hc-item u"><i aria-hidden="true"><img src="/uploads/stats/users.webp" width="80" height="80" alt="" loading="lazy" decoding="async"></i><b data-n="<?= (int)$hcN['all'] ?>"><?= $hcNum($hcN['all']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('মোট ইউজার', 'Total users') ?></span></div>
+            <div class="hc-item t"><i aria-hidden="true"><img src="/uploads/stats/teachers.webp" width="80" height="80" alt="" loading="lazy" decoding="async"></i><b data-n="<?= (int)$hcN['tch'] ?>"><?= $hcNum($hcN['tch']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('টিচার', 'Teachers') ?></span></div>
+            <div class="hc-item s"><i aria-hidden="true"><img src="/uploads/stats/students.webp" width="80" height="80" alt="" loading="lazy" decoding="async"></i><b data-n="<?= (int)$hcN['stu'] ?>"><?= $hcNum($hcN['stu']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('শিক্ষার্থী', 'Students') ?></span></div>
         </div>
     </div>
 </section>
