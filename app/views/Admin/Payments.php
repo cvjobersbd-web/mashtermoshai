@@ -217,6 +217,7 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
                         <span style="font-size:12.5px;color:#64748B;"><i class="far fa-clock"></i> <?= $p->Status === 'Approved' ? 'চালু হয়েছে' : 'যাচাই' ?>: <?= e($fmt($p->ReviewedAt)) ?></span>
                         <?php if ($p->Status === 'Rejected'): ?><button type="button" class="ap-btn del" data-ap="delete" data-id="<?= (int)$p->Id ?>"><i class="fas fa-trash"></i> Delete</button><?php endif; ?>
                     <?php endif; ?>
+                    <?php if ($p->Status !== 'Rejected'): ?><button type="button" class="ap-btn pa-open" data-pa="<?= (int)$p->Id ?>"><i class="fas fa-list-check"></i> ডিটেলস</button><?php endif; ?>
                 </div>
             </div>
         </div>
@@ -224,6 +225,48 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
 </div>
 
 <div class="ap-lb" id="apLb" hidden><img alt="Receipt" /></div>
+
+<!-- পেমেন্টের পর ইউজার কী কী করেছেন -->
+<div class="pa-modal" id="paModal" hidden role="dialog" aria-modal="true" aria-labelledby="paTitle">
+    <div class="pa-box">
+        <div class="pa-hd"><h3 id="paTitle"><i class="fas fa-list-check"></i> পেমেন্টের পর যা যা করেছেন</h3><button type="button" class="pa-x" aria-label="বন্ধ"><i class="fas fa-xmark"></i></button></div>
+        <div class="pa-body" id="paBody"></div>
+    </div>
+</div>
+<style>
+    .ap-acts .pa-open { margin-left: auto; background: #08224A; border-color: #08224A; color: #fff; }
+    .ap-acts .pa-open:hover { background: #0B3F86; }
+    .pa-modal { position: fixed; inset: 0; z-index: 2000; background: rgba(8,34,74,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .pa-modal[hidden] { display: none; }
+    .pa-box { background: #fff; border-radius: 16px; width: min(760px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .pa-hd { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #E2E8F0; }
+    .pa-hd h3 { margin: 0; font-size: 17px; color: #08224A; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+    .pa-x { border: 0; background: #F1F5F9; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #334155; font-size: 16px; }
+    .pa-body { padding: 16px 18px 20px; overflow-y: auto; }
+    .pa-load { text-align: center; color: #64748B; padding: 40px 0; }
+    .pa-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+    .pa-who b { display: block; color: #08224A; font-size: 16px; }
+    .pa-who span, .pa-range { font-size: 13px; color: #475569; }
+    .pa-range i.fa-arrow-right { font-size: 11px; margin: 0 4px; }
+    .pa-sub { margin: 12px 0 0; background: #F0F9FF; border: 1px solid #BAE6FD; color: #075985; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; }
+    .pa-sub.muted { background: #F8FAFC; border-color: #E2E8F0; color: #475569; }
+    .pa-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 14px 0 16px; }
+    .pa-stats div { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px; text-align: center; }
+    .pa-stats b { display: block; font-size: 22px; color: #08224A; line-height: 1.2; }
+    .pa-stats span { font-size: 12px; color: #475569; }
+    .pa-empty { text-align: center; color: #64748B; padding: 26px 0; font-size: 14px; }
+    .pa-tl { list-style: none; margin: 0; padding: 0; position: relative; }
+    .pa-tl::before { content: ""; position: absolute; left: 17px; top: 6px; bottom: 6px; width: 2px; background: #E2E8F0; }
+    .pa-tl li { display: flex; gap: 12px; padding: 7px 0; position: relative; }
+    .pa-tl .ic { flex: 0 0 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; border: 2px solid var(--c); color: var(--c); font-size: 14px; z-index: 1; }
+    .pa-tl .bd { min-width: 0; padding-top: 2px; }
+    .pa-tl .tt { font-weight: 700; color: #0F172A; font-size: 14px; }
+    .pa-tl .dt { font-size: 13px; color: #475569; overflow-wrap: anywhere; }
+    .pa-tl .dt a { color: #0277B6; text-decoration: none; } .pa-tl .dt a:hover { text-decoration: underline; }
+    .pa-tl time { font-size: 12px; color: #6B7280; }
+    .pa-tl li.this .bd { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 6px 10px; }
+    .pa-tl .tag { font-style: normal; font-size: 11.5px; font-weight: 800; background: #F59E0B; color: #fff; border-radius: 999px; padding: 1px 8px; margin-left: 4px; }
+</style>
 
 <?php section_start('Scripts'); ?>
 <script>
@@ -260,6 +303,25 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
             location.reload();
         } catch (x) { alert('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।'); b.disabled = false; }
     });
+    // ===== ডিটেলস: পেমেন্টের পর ইউজার কী কী করেছেন =====
+    var pm = document.getElementById('paModal'), pb = document.getElementById('paBody'), paLast = null;
+    function paClose() { pm.hidden = true; document.body.style.overflow = ''; if (paLast) paLast.focus(); }
+    document.addEventListener('click', async function (e) {
+        var o = e.target.closest('[data-pa]');
+        if (o) {
+            paLast = o; pm.hidden = false; document.body.style.overflow = 'hidden';
+            pb.innerHTML = '<div class="pa-load"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে…</div>';
+            pm.querySelector('.pa-x').focus();
+            try {
+                var r = await fetch('/Admin/PaymentActivity?id=' + encodeURIComponent(o.getAttribute('data-pa')), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                var d = await r.json();
+                pb.innerHTML = d.success ? d.html : '<div class="pa-empty">' + (d.message || 'লোড করা যায়নি।').replace(/</g, '&lt;') + '</div>';
+            } catch (x) { pb.innerHTML = '<div class="pa-empty">ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।</div>'; }
+            return;
+        }
+        if (e.target === pm || e.target.closest('.pa-x')) paClose();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pm.hidden) paClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.hidden = true; });
     // ===== বাছাই করে হিস্টোরি ডিলিট =====
     var all = document.getElementById('apAll'), delBtn = document.getElementById('apDelSel'), nEl = document.getElementById('apN');

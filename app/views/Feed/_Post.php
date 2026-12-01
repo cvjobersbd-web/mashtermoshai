@@ -68,6 +68,7 @@ $long = mb_strlen($p->Content) > 420 || substr_count($p->Content, "\n") > 6;
     <?php if ($approved && !$admin): ?>
         <div class="ef-counts">
             <span data-likes><?php if ($p->LikeCount): ?><?= like_badge_html() ?> <span data-lc><?= (int)$p->LikeCount ?></span><?php endif; ?></span>
+            <?php if (function_exists('admin_is_super') && admin_is_super()): ?><span class="ef-views" title="কতজন পোস্টটি দেখেছেন (শুধু Super Admin দেখেন)"><i class="far fa-eye"></i> <?= number_format((int)($p->ViewCount ?? 0)) ?> view<?= (int)($p->ViewCount ?? 0) === 1 ? '' : 's' ?></span><?php endif; ?>
             <?php if (feed_comments_on()): ?><button type="button" data-ef="comments" data-cc><?= $p->CommentCount ? (int)$p->CommentCount . ' comment' . ($p->CommentCount > 1 ? 's' : '') : '' ?></button><?php endif; ?>
         </div>
         <div class="ef-acts">

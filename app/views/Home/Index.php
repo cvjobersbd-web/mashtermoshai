@@ -238,9 +238,8 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc { padding: 56px 0 60px; }
     .hc-in { max-width: 980px; margin: 0 auto; padding: 0 20px; text-align: center; }
     .hc-h { margin: 0 0 34px; font-family: var(--font-heading); font-weight: 700; color: #08224A; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; }
-    /* বক্স: সাদা ভরাট, বর্ডার উপরে সায়ান #00D0F9 → নিচে নেভি #021D4C */
-    .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid transparent; border-radius: 14px;
-        background: linear-gradient(#fff, #fff) padding-box, linear-gradient(180deg, #00D0F9, #021D4C) border-box; }
+    /* বক্স: সাদা ভরাট, বাইরের বর্ডার নেই */
+    .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 14px; background: #fff; }
     .hc-item { padding: 30px 18px 28px; display: flex; flex-direction: column; align-items: center; }
     .hc-item + .hc-item { border-left: 1px solid #021D4C; }
     .hc-item i { width: 72px; height: 72px; display: block; }

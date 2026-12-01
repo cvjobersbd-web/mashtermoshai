@@ -7,7 +7,7 @@
  *  GET  /Feed/More?before=       "আরো পোস্ট" (HTML, হেডারে X-Has-More)
  *  GET  /Feed/Post/{id}          একটা পোস্ট + কমেন্ট
  *  GET  /Feed/Comments/{id}      কমেন্টের তালিকা (HTML)
- *  POST /Feed/Create | Delete | Like | Comment | DeleteComment
+ *  POST /Feed/Create | Delete | Like | Comment | DeleteComment | View (ভিউ গোনা; সংখ্যা শুধু Super Admin দেখেন)
  */
 class FeedController extends Controller
 {
@@ -262,6 +262,16 @@ class FeedController extends Controller
             $this->db->CreateNotification($p->UserId, 'Educational Feed', 'আপনার একটি Educational Feed পোস্ট অ্যাডমিন সরিয়ে দিয়েছেন।', 'warning', '/Feed?tab=mine', 'fa-trash');
         }
         json_response(['success' => true, 'message' => 'পোস্ট মুছে ফেলা হয়েছে।']);
+    }
+
+    /** POST /Feed/View — ids=1,2,3 (স্ক্রিনে ১ সেকেন্ড দেখা পোস্টগুলো) */
+    public function View_POST(): void
+    {
+        if (function_exists('is_link_bot') && is_link_bot()) json_response(['success' => true]);
+        $me = current_user_id();
+        $key = $me !== null ? 'u' . (int)$me : 'd' . substr(hash('sha256', device_hash() . '|' . client_ip()), 0, 40);
+        try { $this->db->AddEduViews(explode(',', (string)input_str('ids', '')), $key, $me); } catch (Throwable $e) { error_log('[edu view] ' . $e->getMessage()); }
+        json_response(['success' => true]);
     }
 
     /** POST /Feed/Like — postId */

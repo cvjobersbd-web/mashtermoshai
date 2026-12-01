@@ -132,3 +132,29 @@ window.EF = (function () {
     return { post: post, toast: toast, token: token };
 })();
 </script>
+<script>
+/* ভিউ গোনা: Approved পোস্টের অর্ধেক স্ক্রিনে ১ সেকেন্ড থাকলে "দেখা হয়েছে" — কয়েকটা জমিয়ে একসাথে পাঠায় */
+(function () {
+    if (!('IntersectionObserver' in window)) return;
+    var sent = {}, queue = [], timers = {}, flushT;
+    function token() { var t = document.querySelector('input[name="__RequestVerificationToken"]'); return t ? t.value : ''; }
+    function flush() {
+        if (!queue.length) return;
+        var fd = new FormData(); fd.append('ids', queue.join(',')); fd.append('__RequestVerificationToken', token()); queue = [];
+        if (navigator.sendBeacon) navigator.sendBeacon('/Feed/View', fd);
+        else fetch('/Feed/View', { method: 'POST', body: fd, keepalive: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(function () {});
+    }
+    var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+            var id = e.target.getAttribute('data-post');
+            if (sent[id]) return;
+            if (e.isIntersecting) timers[id] = setTimeout(function () { sent[id] = 1; io.unobserve(e.target); queue.push(id); clearTimeout(flushT); flushT = setTimeout(flush, 1500); }, 1000);
+            else clearTimeout(timers[id]);
+        });
+    }, { threshold: 0.5 });
+    function scan(root) { (root.querySelectorAll ? root : document).querySelectorAll('.ef-post[data-status="Approved"]:not([data-vw])').forEach(function (el) { el.setAttribute('data-vw', '1'); io.observe(el); }); }
+    scan(document);
+    new MutationObserver(function () { scan(document); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+})();
+</script>

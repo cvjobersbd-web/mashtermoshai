@@ -2959,6 +2959,91 @@ class AdminController extends Controller
         $this->view('Payments', $list, ['Status' => $st, 'For' => $for, 'Counts' => $cnt, 'Stats' => $stats, 'PageTitle' => $title, 'Base' => $base, 'Locked' => $for !== 'all', 'Apps' => $apps, 'StuKyc' => $stu]);
     }
 
+    /** GET /Admin/PaymentActivity?id= — পেমেন্টের পর ইউজার সাইটে কী কী করেছেন (Apply, রিকোয়েস্ট, চ্যাট, ক্লাস, পোস্ট...) — JSON {html} */
+    public function PaymentActivity(): void
+    {
+        $this->requireAdminJson();
+        $p = $this->db->GetPaymentRequest((int)input_int('id', 0));
+        if (!$p) json_response(['success' => false, 'message' => 'পেমেন্টটি পাওয়া যায়নি।']);
+        $uid = (int)$p->UserId;
+        $from = (string)$p->CreatedAt;
+        $sub = null; try { $sub = $this->db->one('SELECT * FROM `UserSubscriptions` WHERE `PaymentId` = :p ORDER BY `Id` DESC LIMIT 1', ['p' => (int)$p->Id]); } catch (Throwable $e) { }
+        $to = $sub && !empty($sub->EndsAt) && strtotime((string)$sub->EndsAt) < time() ? (string)$sub->EndsAt : date('Y-m-d H:i:s');
+        $W = ['u' => $uid, 'f' => $from, 't' => $to];
+        $ev = [];   // [time, kind, icon, color, title, detail, link]
+        $q = function (string $sql, array $pr = []) { try { return $this->db->all($sql, $pr); } catch (Throwable $e) { error_log('[pay activity] ' . $e->getMessage()); return []; } };
+        $names = [];
+        $nameOf = function (int $id) use (&$names, $q) {
+            if ($id <= 0) return '—';
+            if (!isset($names[$id])) { $r = $q('SELECT `FullName`, `UserName` FROM `Users` WHERE `Id` = :i', ['i' => $id]); $names[$id] = $r ? ((string)$r[0]->FullName ?: (string)$r[0]->UserName) : 'Deleted user'; }
+            return $names[$id];
+        };
+        $short = fn($t, $n = 90) => mb_strimwidth(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$t))), 0, $n, '…');
+
+        // ১) টিউশন সার্কুলারে Apply (টিচার)
+        foreach ($q('SELECT a.`Id`, a.`CreatedAt`, a.`Status`, p.`Id` AS PostId, p.`UserId` AS OwnerId, p.`Title`, p.`ClassLevel`, p.`Subjects`, p.`PreferredArea`, p.`Content`
+            FROM `TuitionCircularApplications` a LEFT JOIN `TuitionCircularPosts` p ON p.`Id` = a.`PostId`
+            WHERE a.`TeacherId` = :u AND a.`CreatedAt` >= :f AND a.`CreatedAt` <= :t ORDER BY a.`Id`', $W) as $r) {
+            $what = trim(implode(' · ', array_filter([(string)$r->Title, (string)$r->ClassLevel, (string)$r->Subjects, (string)$r->PreferredArea])), ' ·');
+            $ev[] = [(string)$r->CreatedAt, 'apply', 'fa-paper-plane', '#0369A1', 'টিউশন পোস্টে Apply করেছেন', ($what !== '' ? $what : $short($r->Content)) . ' — পোস্টদাতা: ' . $nameOf((int)$r->OwnerId) . ' · অবস্থা: ' . $r->Status, '/Profile/Show/' . (int)$r->OwnerId];
+        }
+        // ২) টিচারকে সরাসরি রিকোয়েস্ট (শিক্ষার্থী) আর টিচারের কাছে আসা রিকোয়েস্ট
+        try { $this->db->LastPendingRequestAt(0, 0); } catch (Throwable $e) { }   // StudentUserId / TeacherUserId কলাম নিশ্চিত
+        foreach ($q('SELECT * FROM `TutorRequests` WHERE `StudentUserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) {
+            $tid = (int)($r->TeacherUserId ?? 0);
+            $ev[] = [(string)$r->CreatedAt, 'apply', 'fa-user-plus', '#7E22CE', 'টিচারকে রিকোয়েস্ট পাঠিয়েছেন', 'টিচার: ' . ($tid ? $nameOf($tid) : ((string)$r->TutorName ?: 'যেকোনো টিচার')) . ' · ' . trim(implode(' · ', array_filter([(string)$r->StudentClass, (string)$r->RequiredSubject, (string)$r->PreferredArea])), ' ·') . ' · অবস্থা: ' . $r->Status, $tid ? '/Profile/Show/' . $tid : ''];
+        }
+        foreach ($q('SELECT * FROM `TutorRequests` WHERE `TeacherUserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) {
+            $sid = (int)($r->StudentUserId ?? 0);
+            $ev[] = [(string)$r->CreatedAt, 'got', 'fa-inbox', '#64748B', 'শিক্ষার্থীর রিকোয়েস্ট পেয়েছেন', ($sid ? $nameOf($sid) : (string)$r->StudentName) . ' · ' . trim(implode(' · ', array_filter([(string)$r->StudentClass, (string)$r->RequiredSubject])), ' ·') . ' · অবস্থা: ' . $r->Status, $sid ? '/Profile/Show/' . $sid : ''];
+        }
+        // ৩) টিউশন সার্কুলারে নিজের পোস্ট (শিক্ষার্থী) + তাতে কতজন টিচার Apply করেছেন
+        foreach ($q('SELECT p.*, (SELECT COUNT(*) FROM `TuitionCircularApplications` a WHERE a.`PostId` = p.`Id`) AS Apps FROM `TuitionCircularPosts` p WHERE p.`UserId` = :u AND p.`CreatedAt` >= :f AND p.`CreatedAt` <= :t ORDER BY p.`Id`', $W) as $r) {
+            $what = trim(implode(' · ', array_filter([(string)($r->Title ?? ''), (string)$r->ClassLevel, (string)$r->Subjects, (string)$r->PreferredArea])), ' ·');
+            $ev[] = [(string)$r->CreatedAt, 'post', 'fa-bullhorn', '#C2410C', 'টিউশন সার্কুলারে পোস্ট দিয়েছেন', ($what !== '' ? $what : $short($r->Content)) . ' · ' . (int)$r->Apps . ' জন টিচার Apply করেছেন · ' . (int)($r->ViewCount ?? 0) . ' ভিউ', ''];
+        }
+        // ৪) নতুন চ্যাট শুরু
+        foreach ($q('SELECT * FROM `ChatDirect` WHERE (`StudentId` = :u OR `TeacherId` = :u2) AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W + ['u2' => $uid]) as $r) {
+            $other = (int)$r->StudentId === $uid ? (int)$r->TeacherId : (int)$r->StudentId;
+            $ev[] = [(string)$r->CreatedAt, 'chat', 'fa-comments', '#0E9F6E', 'নতুন চ্যাট শুরু', 'সাথে: ' . $nameOf($other), '/Profile/Show/' . $other];
+        }
+        // ৫) কোন চ্যাটে কয়টা মেসেজ পাঠিয়েছেন
+        $msgTotal = 0;
+        foreach ($q('SELECT `Kind`, `AppId`, COUNT(*) AS N, MAX(`CreatedAt`) AS LastAt FROM `ChatMessages` WHERE `SenderId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t GROUP BY `Kind`, `AppId`', $W) as $r) {
+            $msgTotal += (int)$r->N; $with = '';
+            $k = (string)$r->Kind; $a = (int)$r->AppId;
+            if ($k === 'dir') { $d = $q('SELECT `TeacherId`, `StudentId` FROM `ChatDirect` WHERE `Id` = :i', ['i' => $a]); if ($d) $with = $nameOf((int)$d[0]->StudentId === $uid ? (int)$d[0]->TeacherId : (int)$d[0]->StudentId); }
+            elseif ($k === 'app') { $d = $q('SELECT a.`TeacherId`, p.`UserId` FROM `TuitionCircularApplications` a LEFT JOIN `TuitionCircularPosts` p ON p.`Id` = a.`PostId` WHERE a.`Id` = :i', ['i' => $a]); if ($d) $with = $nameOf((int)$d[0]->TeacherId === $uid ? (int)$d[0]->UserId : (int)$d[0]->TeacherId); }
+            elseif ($k === 'req') { $d = $q('SELECT `TeacherUserId`, `StudentUserId` FROM `TutorRequests` WHERE `Id` = :i', ['i' => $a]); if ($d) $with = $nameOf((int)$d[0]->StudentUserId === $uid ? (int)$d[0]->TeacherUserId : (int)$d[0]->StudentUserId); }
+            elseif ($k === 'grp') { $d = $q('SELECT `Name` FROM `ChatGroups` WHERE `Id` = :i', ['i' => $a]); if ($d) $with = 'গ্রুপ: ' . $d[0]->Name; }
+            $ev[] = [(string)$r->LastAt, 'msg', 'fa-message', '#0E9F6E', (int)$r->N . 'টা মেসেজ পাঠিয়েছেন', 'চ্যাট: ' . ($with !== '' ? $with : '—') . ' · শেষ মেসেজের সময়', ''];
+        }
+        // ৬) অনলাইন / লাইভ ক্লাস নিয়েছেন (টিচার)
+        foreach ($q('SELECT * FROM `ChatClasses` WHERE `TeacherId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) {
+            $ev[] = [(string)$r->CreatedAt, 'class', 'fa-video', '#DC2626', 'অনলাইন ক্লাস সেট করেছেন', $r->Title . ' · ' . $r->Platform . ' · ক্লাসের সময়: ' . date('d M Y, h:i A', strtotime((string)$r->StartsAt)) . ' · ' . $r->Status, ''];
+        }
+        // ৭) যে টিচারদের প্রোফাইল দেখেছেন / কারা তার প্রোফাইল দেখেছেন
+        $pv = $q('SELECT v.`ProfileUserId`, MAX(v.`LastViewedAt`) AS At, SUM(v.`Hits`) AS H FROM `ProfileViews` v JOIN `Users` u ON u.`Id` = v.`ProfileUserId` AND u.`Role` = \'Teacher\'
+            WHERE v.`ViewerId` = :u AND v.`LastViewedAt` >= :f AND v.`LastViewedAt` <= :t GROUP BY v.`ProfileUserId` ORDER BY At DESC LIMIT 40', $W);
+        foreach ($pv as $r) $ev[] = [(string)$r->At, 'view', 'fa-eye', '#475569', 'টিচারের প্রোফাইল দেখেছেন', $nameOf((int)$r->ProfileUserId) . ((int)$r->H > 1 ? ' · ' . (int)$r->H . ' বার' : ''), '/Profile/Show/' . (int)$r->ProfileUserId];
+        $seen = $q('SELECT COUNT(DISTINCT `ViewerId`) AS N FROM `ProfileViews` WHERE `ProfileUserId` = :u AND `LastViewedAt` >= :f AND `LastViewedAt` <= :t', $W);
+        // ৮) Teacher Wanted পোস্ট, Edu Feed পোস্ট, কোর্সে ভর্তি, নিজের স্টুডেন্ট যোগ
+        foreach ($q('SELECT * FROM `TeachWantedPosts` WHERE `UserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'post', 'fa-bullhorn', '#C2410C', 'Teacher Wanted পোস্ট দিয়েছেন', $short($r->Content), ''];
+        foreach ($q('SELECT * FROM `EduPosts` WHERE `UserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'post', 'fa-newspaper', '#C2410C', 'Edu Feed এ পোস্ট দিয়েছেন', $short($r->Content) . ' · ' . $r->Status, $r->Status === 'Approved' ? '/Feed/Post/' . (int)$r->Id : ''];
+        foreach ($q('SELECT e.`CreatedAt`, c.`Title` FROM `CourseEnrollments` e LEFT JOIN `Courses` c ON c.`Id` = e.`CourseId` WHERE e.`UserId` = :u AND e.`CreatedAt` >= :f AND e.`CreatedAt` <= :t', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'course', 'fa-graduation-cap', '#1A6FD8', 'কোর্সে ভর্তি হয়েছেন', (string)$r->Title, ''];
+        foreach ($q('SELECT * FROM `TeacherStudents` WHERE `TeacherId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'class', 'fa-user-graduate', '#1A6FD8', 'নিজের স্টুডেন্ট যোগ করেছেন', trim($r->Name . ' · ' . ($r->ClassLevel ?? '') . ' · ' . ($r->Subject ?? ''), ' ·'), ''];
+
+        usort($ev, fn($a, $b) => strcmp($a[0], $b[0]));
+        // ৳২০ এর "১টা Apply" — পেমেন্টের পরের প্রথম Apply টা এই টাকায় হয়েছে
+        $isApply = isset(Db::APPLY_AUDIENCES[$p->Audience]);
+        if ($isApply && $sub && (int)$sub->PostsUsed > 0) foreach ($ev as $i => $x) if ($x[1] === 'apply') { $ev[$i][7] = true; break; }
+        $cnt = ['apply' => 0, 'post' => 0, 'chat' => 0, 'class' => 0, 'view' => 0];
+        foreach ($ev as $x) if (isset($cnt[$x[1]])) $cnt[$x[1]]++;
+        ob_start();
+        partial('Admin/_PayActivity', ['p' => $p, 'sub' => $sub, 'from' => $from, 'to' => $to, 'ev' => array_reverse($ev), 'cnt' => $cnt, 'msgs' => $msgTotal, 'seenBy' => $seen ? (int)$seen[0]->N : 0, 'isApply' => $isApply]);
+        json_response(['success' => true, 'html' => ob_get_clean()]);
+    }
+
     /** POST /Admin/ApprovePayment (id, note?) */
     public function ApprovePayment_POST(): void
     {
