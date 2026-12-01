@@ -266,9 +266,18 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc.js.in .hc-item .ln { transform: scaleX(1); }
     .hc.js.in .hc-item.t .ln { transition-delay: 1.05s; } .hc.js.in .hc-item.s .ln { transition-delay: 1.2s; }
     /* হাত/মাউস রাখলে আইকন একটু নড়ে ওঠে */
-    .hc-item:hover i { animation: hcNod .6s ease; }
-    @keyframes hcNod { 30% { transform: translateY(-4px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
-    @media (prefers-reduced-motion: reduce) { .hc-item:hover i { animation: none; } }
+    /* আইকন সারাক্ষণ আলতো ভাসে (একেকটা একেক সময়ে), নিচে ছায়া ছোট-বড় হয়; মাউস রাখলে লাফিয়ে দুলে ওঠে */
+    .hc-item i { position: relative; isolation: isolate; }
+    .hc-item i::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -8px; height: 6px; border-radius: 50%; background: rgba(2,29,76,.16); filter: blur(2px); z-index: -1; }
+    .hc.in .hc-item i img { animation: hcFloat 3.4s ease-in-out 1.2s infinite; }
+    .hc.in .hc-item i::after { animation: hcShadow 3.4s ease-in-out 1.2s infinite; }
+    .hc.in .hc-item.t i img, .hc.in .hc-item.t i::after { animation-delay: 1.75s; }
+    .hc.in .hc-item.s i img, .hc.in .hc-item.s i::after { animation-delay: 2.3s; }
+    .hc.in .hc-item:hover i { animation: hcJump .8s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes hcFloat { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-6px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(0); } 75% { transform: translateY(-5px) rotate(2deg); } }
+    @keyframes hcShadow { 0%,100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.7); opacity: .55; } }
+    @keyframes hcJump { 0% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 55% { transform: translateY(0) rotate(5deg); } 75% { transform: translateY(-4px) rotate(-2deg); } 100% { transform: translateY(0) rotate(0); } }
+    @media (prefers-reduced-motion: reduce) { .hc .hc-item i, .hc .hc-item i img, .hc .hc-item i::after { animation: none !important; } }
     @media (max-width: 560px) {
         .hc { padding: 40px 0 44px; } .hc-h { margin-bottom: 24px; }
         .hc-grid { border-radius: 12px; } .hc-item { padding: 18px 6px 16px; } .hc-item i { width: 52px; height: 52px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
