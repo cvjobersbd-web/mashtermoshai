@@ -279,7 +279,7 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     @media (prefers-reduced-motion: reduce) { .hc .hc-item i, .hc .hc-item i img, .hc .hc-item i::after { animation: none !important; } }
     @media (max-width: 560px) {
         .hc { padding: 40px 0 44px; } .hc-h { margin-bottom: 24px; }
-        .hc-grid { border-radius: 12px; } .hc-item { padding: 18px 6px 16px; } .hc-item i { width: 52px; height: 52px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
+        .hc-grid { border-radius: 12px; } .hc-item { padding: 18px 4px 16px; min-width: 0; } .hc-item b { font-size: min(8vw, 40px); letter-spacing: 0; } .hc-item i { width: 52px; height: 52px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
     }
 </style>
 <section class="hc" id="site-count" style="background-color:<?= e($settings->SecondaryColor) ?>;" aria-labelledby="hcH">
@@ -619,8 +619,9 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .bt-btn:active { transform: scale(.97); }
     .bt-btn.pending { background: #FFF7E0; color: #8a5a00; box-shadow: none; border: 1px solid #FFB300; }
     .bt-btn.pending:hover { background: #FFEBB8; color: #8a5a00; }
+    .bt-btn.teacher, .bt-btn.teacher * { color: #fff; }
     .bt-btn.teacher { background: #134856; box-shadow: 0 10px 24px rgba(19,72,86,0.3); }
-    .bt-btn.teacher:hover { background: #08224A; }
+    .bt-btn.teacher:hover { background: #08224A; color: #fff; }
     .bt-note { margin: 10px 0 0; font-size: 12.5px; color: #5E6B7D; }
     .bt-note a { color: #03758A; font-weight: 600; text-decoration: none; }
     .bt-note a:hover { text-decoration: underline; }
