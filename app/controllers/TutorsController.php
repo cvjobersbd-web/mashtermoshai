@@ -12,7 +12,14 @@ require_once APP_ROOT . '/app/core/tutor_filters.php';
 class TutorsController extends Controller
 {
     private const PER_PAGE = 16;
-    public const CITIES = ['Dhaka', 'Chittagong', 'Khulna', 'Gazipur', 'Narayanganj', 'Sylhet', 'Cumilla', 'Barishal', 'Rajshahi', 'Rangpur', 'Mymensingh'];
+    /** বাংলাদেশের ৬৪ জেলা (KYC ফর্মের তালিকা) — যে জেলায় অন্তত ১ জন টিউটর আছে শুধু সেটার চিপ দেখায়।
+     *  Chattogram এর বদলে "Chittagong" রাখা হয়েছে, যাতে আগের লিংক (?city=Chittagong) কাজ করে। */
+    public const CITIES = ['Dhaka', 'Chittagong', 'Khulna', 'Gazipur', 'Narayanganj', 'Sylhet', 'Cumilla', 'Barishal', 'Rajshahi', 'Rangpur', 'Mymensingh',
+        'Bagerhat', 'Bandarban', 'Barguna', 'Bhola', 'Bogura', 'Brahmanbaria', 'Chandpur', 'Chapainawabganj', 'Chuadanga', "Cox's Bazar", 'Dinajpur',
+        'Faridpur', 'Feni', 'Gaibandha', 'Gopalganj', 'Habiganj', 'Jamalpur', 'Jashore', 'Jhalokathi', 'Jhenaidah', 'Joypurhat', 'Khagrachhari',
+        'Kishoreganj', 'Kurigram', 'Kushtia', 'Lakshmipur', 'Lalmonirhat', 'Madaripur', 'Magura', 'Manikganj', 'Meherpur', 'Moulvibazar', 'Munshiganj',
+        'Naogaon', 'Narail', 'Narsingdi', 'Natore', 'Netrokona', 'Nilphamari', 'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur', 'Rajbari',
+        'Rangamati', 'Satkhira', 'Shariatpur', 'Sherpur', 'Sirajganj', 'Sunamganj', 'Tangail', 'Thakurgaon'];
     public const TYPES = [
         'all' => 'All Tutors', 'premium' => 'Premium Tutors', 'top' => 'Top Rated Tutors', 'new' => 'New Tutors',
     ];
@@ -39,7 +46,12 @@ class TutorsController extends Controller
     {
         if (!$cities) return true;
         $hay = mb_strtolower($t->City . ' ' . $t->Location);
-        $alias = ['chittagong' => ['chittagong', 'chattogram'], 'cumilla' => ['cumilla', 'comilla'], 'barishal' => ['barishal', 'barisal'], 'narayanganj' => ['narayanganj', 'narayangonj']];
+        // একই জেলার পুরোনো / অন্য বানান
+        $alias = ['chittagong' => ['chittagong', 'chattogram'], 'cumilla' => ['cumilla', 'comilla'], 'barishal' => ['barishal', 'barisal'], 'narayanganj' => ['narayanganj', 'narayangonj'],
+            'bogura' => ['bogura', 'bogra'], 'jashore' => ['jashore', 'jessore'], "cox's bazar" => ["cox's bazar", 'coxs bazar', 'cox bazar', 'coxsbazar'],
+            'moulvibazar' => ['moulvibazar', 'maulvibazar', 'moulvi bazar'], 'jhalokathi' => ['jhalokathi', 'jhalokati'], 'netrokona' => ['netrokona', 'netrakona'],
+            'khagrachhari' => ['khagrachhari', 'khagrachari'], 'chapainawabganj' => ['chapainawabganj', 'chapai nawabganj', 'nawabganj'],
+            'brahmanbaria' => ['brahmanbaria', 'b.baria'], 'lakshmipur' => ['lakshmipur', 'laxmipur'], 'gaibandha' => ['gaibandha'], 'rangamati' => ['rangamati']];
         foreach ($cities as $c) {
             foreach ($alias[mb_strtolower($c)] ?? [mb_strtolower($c)] as $a) if ($a !== '' && str_contains($hay, $a)) return true;
         }

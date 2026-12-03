@@ -1180,8 +1180,10 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     <style>:root { --mm-primary: <?= e($layoutSettings->PrimaryColor) ?>; --mm-cream: <?= e($layoutSettings->SecondaryColor) ?>; }
 <?= str_replace('</', '<\/', (string)file_get_contents($__twFile)) ?></style>
     <?php endif; ?>
+    <?php $__inApp = ($_COOKIE['mm_app'] ?? '') === '1'; /* মোবাইল অ্যাপের ভেতরে খোলা — অ্যাপের নিজের মেনু আছে, তাই সাইটের হেডার / ফুটার / নিচের বার / কবুতর লুকানো */ ?>
+    <?php if ($__inApp): ?><style>.in-app #siteHeader, .in-app footer, .in-app .chat-fab, .in-app #bNav, .in-app #pageProgress { display: none !important; } body.in-app { padding-bottom: env(safe-area-inset-bottom) !important; } .in-app .exp-bar { bottom: 0 !important; } .in-app .ch-box { height: 100vh !important; height: 100dvh !important; }</style><?php endif; ?>
 </head>
-<body>
+<body<?= $__inApp ? ' class="in-app"' : '' ?>>
     <?php if (session_get('UserName') === null): ?><?= csrf_field() ?><?php endif; ?>
 
     <!-- Page transition loading bar -->
@@ -1681,13 +1683,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 </div>
             </div>
         </footer>
-        <?php if (isset($chatUnread) && stripos(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/chat') !== 0): ?>
+        <?php if (!$__inApp && isset($chatUnread) && stripos(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/chat') !== 0): ?>
         <a class="chat-fab" href="/Chat" title="Messages" aria-label="Messages"><img class="dv-wing" src="/uploads/chat/dove-wing.webp" alt="" width="116" height="92" /><img class="dv-body" src="/uploads/chat/dove-body.webp" alt="" width="116" height="92" /><span class="fab-badge<?= $chatUnread ? ' show' : '' ?>" id="chatFabBadge"><?= $chatUnread > 9 ? '9+' : (int)$chatUnread ?></span></a>
         <?php endif; ?>
         <?php
         // ===== মোবাইলের নিচের আইকন বার (Facebook এর মতো) — শুধু দরকারি আইকন; চ্যাট পেজ আর অ্যাডমিনে দেখায় না =====
         $bnPath = strtolower(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-        $bnShow = ($mRole ?? null) !== 'Admin' && strpos($bnPath, '/admin') !== 0 && strpos($bnPath, '/live') !== 0;
+        $bnShow = !$__inApp && ($mRole ?? null) !== 'Admin' && strpos($bnPath, '/admin') !== 0 && strpos($bnPath, '/live') !== 0;
         if ($bnShow):
             $bnOn = function (array $prefixes) use ($bnPath): string {
                 foreach ($prefixes as $px) { if ($px === '/' ? $bnPath === '/' || $bnPath === '/home' || $bnPath === '/home/index' : strpos($bnPath, strtolower($px)) === 0) return ' on'; }

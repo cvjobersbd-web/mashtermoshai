@@ -49,6 +49,10 @@ error_reporting($debug ? E_ALL : (E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED
 // ---------- Session (60 মিনিট idle timeout, HttpOnly cookie) ----------
 $sessionMinutes = (int)config('session_minutes', 60);
 ini_set('session.gc_maxlifetime', (string)($sessionMinutes * 60));
+// ✅ মোবাইল অ্যাপ: X-App-Token হেডার থাকলে কুকি ছাড়া আলাদা সেশন (app/core/app_api.php)
+require APP_ROOT . '/app/core/app_api.php';
+$__appTok = app_header_token();
+if ($__appTok !== '') app_session_begin($__appTok);
 session_name('SmartTutorHub');
 session_set_cookie_params([
     'lifetime' => 0,
@@ -66,6 +70,8 @@ $_SESSION['_last'] = time();
 
 // ✅ "লগইন সেভ রাখুন" — সেশন শেষ হলেও কুকি থাকলে আবার লগইন (app/core/helpers.php → remember_restore)
 if (empty($_SESSION['UserId']) && !empty($_COOKIE[REMEMBER_COOKIE])) remember_restore();
+// ✅ মোবাইল অ্যাপ — টোকেন যাচাই করে সেশনে ইউজার বসানো (ভুল / মেয়াদ শেষ হলে 401 JSON)
+if ($__appTok !== '') app_session_auth($__appTok);
 
 // TempData লোড (আগের রিকোয়েস্ট থেকে)
 $GLOBALS['__TempData'] = new Bag($_SESSION['_tempdata'] ?? []);
@@ -177,7 +183,8 @@ try {
     }
 
     // সব POST রিকোয়েস্টে CSRF যাচাই ([ValidateAntiForgeryToken] এর মতো)
-    if ($isPost && !csrf_valid()) {
+    // অ্যাপের রিকোয়েস্টে কুকি নেই, টোকেন হেডারে — তাই CSRF লাগে না
+    if ($isPost && !is_app_request() && !csrf_valid()) {
         http_response_code(400);
         if (is_ajax() || !empty($_SERVER['HTTP_REQUESTVERIFICATIONTOKEN'])) {
             json_response(['success' => false, 'message' => 'Invalid or expired security token. Please refresh the page.'], 400);
