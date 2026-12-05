@@ -97,6 +97,9 @@ trait UserPurgeData
         // ---- KYC এর ব্যক্তিগত ছবি (NID / ID কার্ড) ----
         foreach ($this->purgeCol('SELECT `FileFront` FROM `KycRequests` WHERE `UserId` = :u', $p) as $f) kyc_delete_file(is_string($f) ? $f : null);
         foreach ($this->purgeCol('SELECT `FileBack` FROM `KycRequests` WHERE `UserId` = :u', $p) as $f) kyc_delete_file(is_string($f) ? $f : null);
+        // অর্ধেক পূরণ করা ফর্মের খসড়া (লেখা + ছবি)
+        foreach ($this->purgeCol('SELECT `Files` FROM `FormDrafts` WHERE `UserId` = :u', $p) as $f) { $fl = json_decode((string)$f, true); if (is_array($fl)) foreach ($fl as $n) kyc_delete_file(is_string($n) ? $n : null); }
+        try { $this->exec('DELETE FROM `FormDrafts` WHERE `UserId` = :u', $p); } catch (Throwable $e) { }
 
         // ---- পোস্টের নিচের সব (কমেন্ট / লাইক / আবেদন) — অন্যদেরগুলোও, কারণ পোস্টই থাকছে না ----
         foreach ([['TuitionCircularPosts', ['TuitionCircularComments', 'TuitionCircularLikes', 'TuitionCircularApplications']],

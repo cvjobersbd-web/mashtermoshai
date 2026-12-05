@@ -20,6 +20,19 @@ if ($editApproved) {
     if ($updPending) { $k = $upd; $D = $upd->D; }   // আগের পাঠানো (যাচাই বাকি) পরিবর্তন থেকে শুরু
 }
 $showForm = (($st === 'None' || $st === 'Rejected') && !$teacherAcc) || $editing;
+// অর্ধেক পূরণ করে চলে গেলে — আগের খসড়া ফর্মে বসানো (ফর্ম দেখানোর সময়ই)
+$draft = $ViewBag->Draft ?? null;
+$draftAt = null;
+if ($showForm && $draft && $draft['data'] !== '') {
+    $dA = []; parse_str($draft['data'], $dA);
+    foreach (['fullName', 'mobile', 'whatsapp', 'fatherName', 'fatherMobile', 'motherName', 'motherMobile', 'permanentAddress', 'presentAddress', 'district', 'classLevel', 'group', 'institution'] as $f)
+        if (isset($dA[$f]) && is_string($dA[$f])) $D[$f] = $dA[$f];
+    foreach (['ssc', 'hsc'] as $ex) if (isset($dA[$ex . 'Status'])) $D[$ex] = ['status' => (string)$dA[$ex . 'Status'], 'year' => (string)($dA[$ex . 'Year'] ?? ''), 'gpa' => (string)($dA[$ex . 'Gpa'] ?? ''), 'board' => (string)($dA[$ex . 'Board'] ?? '')];
+    $draftAt = $draft['at'];
+}
+if ($showForm && $draft && $draft['files']) $draftAt = $draftAt ?? $draft['at'];
+// $D বদলেছে (পরিবর্তনের অনুরোধ / খসড়া) — তাই নতুন করে
+$v = fn($key, $def = '') => (string)($D[$key] ?? $def);
 $next = (string)($ViewBag->Next ?? '');
 $groups = ['প্রাক-প্রাথমিক' => ['play', 'nursery', 'kg'], 'প্রাথমিক (Class 1–5)' => ['c1', 'c2', 'c3', 'c4', 'c5'], 'মাধ্যমিক (Class 6–10)' => ['c6', 'c7', 'c8', 'c9', 'c10'],
     'উচ্চ মাধ্যমিক' => ['c11', 'c12'], 'ডিপ্লোমা / বিশ্ববিদ্যালয়' => ['diploma', 'uni1', 'uni2', 'uni3', 'uni4', 'masters']];
@@ -73,6 +86,7 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
                 <div class="ky-ids"><img src="/Kyc/File/<?= (int)$k->Id ?>?side=front" alt="ID কার্ড — সামনে" /><img src="/Kyc/File/<?= (int)$k->Id ?>?side=back" alt="ID কার্ড — পেছনে" /></div>
             </div>
         <?php elseif ($showForm): ?>
+        <?php partial('Kyc/_Autosave', ['form' => 'student', 'formId' => 'kyForm', 'files' => ['fileFront' => 'stuFront', 'fileBack' => 'stuBack'], 'draftAt' => $draftAt]); ?>
         <form id="kyForm" autocomplete="off" novalidate>
             <div class="ky-card">
                 <h3><span class="n">১</span> শিক্ষার্থীর তথ্য</h3>
@@ -134,10 +148,11 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
                 <h3><span class="n">৫</span> স্টুডেন্ট ID কার্ডের ছবি</h3>
                 <div class="ky-lock"><i class="fas fa-lock"></i> ছবি শুধু অ্যাডমিন যাচাইয়ের জন্য দেখবেন — সাইটে কোথাও দেখানো হবে না। ID কার্ড না থাকলে (ছোটদের ক্ষেত্রে) জন্ম নিবন্ধন সনদের ছবি দিন।</div>
                 <div class="ky-g2">
-                    <?php foreach (['Front' => 'সামনের দিক', 'Back' => 'পেছনের দিক'] as $side => $lbl): $has = $k && kyc_file_path($k->{'File' . $side}); ?>
+                    <?php foreach (['Front' => 'সামনের দিক', 'Back' => 'পেছনের দিক'] as $side => $lbl): $dn = KycController::draftName((int)current_user_id(), 'stu' . $side);
+                        $src = $dn ? '/Kyc/Draft?f=stu' . $side . '&v=' . substr(md5($dn), 0, 8) : ($k && kyc_file_path($k->{'File' . $side}) ? '/Kyc/File/' . (int)$k->Id . '?side=' . strtolower($side) : null); $has = (bool)$src; ?>
                         <div class="ky-f" data-f="file<?= $side ?>"><label class="l">ID কার্ড — <?= $lbl ?> <span class="r">*</span></label>
                             <label class="ky-drop" id="kyDrop<?= $side ?>" for="file<?= $side ?>">
-                                <img alt="<?= e('ID কার্ড — ' . $lbl) ?>"<?= $has ? ' src="/Kyc/File/' . (int)$k->Id . '?side=' . strtolower($side) . '"' : ' hidden' ?> />
+                                <img alt="<?= e('ID কার্ড — ' . $lbl) ?>"<?= $has ? ' src="' . e($src) . '"' : ' hidden' ?> />
                                 <span<?= $has ? ' hidden' : '' ?>><i class="fas fa-camera"></i><b>ছবি বাছাই করুন</b><small>JPG / PNG · ৬ MB এর মধ্যে · চার কোণা যেন দেখা যায়</small></span>
                             </label>
                             <input type="file" id="file<?= $side ?>" name="file<?= $side ?>" accept="image/jpeg,image/png,image/webp" data-file="kyDrop<?= $side ?>" hidden />

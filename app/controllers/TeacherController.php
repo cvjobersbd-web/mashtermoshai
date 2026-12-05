@@ -22,7 +22,10 @@ class TeacherController extends Controller
         // যাচাই বাকি থাকা আবেদন এডিট (?edit=1) — জমা দেওয়া সব তথ্য আর ছবি নিয়ে একই ফর্ম খোলে, শুধু ভুলটা ঠিক করলেই হয়
         $editing = input_bool('edit') && in_array($status, ['Pending', 'AwaitingPayment'], true);
         if ($editing) {
-            $this->view(null, $this->modelFromLatest($userId), ['Details' => $this->db->FillTeacherDetailsFromProfile($userId, $this->db->GetTeacherDetails($userId)), 'Edit' => true]);
+            $model = $this->modelFromLatest($userId);
+            $details = $this->db->FillTeacherDetailsFromProfile($userId, $this->db->GetTeacherDetails($userId));
+            $draft = $this->applyDraft($userId, $model, $details);
+            $this->view(null, $model, ['Details' => $details, 'Edit' => true] + $draft);
             return;
         }
         // আবেদন যাচাই বাকি — Approve এর আগে ভুল ID কার্ড / NID এর ছবি বদলানোর পেজে নিয়ে যাওয়া
@@ -41,7 +44,9 @@ class TeacherController extends Controller
 
         // আগের আবেদন বাতিল (Rejected) হলে আগে দেওয়া সব তথ্য বসানো থাকে — আবার শুরু থেকে লিখতে হয় না
         $model = $this->modelFromLatest($userId, $status === 'Rejected');
-        $this->view(null, $model, ['Details' => $this->db->FillTeacherDetailsFromProfile($userId, $this->db->GetTeacherDetails($userId))]);
+        $details = $this->db->FillTeacherDetailsFromProfile($userId, $this->db->GetTeacherDetails($userId));
+        $draft = $this->applyDraft($userId, $model, $details);
+        $this->view(null, $model, ['Details' => $details] + $draft);
     }
 
     /** ডিটেইলস ফর্ম (td[...]) পরিষ্কার করে + বাধ্যতামূলক ঘরগুলো যাচাই — ভুল থাকলে বার্তার তালিকা */
@@ -88,6 +93,23 @@ class TeacherController extends Controller
         $grad = $need('grad', 'Graduation / Diploma', 5, true);
         if ($grad !== 'passed') { $clear(['post']); return; }
         if (trim((string)($d['postYear'] ?? '')) !== '') $need('post', 'Postgraduate / Masters', 5, true);
+    }
+
+    /**
+     * অর্ধেক পূরণ করে চলে গেলে — আগের খসড়া (লেখা + ছবি) ফর্মে বসানো। ['Draft' => সময়, 'DraftKyc' => [...]] অথবা []
+     */
+    private function applyDraft(int $userId, Obj $model, array &$details): array
+    {
+        $dr = KycController::restoreDraftSession($this->db, $userId, 'teacher');
+        if (!$dr || ($dr['data'] === '' && !$dr['files'])) return [];
+        $a = [];
+        parse_str($dr['data'], $a);
+        if (!empty($a['td']) && is_array($a['td'])) $details = Db::cleanTeacherDetails($a['td']);
+        foreach (['Education', 'CvLink', 'TeachingStyle'] as $f) if (isset($a[$f]) && is_string($a[$f])) $model->$f = mb_substr(trim($a[$f]), 0, 500);
+        $kyc = [];
+        foreach (['kycMobile' => 'mobile', 'kycWhatsapp' => 'whatsapp', 'kycUniversity' => 'university', 'kycNid' => 'nid', 'kycIdType' => 'idType'] as $in => $k)
+            if (isset($a[$in]) && is_string($a[$in])) $kyc[$k] = mb_substr(trim($a[$in]), 0, 150);
+        return ['Draft' => $dr['at'], 'DraftKyc' => $kyc];
     }
 
     /** ফর্মের মডেল — $fromLatest হলে সর্বশেষ আবেদনের তথ্য বসানো, নইলে প্রোফাইলের মিল থাকা তথ্য */
@@ -177,6 +199,7 @@ class TeacherController extends Controller
                 } catch (Throwable $e) { }
                 $who = (string)($user->FullName ?? '') ?: (string)session_get('UserName');
                 foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ টিচার আবেদন আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Become a Tutor ফর্ম এডিট করেছেন।", '/Admin/TeacherRequests'); } catch (Throwable $e) { } }
+                KycController::clearFormDraft($this->db, $userId, 'teacher', $kyc ? array_filter([$kyc[1], $kyc[2], $kyc[0]['nidFront'] ?? '', $kyc[0]['nidBack'] ?? '']) : []);
                 tempdata_set('Success', 'ফর্ম আপডেট হয়েছে! অ্যাডমিন নতুন তথ্য দেখে Approve করবেন।');
                 redirect('/Profile/Show?tab=profile#ab-tutor');
             }
@@ -187,6 +210,7 @@ class TeacherController extends Controller
             $err = null;
             if ($this->db->CreateTeacherRequest($model, $err)) {
                 $this->db->SaveTeacherDetails($userId, $d);
+                KycController::clearFormDraft($this->db, $userId, 'teacher', $kyc ? array_filter([$kyc[1], $kyc[2], $kyc[0]['nidFront'] ?? '', $kyc[0]['nidBack'] ?? '']) : []);
                 if ($kyc) {
                     try {
                         $this->db->SaveKyc($userId, 'teacher', $kyc[0], $kyc[1], $kyc[2], (int)$model->Id ?: null);

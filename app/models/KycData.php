@@ -127,6 +127,48 @@ trait KycData
         $this->exec('UPDATE `KycRequests` SET `TeacherRequestId` = :t WHERE `Id` = :i', ['t' => $requestId, 'i' => $kycId]);
     }
 
+    // ============================================================ ফর্মের খসড়া (অর্ধেক পূরণ করে চলে গেলে আবার এসে সেখান থেকেই)
+    private bool $draftReady = false;
+    private function EnsureFormDrafts(): void
+    {
+        if ($this->draftReady) return;
+        $this->draftReady = true;
+        if ($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            $this->pdo->exec('CREATE TABLE IF NOT EXISTS "FormDrafts" ("UserId" INTEGER NOT NULL, "Form" TEXT NOT NULL, "Data" TEXT NULL, "Files" TEXT NULL, "UpdatedAt" TEXT NOT NULL, PRIMARY KEY ("UserId", "Form"))');
+        } else {
+            $this->pdo->exec('CREATE TABLE IF NOT EXISTS `FormDrafts` (`UserId` INT NOT NULL, `Form` VARCHAR(20) NOT NULL, `Data` MEDIUMTEXT NULL, `Files` TEXT NULL, `UpdatedAt` DATETIME NOT NULL,
+                PRIMARY KEY (`UserId`, `Form`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        }
+    }
+
+    /** ['data' => string (ফর্মের ঘরগুলো, query string), 'files' => [field => file], 'at' => সময়] অথবা null */
+    public function GetFormDraft(int $userId, string $form): ?array
+    {
+        try {
+            $this->EnsureFormDrafts();
+            $r = $this->one('SELECT * FROM `FormDrafts` WHERE `UserId` = :u AND `Form` = :f', ['u' => $userId, 'f' => $form]);
+        } catch (Throwable $e) { return null; }
+        if (!$r) return null;
+        $files = json_decode((string)($r->Files ?? ''), true);
+        return ['data' => (string)($r->Data ?? ''), 'files' => is_array($files) ? $files : [], 'at' => (string)$r->UpdatedAt];
+    }
+
+    /** $data null = আগেরটা রাখা; $files null = আগেরটা রাখা */
+    public function SaveFormDraft(int $userId, string $form, ?string $data, ?array $files = null): void
+    {
+        $this->EnsureFormDrafts();
+        $old = $this->GetFormDraft($userId, $form);
+        $d = $data ?? ($old['data'] ?? '');
+        $f = json_encode($files ?? ($old['files'] ?? []), JSON_UNESCAPED_UNICODE);
+        if ($old) $this->exec('UPDATE `FormDrafts` SET `Data` = :d, `Files` = :fl, `UpdatedAt` = :t WHERE `UserId` = :u AND `Form` = :f', ['d' => $d, 'fl' => $f, 't' => now(), 'u' => $userId, 'f' => $form]);
+        else $this->exec('INSERT INTO `FormDrafts` (`UserId`, `Form`, `Data`, `Files`, `UpdatedAt`) VALUES (:u, :f, :d, :fl, :t)', ['u' => $userId, 'f' => $form, 'd' => $d, 'fl' => $f, 't' => now()]);
+    }
+
+    public function DeleteFormDraft(int $userId, string $form): void
+    {
+        try { $this->EnsureFormDrafts(); $this->exec('DELETE FROM `FormDrafts` WHERE `UserId` = :u AND `Form` = :f', ['u' => $userId, 'f' => $form]); } catch (Throwable $e) { }
+    }
+
     // ============================================================ Approve এর পরে তথ্য বদল (পরিবর্তনের অনুরোধ)
     // আলাদা Kind এ রাখা — তাই অ্যাডমিন দেখার আগ পর্যন্ত আগের Approve, ব্লু টিক আর সব সুবিধা আগের মতোই থাকে
     public const KYC_UPD_KIND = ['student' => 'stu_upd', 'teacher' => 'tch_upd'];

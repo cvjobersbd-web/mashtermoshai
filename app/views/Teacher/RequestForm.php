@@ -106,6 +106,7 @@ $ViewData['Title'] = 'Become a Tutor';
         <?php if (!empty($ViewBag->Edit)): ?>
             <div class="alert alert-info" style="display:flex;gap:10px;align-items:flex-start;"><i class="fas fa-pen-to-square" style="margin-top:4px;"></i><div><b>জমা দেওয়া ফর্ম এডিট করছেন।</b> আগের সব তথ্য আর ছবি বসানো আছে — যেটা ভুল হয়েছে শুধু সেটা ঠিক করে নিচে "আপডেট করুন" চাপুন। ছবি না বদলালে আগের ছবিই থাকবে।</div></div>
         <?php endif; ?>
+        <?php partial('Kyc/_Autosave', ['form' => 'teacher', 'formId' => 'teacherForm', 'files' => ['kycUniFront' => 'kycUniFront', 'kycUniBack' => 'kycUniBack', 'kycFileFront' => 'kycFileFront', 'kycFileBack' => 'kycFileBack'], 'draftAt' => $ViewBag->Draft ?? null]); ?>
         <form method="post" action="/Teacher/RequestForm" id="teacherForm" enctype="multipart/form-data">
             <?= csrf_field() ?>
             <?php if (!empty($ViewBag->Edit)): ?><input type="hidden" name="edit" value="1" /><?php endif; ?>
@@ -124,7 +125,8 @@ $ViewData['Title'] = 'Become a Tutor';
             <!-- এই তথ্যগুলো Tutor List → See (ডিটেইলস পেজে) দেখাবে -->
             <?php partial('Teacher/_DetailsForm', ['d' => $ViewBag->Details ?? db()->GetTeacherDetails((int)$Model->UserId)]); ?>
 
-            <?php $kOld = db()->GetKyc((int)$Model->UserId, 'teacher'); $kD = $kOld ? $kOld->D : []; $kReuse = $kOld && $kOld->Status !== 'Approved' && !empty($kD['uniCard']); ?>
+            <?php $kOld = db()->GetKyc((int)$Model->UserId, 'teacher'); $kD = $kOld ? $kOld->D : []; $kReuse = $kOld && $kOld->Status !== 'Approved' && !empty($kD['uniCard']);
+                  if (!empty($ViewBag->DraftKyc)) $kD = array_merge($kD, $ViewBag->DraftKyc);   // অর্ধেক পূরণ করা খসড়া ?>
             <div class="form-section kyc-sec">
                 <div class="form-section-title"><i class="fas fa-id-card"></i> পরিচয় যাচাই (Teacher Verification)</div>
                 <p class="text-muted" style="font-size:13.5px;margin-top:-8px;"><i class="fas fa-lock"></i> ID কার্ডের ছবি শুধু অ্যাডমিন যাচাইয়ের জন্য দেখবেন — সাইটে কোথাও দেখানো হবে না।</p>
