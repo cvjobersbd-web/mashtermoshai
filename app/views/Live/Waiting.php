@@ -27,7 +27,8 @@ $back = (string)($ViewBag->Back ?? '/');
             <div class="lw-ic err"><i class="fas fa-triangle-exclamation"></i></div>
             <h1>লাইভ ক্লাস খোলা যায়নি</h1>
             <p><?= e($err) ?></p>
-            <div class="lw-a"><a class="p" href="<?= e($back) ?>"><i class="fas fa-arrow-left"></i> ফিরে যান</a></div>
+            <?php $bt = (string)($ViewBag->BackText ?? ''); ?>
+            <div class="lw-a"><a class="p" href="<?= e($back) ?>"><?php if ($bt !== ''): ?><i class="fas fa-crown"></i> <?= e($bt) ?><?php else: ?><i class="fas fa-arrow-left"></i> ফিরে যান<?php endif; ?></a></div>
         <?php else: ?>
             <div class="lw-ic"><i class="fas fa-tower-broadcast"></i></div>
             <h1><?= e($ViewBag->Title) ?></h1>

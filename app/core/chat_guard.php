@@ -50,10 +50,69 @@ function chat_block_message(string $why): string
     return '🔒 ' . $why . ' নিরাপত্তার জন্য চ্যাটে মোবাইল নম্বর, ইমেইল, লিংক, সোশ্যাল মিডিয়া বা Zoom / Google Meet দেওয়া যায় না — পড়ানোর বিষয়, সময় আর বেতন নিয়ে কথা বলুন।';
 }
 
+// ============================================================
+// শিক্ষার্থীর নিয়ম (সরাসরি চ্যাট — গ্রুপ, অ্যাডমিনের চ্যাট আর অ্যাডমিনের "ফ্রি চ্যাট ও ক্লাস" জোড়া বাদে):
+//  - Student Verification Approve না হলে মেসেজ পাঠানো যায় না
+//  - প্যাকেজ ছাড়া: প্রতি টিচারকে CHAT_FREE_STUDENT_MSGS টা মেসেজ ফ্রি; টিচারের উত্তর ঝাপসা
+//    (আসল লেখা ব্রাউজারে যায়ই না); লাইভ ক্লাসে ঢোকা যায় না
+//  - Verification + প্যাকেজ: সব খোলা, লাইভ ক্লাসেও (আলাদা লাইভ প্যাকেজ লাগে না)
+// ============================================================
+const CHAT_FREE_STUDENT_MSGS = 10;
+
+/** এই চ্যাটে শিক্ষার্থী $uid এর উপর উপরের নিয়মগুলো খাটে কিনা */
+function chat_student_rules(Obj $t, int $uid): bool
+{
+    if (!empty($t->AdminChat) || ($t->Kind ?? '') === 'grp' || (int)($t->StudentId ?? 0) !== $uid || $uid <= 0) return false;
+    if ($uid === (int)(current_user_id() ?? 0)) {
+        if (is_admin() || current_role() !== 'User') return false;
+    } else {
+        try { $u = db()->GetUserById($uid); } catch (Throwable $e) { $u = null; }
+        if (!$u || $u->Role !== 'User') return false;
+    }
+    return !chat_thread_free($t);
+}
+
+/** শিক্ষার্থীর প্যাকেজ আছে কিনা (অ্যাডমিন সেটিংসে প্যাকেজ বাধ্যতামূলক না হলে সবাই খোলা) */
+function chat_student_paid(int $uid): bool
+{
+    return !student_package_required() || student_has_package($uid);
+}
+
+/** লক কার — 'teacher' (প্যাকেজ ছাড়া টিচার), 'student' (প্যাকেজ ছাড়া শিক্ষার্থী) বা '' */
+function chat_lock_kind(Obj $t, int $me): string
+{
+    if (chat_student_rules($t, $me)) return chat_student_paid($me) ? '' : 'student';
+    return chat_locked_for($t, $me) ? 'teacher' : '';
+}
+
+/** শিক্ষার্থী এখন মেসেজ পাঠাতে পারবে কিনা — না পারলে [message, link, linkText] */
+function chat_student_send_block(Obj $t, int $me): ?array
+{
+    if (!chat_student_rules($t, $me)) return null;
+    $ks = db()->KycStatus($me, 'student');
+    if ($ks !== 'Approved') return [$ks === 'Pending'
+            ? 'আপনার Student Verification যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিচারকে মেসেজ পাঠাতে পারবেন।'
+            : 'টিচারকে মেসেজ পাঠাতে আগে Student Verification করুন।',
+        '/Kyc/Student?next=' . rawurlencode('/Chat?c=' . $t->Key), 'ভেরিফিকেশন করুন →'];
+    if (!chat_student_paid($me) && db()->CountChatMessagesBy($t, $me) >= CHAT_FREE_STUDENT_MSGS)
+        return ['আপনি এই টিচারকে ফ্রিতে ' . bn_num(CHAT_FREE_STUDENT_MSGS) . 'টা মেসেজ পাঠিয়েছেন — আরও পাঠাতে আর টিচারের উত্তর দেখতে প্যাকেজ কিনুন।',
+            student_package_url(), 'প্যাকেজ কিনুন →'];
+    return null;
+}
+
+/** যাকে নোটিফিকেশন যাচ্ছে সে এই চ্যাটে লক কিনা (তাহলে মেসেজের লেখা নোটিফিকেশনে যাবে না) */
+function chat_recipient_locked(Obj $t, int $uid): bool
+{
+    if (chat_thread_free($t)) return false;
+    if (chat_student_rules($t, $uid)) return !chat_student_paid($uid);
+    return chat_user_locked($uid);
+}
+
 /** এই চ্যাটে আমি (টিচার) প্যাকেজ ছাড়া কিনা — তাহলে অন্যদের মেসেজ, শিক্ষার্থীর ছবি দেখা যায় না, উত্তরও দেওয়া যায় না */
 function chat_locked_for(Obj $t, int $me): bool
 {
     if (!empty($t->AdminChat) || is_admin()) return false;
+    if (chat_student_rules($t, $me)) return !chat_student_paid($me);   // প্যাকেজ ছাড়া শিক্ষার্থী — টিচারের উত্তর ঝাপসা
     if ((int)$t->TeacherId !== $me || current_role() !== 'Teacher') return false;
     if (chat_thread_free($t)) return false;
     return !is_premium_teacher($me);

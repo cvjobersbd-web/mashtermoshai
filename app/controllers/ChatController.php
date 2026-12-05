@@ -49,11 +49,12 @@ class ChatController extends Controller
     }
 
     /** ক্লাসগুলো JSON আকারে — কার্ড আর "পরের ক্লাস" বার এর জন্য */
-    private function packClasses(Obj $t): array
+    private function packClasses(Obj $t, ?int $me = null): array
     {
-        return array_map(function ($c) {
+        $hide = $me !== null && chat_locked_for($t, $me);   // প্যাকেজ ছাড়া — ক্লাসের লিংক দেখা যাবে না
+        return array_map(function ($c) use ($hide) {
             $st = strtotime((string)$c->StartsAt);
-            return ['id' => $c->Id, 'title' => (string)$c->Title, 'link' => (string)$c->Link, 'platform' => (string)$c->Platform,
+            return ['id' => $c->Id, 'title' => (string)$c->Title, 'link' => $hide ? '' : (string)$c->Link, 'platform' => (string)$c->Platform,
                 'start' => date('c', $st), 'end' => date('c', $st + $c->DurationMin * 60), 'dur' => $c->DurationMin, 'status' => (string)$c->Status,
                 'when' => date('d M Y, h:i A', $st), 'day' => date('Y-m-d', $st), 'time' => date('h:i A', $st)];
         }, $this->db->GetChatClasses($t));
@@ -103,6 +104,7 @@ class ChatController extends Controller
         $card = null;
         if ($current) {
             $current->Locked = chat_locked_for($current, $me);
+            $current->LockKind = chat_lock_kind($current, $me);
             if ($current->Locked) $current->OtherPhoto = '';
             // ডান পাশের প্রোফাইল কার্ড (যোগাযোগের কোনো তথ্য না)
             if ($current->Kind !== 'grp' && empty($current->AdminChat)) {
@@ -119,11 +121,14 @@ class ChatController extends Controller
             'Current' => $current, 'Closed' => $closed, 'Messages' => $this->pack($msgs, $me, $current), 'HasOlder' => count($msgs) === 50,
             'SeenUpTo' => $current ? $this->db->GetChatSeenUpTo($current, $me) : 0, 'Me' => $me,
             'ThreadJson' => $this->packThreads($threads),
-            'Classes' => $current ? $this->packClasses($current) : [], 'IsTeacher' => $current ? $current->TeacherId === $me : false,
+            'Classes' => $current ? $this->packClasses($current, $me) : [], 'IsTeacher' => $current ? $current->TeacherId === $me : false,
             'LivePkg' => $current ? chat_live_allowed($current, $me) : teacher_live_enabled($me), 'LiveOk' => ($current ? chat_live_allowed($current, $me) : teacher_live_enabled($me)) && bbb_ready(), 'Card' => $card,
             'TeacherPkg' => current_role() === 'Teacher' && is_premium_teacher($me), 'CanFind' => current_role() === 'User',
             'Contacts' => current_role() === 'Teacher' ? array_values($this->db->TeacherChatContacts($me)) : [],
             'IsSuper' => is_admin() && admin_is_super(),
+            // শিক্ষার্থী: Verification / ফ্রি মেসেজের সীমা
+            'StudentBlock' => $current ? chat_student_send_block($current, $me) : null,
+            'FreeLeft' => $current && ($current->LockKind ?? '') === 'student' ? max(0, CHAT_FREE_STUDENT_MSGS - $this->db->CountChatMessagesBy($current, $me)) : null,
         ]);
     }
 
@@ -190,7 +195,7 @@ class ChatController extends Controller
         $msgs = $this->db->GetChatMessages($t, $before > 0 ? 0 : input_int('after', 0), $before, 50);
         if (input_int('read', 0) === 1) $this->db->MarkChatRead($t, $me);
         json_response(['success' => true, 'messages' => $this->pack($msgs, $me, $t), 'hasOlder' => $before > 0 && count($msgs) === 50,
-            'seenUpTo' => $this->db->GetChatSeenUpTo($t, $me), 'classes' => $this->packClasses($t)]);
+            'seenUpTo' => $this->db->GetChatSeenUpTo($t, $me), 'classes' => $this->packClasses($t, $me)]);
     }
 
     /** GET /Chat/Threads */
@@ -218,6 +223,11 @@ class ChatController extends Controller
         if (current_role() !== 'User') { tempdata_set('Error', 'শুধু শিক্ষার্থীরা টিচারের সাথে চ্যাট শুরু করতে পারেন।'); redirect($back); }
         $t = $tid > 0 ? $this->db->GetUserById($tid) : null;
         if (!$t || $t->Role !== 'Teacher' || !(int)$t->IsActive || $this->db->GetActiveSuspension($tid)) { tempdata_set('Error', 'এই টিচারের সাথে এখন চ্যাট করা যাচ্ছে না।'); redirect($back); }
+        // Student Verification Approve না হলে চ্যাট শুরু হয় না (অ্যাডমিনের ফ্রি জোড়া বাদে)
+        if (!$this->db->IsChatFree($tid, $me) && ($ks = $this->db->KycStatus($me, 'student')) !== 'Approved') {
+            tempdata_set('Error', $ks === 'Pending' ? 'আপনার Student Verification যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিচারকে মেসেজ পাঠাতে পারবেন।' : 'টিচারকে মেসেজ পাঠাতে আগে Student Verification করুন।');
+            redirect('/Kyc/Student?next=' . rawurlencode($back));
+        }
         redirect('/Chat?c=' . $this->db->OpenDirectChat($me, $tid));
     }
 
@@ -227,8 +237,10 @@ class ChatController extends Controller
         $me = $this->me(true);
         $t = $this->db->GetChatThread(trim((string)input_str('c', '')), $me);
         if (!$t) json_response(['success' => false, 'closed' => true, 'message' => 'এই চ্যাটটি বন্ধ হয়ে গেছে — আর মেসেজ পাঠানো যাবে না।']);
-        // শিক্ষার্থীর চ্যাটে প্যাকেজ লাগে না
-        if (chat_locked_for($t, $me)) json_response(['success' => false, 'needPackage' => '/Package?for=teacher', 'message' => 'মেসেজ দেখতে আর উত্তর দিতে টিচার প্যাকেজ কিনুন।']);
+        // শিক্ষার্থী: Verification লাগে, প্যাকেজ ছাড়া প্রতি টিচারকে ১০টা মেসেজ
+        if ($sb = chat_student_send_block($t, $me)) json_response(['success' => false, 'needPackage' => $sb[1], 'linkText' => $sb[2], 'message' => $sb[0]]);
+        // প্যাকেজ ছাড়া টিচার উত্তর দিতে পারে না
+        if (chat_lock_kind($t, $me) === 'teacher') json_response(['success' => false, 'needPackage' => '/Package?for=teacher', 'linkText' => 'প্যাকেজ কিনুন →', 'message' => 'চ্যাট করতে টিচার প্যাকেজ কিনুন।']);
         $body = trim(str_replace(["\r\n", "\r"], "\n", (string)input_str('body', '')));
         $body = preg_replace("/\n{4,}/", "\n\n\n", $body);
         if ($body === '') json_response(['success' => false, 'message' => 'কিছু লিখুন।']);
@@ -246,7 +258,7 @@ class ChatController extends Controller
                 if ($n === 1) $this->db->CreateNotification($uid, 'নতুন গ্রুপ মেসেজ', "$myName — {$t->OtherName}" . (chat_user_locked((int)$uid) ? ' — মেসেজ দেখতে টিচার প্যাকেজ কিনুন' : ': ' . str_preview($body, 60)), 'info', '/Chat?c=' . $t->Key, 'fa-users');
             }
         } elseif (!$this->db->HasUnreadFrom($t, $me)) {
-            $this->db->CreateNotification($t->OtherId, 'নতুন মেসেজ', "$myName আপনাকে মেসেজ পাঠিয়েছেন" . (chat_user_locked((int)$t->OtherId) && !chat_thread_free($t) ? ' — দেখতে টিচার প্যাকেজ কিনুন।' : ': ' . str_preview($body, 60)), 'info', '/Chat?c=' . $t->Key, 'fa-comment-dots');
+            $this->db->CreateNotification($t->OtherId, 'নতুন মেসেজ', "$myName আপনাকে মেসেজ পাঠিয়েছেন" . (chat_recipient_locked($t, (int)$t->OtherId) ? ' — দেখতে প্যাকেজ কিনুন।' : ': ' . str_preview($body, 60)), 'info', '/Chat?c=' . $t->Key, 'fa-comment-dots');
         }
         $msgs = $this->db->GetChatMessages($t, max(0, input_int('after', 0)), 0, 50);
         json_response(['success' => true, 'id' => $id, 'messages' => $this->pack($msgs, $me, $t)]);
@@ -284,7 +296,7 @@ class ChatController extends Controller
         $myName = (string)(session_get('UserFullName') ?? session_get('UserName') ?? 'Teacher');
         foreach ($this->recipients($t, $me) as $uid) $this->db->CreateNotification($uid, 'নতুন অনলাইন ক্লাস 📅', "$myName $when এ \"$title\" ক্লাস সেট করেছেন ($platform)" . ($t->Kind === 'grp' ? " — গ্রুপ: {$t->OtherName}" : '') . '।', 'success', '/Chat?c=' . $t->Key, 'fa-video');
         $msgs = $this->db->GetChatMessages($t, max(0, input_int('after', 0)), 0, 50);
-        json_response(['success' => true, 'messages' => $this->pack($msgs, $me, $t), 'classes' => $this->packClasses($t)]);
+        json_response(['success' => true, 'messages' => $this->pack($msgs, $me, $t), 'classes' => $this->packClasses($t, $me)]);
     }
 
     /** POST /Chat/CancelClass (c, id) — টিচার ক্লাস বাতিল করে */
@@ -302,7 +314,7 @@ class ChatController extends Controller
             foreach ($this->recipients($t, $me) as $uid) $this->db->CreateNotification($uid, 'ক্লাস বাতিল', "$when এর \"{$c->Title}\" ক্লাসটি বাতিল করা হয়েছে।", 'warning', '/Chat?c=' . $t->Key, 'fa-calendar-xmark');
         }
         $msgs = $this->db->GetChatMessages($t, max(0, input_int('after', 0)), 0, 50);
-        json_response(['success' => true, 'messages' => $this->pack($msgs, $me, $t), 'classes' => $this->packClasses($t)]);
+        json_response(['success' => true, 'messages' => $this->pack($msgs, $me, $t), 'classes' => $this->packClasses($t, $me)]);
     }
 
     // ============================================================

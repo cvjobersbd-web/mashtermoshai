@@ -39,7 +39,7 @@ class AdminController extends Controller
             'SuspendUser' => 'ইউজার Suspend', 'UnsuspendUser' => 'Suspend তুলেছেন', 'ToggleUserStatus' => 'ইউজার চালু/বন্ধ', 'DeleteUser' => 'ইউজার মুছেছেন',
             'UpdatePassword' => 'ইউজারের পাসওয়ার্ড বদল', 'EduFeedStatus' => 'Educational Feed পোস্টের স্ট্যাটাস', 'UpdateReviewStatus' => 'রিভিউ স্ট্যাটাস', 'DeleteReview' => 'রিভিউ মুছেছেন',
             'SavePackage' => 'প্যাকেজ সেভ', 'DeletePackage' => 'প্যাকেজ মুছেছেন', 'TogglePackage' => 'প্যাকেজ চালু/বন্ধ', 'SetStudentPostFree' => 'শিক্ষার্থীর পোস্ট ফ্রি সুইচ',
-            'SavePaymentMethod' => 'পেমেন্ট মেথড সেভ', 'SaveAgentNumbers' => 'এজেন্ট নম্বর বদল', 'SaveSubAlertDays' => 'মেয়াদ শেষের সতর্কতার দিন বদল', 'ApproveDevice' => 'নতুন ডিভাইস Accept', 'RejectDevice' => 'নতুন ডিভাইস বাতিল', 'RevokeDevice' => 'ডিভাইস লগআউট', 'SaveDeviceLock' => 'এক ডিভাইসের নিয়ম চালু/বন্ধ', 'SavePartner' => 'পার্টনার (এজেন্সি) সেভ', 'SaveReferenceOptions' => 'রেফারেন্সের অপশন সেভ', 'SaveHeroText' => 'হোম পেজের হিরো লেখা সেভ', 'SaveContactInfo' => 'Contact পেজের নম্বর/ইমেইল সেভ', 'ToggleCourse' => 'কোর্স লুকানো/দেখানো', 'KycDecide' => 'Verification Approve / বাতিল', 'SaveTelegram' => 'Telegram বট যুক্ত', 'SaveTelegramEvents' => 'Telegram নোটিফিকেশন সেটিং', 'AddCoursePayout' => 'টিচারকে কোর্সের টাকা দেওয়া', 'SaveCourseSettings' => 'কোর্সের ভাগ (%) বদল', 'SaveLiveSettings' => 'লাইভ ক্লাস সার্ভার সেটিং', 'SaveAuthPage' => 'লগইন/সাইনআপ পেজের ছবি ও লেখা সেভ', 'PurgeOrphanUser' => 'মুছে ফেলা ইউজারের বাকি ডাটা মুছেছেন', 'TogglePartner' => 'পার্টনার চালু/বন্ধ', 'DeletePartner' => 'পার্টনার মুছেছেন', 'ResetPartnerToken' => 'পার্টনারের রিপোর্ট লিংক বদল', 'DeletePaymentMethod' => 'পেমেন্ট মেথড মুছেছেন', 'SavePaymentAccount' => 'পেমেন্ট অ্যাকাউন্ট নম্বর সেভ',
+            'SavePaymentMethod' => 'পেমেন্ট মেথড সেভ', 'SaveAgentNumbers' => 'এজেন্ট নম্বর বদল', 'SaveSubAlertDays' => 'মেয়াদ শেষের সতর্কতার দিন বদল', 'ApproveDevice' => 'নতুন ডিভাইস Accept', 'RejectDevice' => 'নতুন ডিভাইস বাতিল', 'RevokeDevice' => 'ডিভাইস লগআউট', 'SaveDeviceLock' => 'এক ডিভাইসের নিয়ম চালু/বন্ধ', 'SavePartner' => 'পার্টনার (এজেন্সি) সেভ', 'SaveReferenceOptions' => 'রেফারেন্সের অপশন সেভ', 'SaveHeroText' => 'হোম পেজের হিরো লেখা সেভ', 'SaveContactInfo' => 'Contact পেজের নম্বর/ইমেইল সেভ', 'ToggleCourse' => 'কোর্স লুকানো/দেখানো', 'KycDecide' => 'Verification Approve / বাতিল', 'KycUpdateDecide' => 'Verification এর পরিবর্তন Approve / বাতিল', 'SaveTelegram' => 'Telegram বট যুক্ত', 'SaveTelegramEvents' => 'Telegram নোটিফিকেশন সেটিং', 'AddCoursePayout' => 'টিচারকে কোর্সের টাকা দেওয়া', 'SaveCourseSettings' => 'কোর্সের ভাগ (%) বদল', 'SaveLiveSettings' => 'লাইভ ক্লাস সার্ভার সেটিং', 'SaveAuthPage' => 'লগইন/সাইনআপ পেজের ছবি ও লেখা সেভ', 'PurgeOrphanUser' => 'মুছে ফেলা ইউজারের বাকি ডাটা মুছেছেন', 'TogglePartner' => 'পার্টনার চালু/বন্ধ', 'DeletePartner' => 'পার্টনার মুছেছেন', 'ResetPartnerToken' => 'পার্টনারের রিপোর্ট লিংক বদল', 'DeletePaymentMethod' => 'পেমেন্ট মেথড মুছেছেন', 'SavePaymentAccount' => 'পেমেন্ট অ্যাকাউন্ট নম্বর সেভ',
             'DeletePaymentAccount' => 'পেমেন্ট অ্যাকাউন্ট মুছেছেন', 'SavePaymentRules' => 'পেমেন্টের নিয়ম সেভ', 'SaveMailSettings' => 'Email (SMTP) সেটিং সেভ', 'SaveMetaPixel' => 'Meta Pixel সেটিং সেভ',
             'SaveSettings' => 'সাইট সেটিং (লোগো/রঙ/হিরো) সেভ', 'SaveHomeSections' => 'হোম সেকশন চালু/বন্ধ', 'SaveHomeCategories' => 'হোমের ক্যাটাগরি সেভ',
             'SaveCategory' => 'ক্যাটাগরি সেভ', 'DeleteCategory' => 'ক্যাটাগরি মুছেছেন', 'DeleteCategoryGroup' => 'ক্যাটাগরি গ্রুপ মুছেছেন',
@@ -381,8 +381,35 @@ class AdminController extends Controller
         if ($k === 'student') foreach ($list as $x) {
             try { $p = $this->db->one("SELECT `Id`, `PackageName`, `Amount`, `Status`, `MethodName`, `CreatedAt` FROM `PaymentRequests` WHERE `UserId` = :u AND `Audience` = 'Student' ORDER BY `Id` DESC LIMIT 1", ['u' => $x->UserId]); if ($p) $pays[$x->Id] = $p; } catch (Throwable $e) { }
         }
+        // Approve এর পরে তথ্য বদলের অনুরোধ — আগের Approve করা তথ্যের পাশে নতুন তথ্য
+        $updates = [];
+        try { foreach ($this->db->GetKycUpdates($k) as $u) $updates[] = ['upd' => $u, 'base' => $this->db->GetKyc($u->UserId, $k)]; } catch (Throwable $e) { }
         $this->view(null, $list, ['Kind' => $k, 'S' => $s, 'Q' => $q, 'Counts' => $counts, 'Apps' => $apps, 'StuPays' => $pays,
+            'Updates' => $updates, 'UpdCounts' => $this->db->CountKycUpdates(),
             'RefMap' => $refMap, 'PtMap' => $ptMap]);
+    }
+
+    /** POST /Admin/KycUpdateDecide (id, action = Approve|Reject, note) — Approve এর পরে তথ্য বদলের অনুরোধ */
+    public function KycUpdateDecide_POST(): void
+    {
+        $this->requireAdminJson();
+        $u = $this->db->GetKycById((int)input_int('id', 0));
+        if (!$u || !in_array($u->Kind, Db::KYC_UPD_KIND, true)) json_response(['success' => false, 'message' => 'পরিবর্তনের অনুরোধ পাওয়া যায়নি।']);
+        if ($u->Status !== 'Pending') json_response(['success' => false, 'message' => 'এটা আগেই দেখা হয়েছে — পেজ রিফ্রেশ করুন।']);
+        $act = (string)input_str('action', '');
+        $note = mb_substr(trim(strip_tags((string)input_str('note', ''))), 0, 300);
+        if (!in_array($act, ['Approve', 'Reject'], true)) json_response(['success' => false, 'message' => 'ভুল অনুরোধ।']);
+        $isT = $u->Kind === Db::KYC_UPD_KIND['teacher'];
+        $lbl = ($isT ? 'Teacher' : 'Student') . ' Verification';
+        $link = $isT ? '/Kyc/Teacher' : '/Kyc/Student';
+        if ($act === 'Approve') {
+            if (!$this->db->ApplyKycUpdate($u, (int)current_user_id(), $note)) json_response(['success' => false, 'message' => 'ইউজারের আগের Verification এখন Approve অবস্থায় নেই — পরিবর্তন বসানো যায়নি।']);
+            try { $this->db->CreateNotification($u->UserId, "$lbl এর পরিবর্তন Approve হয়েছে ✅", 'আপনার পাঠানো নতুন তথ্য এখন চালু হয়েছে।', $link); } catch (Throwable $e) { }
+            json_response(['success' => true, 'message' => 'পরিবর্তন Approve হয়েছে — নতুন তথ্য চালু।']);
+        }
+        $this->db->RejectKycUpdate($u, (int)current_user_id(), $note);
+        try { $this->db->CreateNotification($u->UserId, "$lbl এর পরিবর্তন গ্রহণ করা হয়নি", ($note !== '' ? "কারণ: $note — " : '') . 'আগের Approve করা তথ্যই চালু আছে।', $link); } catch (Throwable $e) { }
+        json_response(['success' => true, 'message' => 'পরিবর্তন বাতিল — আগের তথ্যই থাকল।']);
     }
 
     /** POST /Admin/KycDecide (id, action = Approve|Reject, note) */
@@ -3027,8 +3054,8 @@ class AdminController extends Controller
             WHERE v.`ViewerId` = :u AND v.`LastViewedAt` >= :f AND v.`LastViewedAt` <= :t GROUP BY v.`ProfileUserId` ORDER BY At DESC LIMIT 40', $W);
         foreach ($pv as $r) $ev[] = [(string)$r->At, 'view', 'fa-eye', '#475569', 'টিচারের প্রোফাইল দেখেছেন', $nameOf((int)$r->ProfileUserId) . ((int)$r->H > 1 ? ' · ' . (int)$r->H . ' বার' : ''), '/Profile/Show/' . (int)$r->ProfileUserId];
         $seen = $q('SELECT COUNT(DISTINCT `ViewerId`) AS N FROM `ProfileViews` WHERE `ProfileUserId` = :u AND `LastViewedAt` >= :f AND `LastViewedAt` <= :t', $W);
-        // ৮) Teacher Wanted পোস্ট, Edu Feed পোস্ট, কোর্সে ভর্তি, নিজের স্টুডেন্ট যোগ
-        foreach ($q('SELECT * FROM `TeachWantedPosts` WHERE `UserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'post', 'fa-bullhorn', '#C2410C', 'Teacher Wanted পোস্ট দিয়েছেন', $short($r->Content), ''];
+        // ৮) Student Wanted পোস্ট, Edu Feed পোস্ট, কোর্সে ভর্তি, নিজের স্টুডেন্ট যোগ
+        foreach ($q('SELECT * FROM `TeachWantedPosts` WHERE `UserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'post', 'fa-bullhorn', '#C2410C', 'Student Wanted পোস্ট দিয়েছেন', $short($r->Content), ''];
         foreach ($q('SELECT * FROM `EduPosts` WHERE `UserId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'post', 'fa-newspaper', '#C2410C', 'Edu Feed এ পোস্ট দিয়েছেন', $short($r->Content) . ' · ' . $r->Status, $r->Status === 'Approved' ? '/Feed/Post/' . (int)$r->Id : ''];
         foreach ($q('SELECT e.`CreatedAt`, c.`Title` FROM `CourseEnrollments` e LEFT JOIN `Courses` c ON c.`Id` = e.`CourseId` WHERE e.`UserId` = :u AND e.`CreatedAt` >= :f AND e.`CreatedAt` <= :t', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'course', 'fa-graduation-cap', '#1A6FD8', 'কোর্সে ভর্তি হয়েছেন', (string)$r->Title, ''];
         foreach ($q('SELECT * FROM `TeacherStudents` WHERE `TeacherId` = :u AND `CreatedAt` >= :f AND `CreatedAt` <= :t ORDER BY `Id`', $W) as $r) $ev[] = [(string)$r->CreatedAt, 'class', 'fa-user-graduate', '#1A6FD8', 'নিজের স্টুডেন্ট যোগ করেছেন', trim($r->Name . ' · ' . ($r->ClassLevel ?? '') . ' · ' . ($r->Subject ?? ''), ' ·'), ''];

@@ -17,9 +17,9 @@ class LiveController extends Controller
 
     private function myName(): string { return (string)(session_get('UserFullName') ?: session_get('UserName') ?: 'User'); }
 
-    private function problem(string $msg, string $back): void
+    private function problem(string $msg, string $back, string $backText = ''): void
     {
-        $this->view('Waiting', null, ['Error' => $msg, 'Back' => $back]);
+        $this->view('Waiting', null, ['Error' => $msg, 'Back' => $back, 'BackText' => $backText]);
     }
 
     private function canManageCourse(Obj $c, int $me): bool { return (int)$c->TeacherId === $me || (is_admin() && admin_can(admin_action_rule('Courses'))); }
@@ -84,6 +84,11 @@ class LiveController extends Controller
         $t = $this->db->GetChatThread($key, $me);
         if (!$t) not_found('ক্লাসটি পাওয়া যায়নি।');
         $back = '/Chat?c=' . $key;
+        // শিক্ষার্থী: Verification + প্যাকেজ থাকলে তবেই লাইভ ক্লাসে (আলাদা লাইভ প্যাকেজ লাগে না; অ্যাডমিনের ফ্রি জোড়া বাদে)
+        if (chat_student_rules($t, $me)) {
+            if ($this->db->KycStatus($me, 'student') !== 'Approved') $this->problem('লাইভ ক্লাসে যোগ দিতে আগে Student Verification করুন, তারপর প্যাকেজ নিন।', '/Kyc/Student?next=' . rawurlencode($back), 'ভেরিফিকেশন করুন');
+            if (!chat_student_paid($me)) $this->problem('লাইভ ক্লাসে যোগ দিতে শিক্ষার্থী প্যাকেজ লাগবে — প্যাকেজ নিলেই টিচারের উত্তর দেখা আর লাইভ ক্লাস দুটোই খুলে যাবে।', student_package_url(), 'প্যাকেজ কিনুন');
+        }
         if (!bbb_ready()) $this->problem('লাইভ ক্লাসের সার্ভার এখনো চালু করা হয়নি — অ্যাডমিনকে জানান।', $back);
         $mid = 'mm-chat-' . $cl->Id;
         if ($cl->TeacherId === $me) {

@@ -244,6 +244,22 @@ trait TeacherDetailsData
         return $this->one('SELECT * FROM `TeacherRequests` WHERE `UserId` = :u ORDER BY `Id` DESC LIMIT 1', ['u' => $userId]);
     }
 
+    /** যাচাই বাকি (Pending / AwaitingPayment) আবেদনের তথ্য আপডেট — শুধু নিজের, Approve / বাতিলের পরে না */
+    public function UpdatePendingTeacherRequest(int $id, Obj $r): bool
+    {
+        $this->EnsureTeacherRequestPaymentCol();
+        $this->exec("UPDATE `TeacherRequests` SET `MobileNumber` = :mobileNumber, `Education` = :education, `Institution` = :institution,
+                `SubjectExpertise` = :subjectExpertise, `Experience` = :experience, `TeachingStyle` = :teachingStyle, `AvailableDays` = :availableDays,
+                `PreferredTime` = :preferredTime, `HourlyRate` = :hourlyRate, `CvLink` = :cvLink, `WhyTeach` = :whyTeach
+            WHERE `Id` = :id AND `UserId` = :userId AND `Status` IN ('Pending', 'AwaitingPayment')", [
+            'mobileNumber' => $r->MobileNumber, 'education' => $r->Education, 'institution' => $r->Institution, 'subjectExpertise' => $r->SubjectExpertise,
+            'experience' => $r->Experience, 'teachingStyle' => $r->TeachingStyle, 'availableDays' => $r->AvailableDays, 'preferredTime' => $r->PreferredTime,
+            'hourlyRate' => $r->HourlyRate, 'cvLink' => $r->CvLink, 'whyTeach' => $r->WhyTeach, 'id' => $id, 'userId' => (int)$r->UserId,
+        ]);
+        // MySQL এ কিছু না বদলালে "affected rows" ০ আসে — তাই আবেদনটা এখনো যাচাই বাকি কিনা আলাদা করে দেখা
+        return (int)$this->scalar("SELECT COUNT(*) FROM `TeacherRequests` WHERE `Id` = :id AND `UserId` = :u AND `Status` IN ('Pending', 'AwaitingPayment')", ['id' => $id, 'u' => (int)$r->UserId]) > 0;
+    }
+
     public function SetTeacherRequestState(int $id, string $status, ?int $paymentId = null): void
     {
         $this->EnsureTeacherRequestPaymentCol();

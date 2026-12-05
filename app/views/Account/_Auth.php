@@ -155,7 +155,7 @@ $authImg = $authT['auth_img'];
                 <?php if ($authT['auth_feats'] !== '0'): ?>
                 <div class="au-stats">
                     <div class="au-stat"><i class="u" aria-hidden="true"><img src="/uploads/stats/users.webp" width="56" height="56" alt="" decoding="async"></i><b><?= $auNum($auStats['all']) ?></b><span><?= t('মোট ইউজার', 'Total users') ?></span></div>
-                    <div class="au-stat"><i class="t" aria-hidden="true"><img src="/uploads/stats/teachers.webp" width="56" height="56" alt="" decoding="async"></i><b><?= $auNum($auStats['tch']) ?></b><span><?= t('টিচার', 'Teachers') ?></span></div>
+                    <div class="au-stat"><i class="t" aria-hidden="true"><img src="/uploads/stats/teachers.webp" width="56" height="56" alt="" decoding="async"></i><b><?= $auNum($auStats['tch']) ?></b><span><?= t('শিক্ষক', 'Teachers') ?></span></div>
                     <div class="au-stat"><i class="s" aria-hidden="true"><img src="/uploads/stats/students.webp" width="56" height="56" alt="" decoding="async"></i><b><?= $auNum($auStats['stu']) ?></b><span><?= t('শিক্ষার্থী', 'Students') ?></span></div>
                 </div>
                 <?php endif; ?>
@@ -217,8 +217,8 @@ $authImg = $authT['auth_img'];
                         <div class="au-f au-role-f" id="roleField">
                             <label><?= t('আপনি কে?', 'I am a') ?></label>
                             <div class="au-role">
-                                <label><input type="radio" name="signupRole" value="student" required /><span><i class="fas fa-user-graduate"></i><b><?= t('শিক্ষার্থী', 'Student') ?></b><small><?= t('টিচার খুঁজব', 'Looking for a tutor') ?></small></span></label>
-                                <label><input type="radio" name="signupRole" value="teacher" /><span><i class="fas fa-chalkboard-teacher"></i><b><?= t('টিচার', 'Teacher') ?></b><small><?= t('পড়াতে চাই', 'I want to teach') ?></small></span></label>
+                                <label><input type="radio" name="signupRole" value="student" required /><span><i class="fas fa-user-graduate"></i><b><?= t('শিক্ষার্থী', 'Student') ?></b><small><?= t('শিক্ষক খুঁজব', 'Looking for a tutor') ?></small></span></label>
+                                <label><input type="radio" name="signupRole" value="teacher" /><span><i class="fas fa-chalkboard-teacher"></i><b><?= t('শিক্ষক', 'Teacher') ?></b><small><?= t('পড়াতে চাই', 'I want to teach') ?></small></span></label>
                             </div>
                             <div class="au-fb"><?= t('আপনি শিক্ষার্থী না টিচার — একটা বাছাই করুন।', 'Choose whether you are a student or a teacher.') ?></div>
                         </div>

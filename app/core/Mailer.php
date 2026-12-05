@@ -158,6 +158,12 @@ class Mailer
     public static function template(string $title, string $introHtml, ?string $btnText = null, ?string $btnUrl = null, string $footNote = ''): string
     {
         $site = e(site_settings()->GetSafeSiteName());
+        // সাইটের লোগো (Admin এ সেট করা নেভবার লোগো) — ইমেইলে পূর্ণ লিংক লাগে
+        $logo = '';
+        try {
+            $logo = trim((string)site_settings()->GetNavbarLogo());
+            if ($logo !== '' && !preg_match('#^https?://#i', $logo)) $logo = str_starts_with($logo, 'data:') ? '' : rtrim(site_public_url(), '/') . '/' . ltrim($logo, '/');
+        } catch (Throwable $e) { $logo = ''; }
         $btn = ($btnText && $btnUrl)
             ? '<p style="text-align:center;margin:28px 0;"><a href="' . e($btnUrl) . '" style="background:#02B8F5;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 30px;border-radius:10px;display:inline-block;font-size:15px;">' . e($btnText) . '</a></p>'
               . '<p style="font-size:12.5px;color:#64748B;word-break:break-all;">বাটন কাজ না করলে এই লিংকটা ব্রাউজারে কপি করে খুলুন:<br><a href="' . e($btnUrl) . '" style="color:#028EA5;">' . e($btnUrl) . '</a></p>'
@@ -165,7 +171,10 @@ class Mailer
         return '<!DOCTYPE html><html><body style="margin:0;background:#F5FBFF;font-family:Arial,Helvetica,sans-serif;">'
             . '<table width="100%" cellpadding="0" cellspacing="0" style="background:#F5FBFF;padding:24px 12px;"><tr><td align="center">'
             . '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #DCECF5;">'
-            . '<tr><td style="background:#134856;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold;">' . $site . '</td></tr>'
+            . '<tr><td style="background:#134856;padding:16px 24px;color:#ffffff;font-size:18px;font-weight:bold;">'
+            . ($logo !== '' ? '<table cellpadding="0" cellspacing="0"><tr><td style="background:#ffffff;border-radius:12px;padding:4px;"><img src="' . e($logo) . '" alt="' . $site . '" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain;border:0;"></td>'
+                . '<td style="padding-left:12px;color:#ffffff;font-size:18px;font-weight:bold;">' . $site . '</td></tr></table>' : $site)
+            . '</td></tr>'
             . '<tr><td style="padding:26px 24px;color:#334155;font-size:15px;line-height:1.7;">'
             . '<h2 style="margin:0 0 12px;color:#08224A;font-size:20px;">' . e($title) . '</h2>' . $introHtml . $btn
             . ($footNote !== '' ? '<p style="font-size:12.5px;color:#7A8CA0;margin-top:22px;">' . $footNote . '</p>' : '')

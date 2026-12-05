@@ -94,8 +94,8 @@ $classes = tuition_options()['classes'] ?? [];
     same.addEventListener('change', sync); $('rqPhone').addEventListener('input', sync); sync();
     var bd = function (v) { return String(v || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/\D/g, ''); };
     var err = $('rqErr');
-    function fail(msg, el, link) {
-        err.textContent = msg; if (link) { var a = document.createElement('a'); a.href = link; a.textContent = ' প্যাকেজ নিন →'; err.appendChild(a); }
+    function fail(msg, el, link, label) {
+        err.textContent = msg; if (link) { var a = document.createElement('a'); a.href = link; a.textContent = ' ' + (label || 'প্যাকেজ নিন →'); err.appendChild(a); }
         err.classList.add('show'); if (el) el.focus(); else err.scrollIntoView({ block: 'nearest' });
     }
     form.addEventListener('submit', async function (e) {
@@ -117,7 +117,7 @@ $classes = tuition_options()['classes'] ?? [];
         var btn = $('rqSend'), h = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> পাঠানো হচ্ছে...';
         try {
             var d = await (await fetch('/FindTutor/SubmitTutorRequest', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
-            if (!d.success) { btn.disabled = false; btn.innerHTML = h; return fail(d.message || 'পাঠানো যায়নি।', null, d.needPackage); }
+            if (!d.success) { btn.disabled = false; btn.innerHTML = h; return fail(d.message || 'পাঠানো যায়নি।', null, d.needPackage, d.linkText); }
             $('rqBody').innerHTML = '<div class="rq-ok"><div class="ic"><i class="fas fa-check"></i></div><h4>রিকোয়েস্ট পাঠানো হয়েছে!</h4>'
                 + '<p><b></b> নোটিফিকেশন পেয়েছেন — Accept করলে Messages এ দুজনের চ্যাট খুলে যাবে।</p>'
                 + (d.requestId ? '<p>Request ID: <code></code></p>' : '') + '<button type="button" class="rq-send" data-rq-close style="max-width:200px;margin:8px auto 0;">OK</button></div>';

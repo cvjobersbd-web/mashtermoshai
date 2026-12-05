@@ -66,7 +66,7 @@ partial('Home/_PolicyStyles');
     <ul>
         <li>a tutor's contact details were viewed,</li>
         <li>a Direct Request or application was sent,</li>
-        <li>a Teacher Wanted or tuition post was published,</li>
+        <li>a Student Wanted or tuition post was published,</li>
         <li>a live class was started or joined,</li>
         <li>a course lesson was opened.</li>
     </ul>

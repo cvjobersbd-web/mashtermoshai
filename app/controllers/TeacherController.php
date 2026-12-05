@@ -19,6 +19,12 @@ class TeacherController extends Controller
             tempdata_set('Info', 'আপনার টিচার প্যাকেজের মেয়াদ শেষ হয়েছে — প্যাকেজ রিনিউ করলেই আবার টিচার হয়ে যাবেন (আগের সব তথ্য রাখা আছে)।');
             redirect('/Package?for=teacher&apply=1');
         }
+        // যাচাই বাকি থাকা আবেদন এডিট (?edit=1) — জমা দেওয়া সব তথ্য আর ছবি নিয়ে একই ফর্ম খোলে, শুধু ভুলটা ঠিক করলেই হয়
+        $editing = input_bool('edit') && in_array($status, ['Pending', 'AwaitingPayment'], true);
+        if ($editing) {
+            $this->view(null, $this->modelFromLatest($userId), ['Details' => $this->db->FillTeacherDetailsFromProfile($userId, $this->db->GetTeacherDetails($userId)), 'Edit' => true]);
+            return;
+        }
         // আবেদন যাচাই বাকি — Approve এর আগে ভুল ID কার্ড / NID এর ছবি বদলানোর পেজে নিয়ে যাওয়া
         if (in_array($status, ['Pending', 'AwaitingPayment'], true) && $this->db->KycStatus($userId, 'teacher') === 'Pending') redirect('/Kyc/Teacher');
         if ($status === 'AwaitingPayment') {
@@ -33,17 +39,8 @@ class TeacherController extends Controller
             $this->redirectToAction('TeacherDashboard');
         }
 
-        $user = $this->db->GetUserById($userId);
-        $model = obj(array_fill_keys(self::REQUEST_FIELDS, ''));
-        $model->Id = 0;
-        $model->UserId = $userId;
-        $model->FullName = $user->FullName ?? '';
-        $model->Email = $user->Email ?? '';
-        $model->MobileNumber = $user->MobileNumber ?? '';
-        $model->Status = 'Pending';
-        // প্রোফাইলের About এ আগে দেওয়া মিল থাকা তথ্য ফর্মে অটো বসে যায় (চাইলে বদলানো যায়)
-        $model->Education = (string)($user->ExamDegreeTitle ?? '');
-        $model->CvLink = (string)($user->CvLink ?? '');
+        // আগের আবেদন বাতিল (Rejected) হলে আগে দেওয়া সব তথ্য বসানো থাকে — আবার শুরু থেকে লিখতে হয় না
+        $model = $this->modelFromLatest($userId, $status === 'Rejected');
         $this->view(null, $model, ['Details' => $this->db->FillTeacherDetailsFromProfile($userId, $this->db->GetTeacherDetails($userId))]);
     }
 
@@ -93,6 +90,25 @@ class TeacherController extends Controller
         if (trim((string)($d['postYear'] ?? '')) !== '') $need('post', 'Postgraduate / Masters', 5, true);
     }
 
+    /** ফর্মের মডেল — $fromLatest হলে সর্বশেষ আবেদনের তথ্য বসানো, নইলে প্রোফাইলের মিল থাকা তথ্য */
+    private function modelFromLatest(int $userId, bool $fromLatest = true): Obj
+    {
+        $user = $this->db->GetUserById($userId);
+        $model = obj(array_fill_keys(self::REQUEST_FIELDS, ''));
+        $model->Id = 0;
+        $model->UserId = $userId;
+        $model->FullName = $user->FullName ?? '';
+        $model->Email = $user->Email ?? '';
+        $model->MobileNumber = $user->MobileNumber ?? '';
+        $model->Status = 'Pending';
+        // প্রোফাইলের About এ আগে দেওয়া মিল থাকা তথ্য ফর্মে অটো বসে যায় (চাইলে বদলানো যায়)
+        $model->Education = (string)($user->ExamDegreeTitle ?? '');
+        $model->CvLink = (string)($user->CvLink ?? '');
+        $tr = $fromLatest ? $this->db->GetLatestTeacherRequest($userId) : null;
+        if ($tr) foreach (['Education', 'CvLink', 'TeachingStyle'] as $f) if (!is_blank($tr->$f ?? null)) $model->$f = (string)$tr->$f;
+        return $model;
+    }
+
     /** POST /Teacher/RequestForm */
     public function RequestForm_POST(): void
     {
@@ -123,18 +139,48 @@ class TeacherController extends Controller
         $model->WhyTeach = mb_substr($d['preface'], 0, 1500);
         if ($model->Education === '') $errors[] = 'Highest Education দিন।';
         if ($model->CvLink !== '' && !preg_match('#^https?://#i', $model->CvLink)) $errors[] = 'CV Link https:// দিয়ে শুরু হতে হবে।';
-        if (in_array($this->db->GetUserTeacherRequestStatus($userId), ['Pending', 'AwaitingPayment', 'Approved'], true)) $errors[] = 'আপনার আগের আবেদন এখনো চালু আছে।';
+        $curStatus = $this->db->GetUserTeacherRequestStatus($userId);
+        $editing = input_bool('edit') && in_array($curStatus, ['Pending', 'AwaitingPayment'], true);
+        if (!$editing && in_array($curStatus, ['Pending', 'AwaitingPayment', 'Approved'], true)) $errors[] = 'আপনার আগের আবেদন এখনো চালু আছে।';
         if (account_track($userId) === 'student') $errors[] = ONE_ROLE_MSG_STUDENT;
 
-        $viewBag = ['Details' => $d];
+        $viewBag = ['Details' => $d, 'Edit' => $editing];
         // Teacher Verification — মোবাইল, WhatsApp, NID এর ছবি (সামনে + পেছনে)
         $kyc = null;
         if (!$errors) {
             try {
                 $oldKyc = $this->db->GetKyc($userId, 'teacher');
-                $kyc = KycController::readTeacherKyc($this->db, $userId, $oldKyc && $oldKyc->Status !== 'Approved' ? $oldKyc : null, function ($m) { throw new InvalidArgumentException($m); }, true);
-                $model->MobileNumber = $kyc[0]['mobile'];
+                if (!($editing && $oldKyc && $oldKyc->Status === 'Approved')) $kyc = KycController::readTeacherKyc($this->db, $userId, $oldKyc && $oldKyc->Status !== 'Approved' ? $oldKyc : null, function ($m) { throw new InvalidArgumentException($m); }, true);
+                if ($kyc) $model->MobileNumber = $kyc[0]['mobile'];
             } catch (InvalidArgumentException $e) { $errors[] = $e->getMessage(); }
+        }
+        // যাচাই বাকি থাকা আবেদন এডিট — নতুন আবেদন না, একই আবেদন আর একই Teacher Verification আপডেট
+        if (!$errors && $editing) {
+            $tr = $this->db->GetLatestTeacherRequest($userId);
+            $oldKyc = $this->db->GetKyc($userId, 'teacher');
+            if ($tr && $this->db->UpdatePendingTeacherRequest((int)$tr->Id, $model)) {
+                $this->db->SaveTeacherDetails($userId, $d);
+                if ($kyc) {
+                    try {
+                        $files = [$kyc[1], $kyc[2], $kyc[0]['nidFront'] ?? '', $kyc[0]['nidBack'] ?? ''];
+                        if ($oldKyc && $oldKyc->Status === 'Pending' && $this->db->UpdatePendingKyc($oldKyc->Id, $kyc[0], $kyc[1], $kyc[2])) {
+                            foreach ([$oldKyc->FileFront, $oldKyc->FileBack, $oldKyc->D['nidFront'] ?? '', $oldKyc->D['nidBack'] ?? ''] as $n) if ($n && !in_array($n, $files, true)) kyc_delete_file($n);
+                        } elseif (!$oldKyc || $oldKyc->Status !== 'Approved') {
+                            $this->db->SaveKyc($userId, 'teacher', $kyc[0], $kyc[1], $kyc[2], (int)$tr->Id);
+                        }
+                        KycController::forgetDrafts($userId, $files);
+                    } catch (Throwable $e) { error_log('[teacher kyc edit] ' . $e->getMessage()); }
+                }
+                try {
+                    if ($model->Education !== '') $this->db->exec('UPDATE `Users` SET `ExamDegreeTitle` = :v WHERE `Id` = :u', ['v' => mb_substr($model->Education, 0, 120), 'u' => $userId]);
+                    if ($model->CvLink !== '') $this->db->exec('UPDATE `Users` SET `CvLink` = :v WHERE `Id` = :u', ['v' => mb_substr($model->CvLink, 0, 300), 'u' => $userId]);
+                } catch (Throwable $e) { }
+                $who = (string)($user->FullName ?? '') ?: (string)session_get('UserName');
+                foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ টিচার আবেদন আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Become a Tutor ফর্ম এডিট করেছেন।", '/Admin/TeacherRequests'); } catch (Throwable $e) { } }
+                tempdata_set('Success', 'ফর্ম আপডেট হয়েছে! অ্যাডমিন নতুন তথ্য দেখে Approve করবেন।');
+                redirect('/Profile/Show?tab=profile#ab-tutor');
+            }
+            $errors[] = 'আপনার আবেদন এইমাত্র অ্যাডমিন দেখে ফেলেছেন — পেজটা রিফ্রেশ করুন।';
         }
         if (!$errors) {
             $model->RequestDate = now();

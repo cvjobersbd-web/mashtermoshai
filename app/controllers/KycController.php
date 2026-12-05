@@ -45,7 +45,8 @@ class KycController extends Controller
         $me = $this->me();
         if (is_admin()) redirect('/Admin/Kyc');
         $this->view(null, $this->db->GetKyc($me, 'student'), ['Classes' => Db::KYC_CLASSES, 'Districts' => Db::KYC_DISTRICTS, 'Boards' => Db::KYC_BOARDS,
-            'Edit' => input_bool('edit'), 'Next' => $this->safeNext(), 'TeacherAcc' => account_track($me) === 'teacher']);
+            'Edit' => input_bool('edit'), 'Next' => $this->safeNext(), 'TeacherAcc' => account_track($me) === 'teacher',
+            'Upd' => $this->db->GetKyc($me, Db::KYC_UPD_KIND['student'])]);
     }
 
     private function safeNext(): string
@@ -60,8 +61,9 @@ class KycController extends Controller
         if (is_admin()) $this->fail('অ্যাডমিন অ্যাকাউন্টের Student Verification লাগে না।');
         if (account_track($me) === 'teacher') $this->fail(ONE_ROLE_MSG_TEACHER);
         $old = $this->db->GetKyc($me, 'student');
-        if ($old && $old->Status === 'Pending') $this->fail('আপনার ফর্ম যাচাই হচ্ছে — অ্যাডমিন দেখার পর আবার জমা দিতে পারবেন।');
-        if ($old && $old->Status === 'Approved') $this->fail('আপনার Student Verification আগেই Approve হয়েছে।');
+        // Approve এর পরে বদল — আলাদা "পরিবর্তনের অনুরোধ", অ্যাডমিন দেখে Approve করলে চালু (ততক্ষণ আগেরটাই চালু)
+        $upd = $old && $old->Status === 'Approved' ? $this->db->GetKyc($me, Db::KYC_UPD_KIND['student']) : null;
+        $updPending = $upd && $upd->Status === 'Pending' ? $upd : null;
 
         $d = [];
         $need = ['fullName' => ['আপনার পুরো নাম', 80], 'fatherName' => ['বাবার নাম', 80],
@@ -106,12 +108,47 @@ class KycController extends Controller
         }
         if (!empty($d['ssc']['year']) && !empty($d['hsc']['year']) && $d['hsc']['year'] <= $d['ssc']['year']) $this->fail('HSC এর সাল SSC এর পরে হওয়ার কথা — সাল দুটো দেখে দিন।', 'hsc');
 
+        if ($old && $old->Status === 'Approved') {
+            $src = $updPending ?: $old;
+            [$front, $back] = $this->images($me, 'stid', $src);
+            $this->saveUpdate($me, 'student', $old, $updPending, $d, $front, $back);
+        }
         [$front, $back] = $this->images($me, 'stid', $old);
+        // যাচাই বাকি থাকা অবস্থায় এডিট — একই ফর্ম আপডেট (আবার শুরু থেকে জমা লাগে না)
+        if ($old && $old->Status === 'Pending') {
+            if (!$this->db->UpdatePendingKyc($old->Id, $d, $front, $back)) {
+                foreach ([$front, $back] as $n) if ($n !== $old->FileFront && $n !== $old->FileBack) kyc_delete_file($n);
+                $this->fail('আপনার ফর্ম এইমাত্র অ্যাডমিন দেখে ফেলেছেন — পেজটা রিফ্রেশ করুন।');
+            }
+            foreach ([$old->FileFront, $old->FileBack] as $n) if ($n && !in_array($n, [$front, $back], true)) kyc_delete_file($n);
+            $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
+            foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ Student Verification আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Student Verification ফর্ম এডিট করেছেন।", '/Admin/Kyc'); } catch (Throwable $e) { } }
+            json_response(['success' => true, 'id' => $old->Id, 'message' => 'ফর্ম আপডেট হয়েছে! অ্যাডমিন নতুন তথ্য দেখে Approve করবেন।', 'redirect' => '/Kyc/Student' . ($this->safeNext() !== '' ? '?next=' . rawurlencode($this->safeNext()) : '')]);
+        }
         $id = $this->db->SaveKyc($me, 'student', $d, $front, $back);
         if (!is_blank($d['mobile']) && is_blank($this->db->GetUserById($me)->MobileNumber ?? '')) { try { $this->db->exec('UPDATE `Users` SET `MobileNumber` = :m WHERE `Id` = :u', ['m' => $d['mobile'], 'u' => $me]); } catch (Throwable $e) { } }
         $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
         foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '🪪 নতুন Student Verification (শিক্ষার্থী)', "$who Student Verification ফর্ম জমা দিয়েছেন — যাচাই করে Approve করুন।", 'info', '/Admin/Kyc?k=student', 'fa-id-card'); } catch (Throwable $e) { } }
         json_response(['success' => true, 'id' => $id, 'message' => 'ফর্ম জমা হয়েছে! অ্যাডমিন যাচাই করে Approve করলে নোটিফিকেশন পাবেন।', 'redirect' => '/Kyc/Student' . (($n = $this->safeNext()) !== '' ? '?next=' . rawurlencode($n) : '')]);
+    }
+
+    /** Approve করা Verification এর পরিবর্তন জমা / আগের যাচাই বাকি পরিবর্তন আপডেট — অ্যাডমিনকে নোটিফিকেশন (JSON উত্তর দিয়ে শেষ) */
+    private function saveUpdate(int $me, string $kind, Obj $approved, ?Obj $updPending, array $d, string $front, string $back): void
+    {
+        $files = array_filter([$front, $back, $d['nidFront'] ?? null, $d['nidBack'] ?? null]);
+        $d['baseId'] = $approved->Id;
+        if ($updPending) {
+            if (!$this->db->UpdatePendingKyc($updPending->Id, $d, $front, $back)) $this->fail('অ্যাডমিন এইমাত্র আপনার পরিবর্তন দেখে ফেলেছেন — পেজটা রিফ্রেশ করুন।');
+            $prev = [$updPending->FileFront, $updPending->FileBack, $updPending->D['nidFront'] ?? null, $updPending->D['nidBack'] ?? null];
+            $baseFiles = [$approved->FileFront, $approved->FileBack, $approved->D['nidFront'] ?? null, $approved->D['nidBack'] ?? null];
+            foreach ($prev as $n) if ($n && !in_array($n, $files, true) && !in_array($n, $baseFiles, true)) kyc_delete_file($n);
+        } else {
+            $this->db->SaveKyc($me, Db::KYC_UPD_KIND[$kind], $d, $front, $back);
+        }
+        $isT = $kind === 'teacher';
+        $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
+        foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ ' . ($isT ? 'Teacher' : 'Student') . ' Verification এ পরিবর্তন', "$who Approve হওয়া " . ($isT ? 'Teacher' : 'Student') . ' Verification এর তথ্য বদলাতে চান — দেখে Approve / Reject করুন।', '/Admin/Kyc?k=' . $kind); } catch (Throwable $e) { } }
+        json_response(['success' => true, 'message' => 'পরিবর্তন অ্যাডমিনের কাছে পাঠানো হয়েছে! অ্যাডমিন দেখে Approve করলে নতুন তথ্য চালু হবে — ততক্ষণ আগের তথ্যই থাকবে।', 'redirect' => $isT ? '/Kyc/Teacher' : '/Kyc/Student']);
     }
 
     /** সামনে + পেছনের ছবি — আবার জমা দেওয়ার সময় নতুন না দিলে আগেরটাই থাকে */
@@ -135,7 +172,8 @@ class KycController extends Controller
     {
         $me = $this->me();
         if (is_admin()) redirect('/Admin/Kyc?k=teacher');
-        $this->view(null, $this->db->GetKyc($me, 'teacher'), ['User' => $this->db->GetUserById($me), 'Edit' => input_bool('edit')]);
+        $this->view(null, $this->db->GetKyc($me, 'teacher'), ['User' => $this->db->GetUserById($me), 'Edit' => input_bool('edit'),
+            'Upd' => $this->db->GetKyc($me, Db::KYC_UPD_KIND['teacher'])]);
     }
 
     /** NID + WhatsApp + মোবাইল যাচাই — RequestForm থেকেও ব্যবহার হয়। [data, front, back] */
@@ -254,7 +292,13 @@ class KycController extends Controller
         $me = $this->me(true);
         if (is_admin()) $this->fail('অ্যাডমিন অ্যাকাউন্টের Teacher Verification লাগে না।');
         $old = $this->db->GetKyc($me, 'teacher');
-        if ($old && $old->Status === 'Approved') $this->fail('আপনার Teacher Verification আগেই Approve হয়েছে।');
+        if ($old && $old->Status === 'Approved') {
+            // Approve এর পরে বদল — আলাদা "পরিবর্তনের অনুরোধ" (আগের Approve আর ব্লু টিক থাকে)
+            $upd = $this->db->GetKyc($me, Db::KYC_UPD_KIND['teacher']);
+            $updPending = $upd && $upd->Status === 'Pending' ? $upd : null;
+            [$d, $front, $back] = self::readTeacherKyc($this->db, $me, $updPending ?: $old, fn($m, $f = null) => $this->fail($m, $f));
+            $this->saveUpdate($me, 'teacher', $old, $updPending, $d, $front, $back);
+        }
         [$d, $front, $back] = self::readTeacherKyc($this->db, $me, $old, fn($m, $f = null) => $this->fail($m, $f));
         // যাচাই বাকি — Approve এর আগে ভুল ছবি (যেমন ID কার্ডের জায়গায় NID) বদলানো যায়: একই আবেদন আপডেট, পুরোনো বাদ পড়া ছবি মুছে যায়
         if ($old && $old->Status === 'Pending') {

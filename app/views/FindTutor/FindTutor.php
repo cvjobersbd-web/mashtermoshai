@@ -1857,6 +1857,12 @@ $CommentIso = function ($dt): string {
 </style>
 
 <style>
+    .tp-vnote { display: flex; gap: 10px; align-items: flex-start; margin: 4px 16px 10px; padding: 10px 12px; border-radius: 12px; background: #EFF7FF; border: 1px solid #CFE4FB; color: #24476E; font-size: 14px; line-height: 1.55; }
+    .tp-vnote > i { color: #1A6FD8; margin-top: 3px; }
+    .tp-vnote b { color: #08224A; }
+    .tp-vnote a { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 12px; border-radius: 9px; background: #1A6FD8; color: #fff; font-weight: 700; text-decoration: none; font-size: 13.5px; }
+    .tp-vnote a:hover { background: #1468C2; color: #fff; }
+    .tp-vnote small { display: block; margin-top: 6px; color: #7A8CA0; font-size: 12px; }
     .ft2 { --ft-navy: #0F1B2D; --ft-blue: #1A6FD8; --ft-blue-d: #1468C2; --ft-line: #E6EDF5; --ft-muted: #64748B; --ft-soft: #94A3B8;
         --ft-shadow: 0 1px 2px rgba(15,27,45,.04), 0 6px 20px rgba(15,27,45,.05); background: #F4F8FC; padding: 22px 0 70px; min-height: 80vh; color: var(--ft-navy); }
     .ft2 *, .ft2 *::before, .ft2 *::after { box-sizing: border-box; }
@@ -2052,7 +2058,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                 <!-- ===== পড়াতে চাই (Teach Wanted) ===== -->
                 <div class="ft2-card ft2-compose">
                     <div class="ft2-compose-h">
-                        <h2><i class="fas fa-pen"></i> পড়াতে চাই (Teacher Wanted) <span class="ft2-free">Free</span></h2>
+                        <h2><i class="fas fa-pen"></i> পড়াতে চাই (Student Wanted) <span class="ft2-free">Free</span></h2>
                         <button type="button" class="ft2-rules-btn" data-bs-toggle="modal" data-bs-target="#postRulesModal"><i class="far fa-clock"></i> পোস্ট করার নিয়ম</button>
                     </div>
                     <div class="ft2-compose-top">
@@ -2139,7 +2145,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                     <div class="fb-post-user-info">
                                         <h6>
                                             <span onclick="viewTeacherProfile(<?= (int)$post->UserId ?>)" style="cursor: pointer; color: #08224A; text-decoration: none; transition: opacity 0.2s;" onmouseover="this.style.opacity=0.7" onmouseout="this.style.opacity=1">
-                                                <?= e($post->UserFullName) ?>
+                                                <?= e($post->UserFullName) ?><?php if (has_blue_tick((int)$post->UserId)): ?><?= blue_tick_html('Verified Teacher') ?><?php endif; ?>
                                             </span>
                                             <span class="badge bg-success" style="font-size:10px;">Teacher</span>
                                         </h6>
@@ -2168,6 +2174,15 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                 <?php endif; ?>
                             </div>
 
+                            <?php if ($isLoggedIn && (string)$post->UserId === (string)$userId && $userRole !== 'Admin' && !has_blue_tick((int)$post->UserId)): $tvKs = $tvKs ?? db()->KycStatus((int)$userId, 'teacher'); ?>
+                                <!-- যাচাই না হলে শুধু পোস্টদাতা টিচার নিজে এই নোট দেখেন -->
+                                <div class="tp-vnote"><i class="fas fa-circle-info"></i>
+                                    <div><?php if ($tvKs === 'Pending'): ?><b>আপনার Teacher Verification যাচাই হচ্ছে।</b> অ্যাডমিন Approve করলেই সম্পূর্ণ ডিটেলস আর ব্লু টিক পাবেন।
+                                        <?php else: ?><b>পোস্ট হয়েছে।</b> আপনার সম্পূর্ণ ডিটেলস আর ব্লু টিক নেওয়ার জন্য Teacher Verification করুন।
+                                        <a href="/Kyc/Teacher"><i class="fas fa-id-card"></i> Verification করুন</a><?php endif; ?>
+                                        <small>এই নোট শুধু আপনি দেখছেন।</small></div>
+                                </div>
+                            <?php endif; ?>
                             <!-- Content -->
                             <div class="fb-post-content" id="post-content-<?= e($post->Id) ?>"><?= e($post->Content) ?></div>
 
@@ -2646,7 +2661,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                 if (data.success) {
                     location.reload(); // Reload to show the new post
                 } else if (data.needPackage) {
-                    if (confirm(data.message + '\n\nএখনই প্যাকেজ পেজে যাবেন?')) { location.href = data.needPackage; return; }
+                    if (confirm(data.message + (data.needKyc ? '\n\nএখনই Student Verification ফর্মে যাবেন?' : '\n\nএখনই প্যাকেজ পেজে যাবেন?'))) { location.href = data.needPackage; return; }
                     btn.innerHTML = originalText;
                     btn.disabled = false;
                 } else {
@@ -3797,6 +3812,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                         return;
                     }
 
+                    const BLUE_TICK_TP = <?= js(blue_tick_html('Verified Teacher')) ?>;
                     const u = data.user;
 
                     const names = (u.fullName || 'T').split(' ');
@@ -3810,18 +3826,23 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
 
                     let html = `
                                         <div class="tp-header">
-                                            <div class="tp-avatar">${avatarContent}<div class="v-tick"><i class="fas fa-check"></i></div></div>
+                                            <div class="tp-avatar">${avatarContent}${u.isVerified ? '<div class="v-tick"><i class="fas fa-check"></i></div>' : ''}</div>
                                             <div style="flex:1; min-width:0;">
-                                                <h4 class="tp-name">${escapeHtml(u.fullName)} <i class="fas fa-check-circle" style="color:#2ecc71;"></i></h4>
+                                                <h4 class="tp-name">${escapeHtml(u.fullName)}${u.isVerified ? BLUE_TICK_TP : ''}</h4>
                                                 <div class="tp-rating-line" style="color:#64748B; font-size:13px;">
                                                     ${u.email ? `<span><i class="fas fa-envelope me-1"></i>${escapeHtml(u.email)}</span>` : ''}
                                                 </div>
                                                 <div style="margin-top:8px;">
-                                                    <span style="background:#d4edda; color:#155724; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase;">Verified Teacher</span>
+                                                    ${u.isVerified ? '<span style="background:#d4edda; color:#155724; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase;">Verified Teacher</span>' : '<span style="background:#FFF4DE; color:#8A5A00; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700;">Verification বাকি</span>'}
                                                 </div>
                                             </div>
                                         </div>
 
+                                        ${(!u.isVerified && !('educationLevel' in u)) ? `
+                                        <div class="tp-block" style="background:#F5FBFF;border:1px solid #DCECF5;border-radius:14px;padding:14px 16px;">
+                                            <div style="display:flex;gap:10px;align-items:flex-start;color:#24476E;font-size:14px;line-height:1.55;"><i class="fas fa-circle-info" style="color:#1A6FD8;margin-top:3px;"></i>
+                                            <div><b style="color:#08224A;">Teacher Verification এখনো হয়নি</b><br>যাচাই শেষ হলে এই টিচারের সম্পূর্ণ ডিটেলস আর ব্লু টিক দেখা যাবে।</div></div>
+                                        </div>` : `
                                         <div class="tp-stat-row">
                                             <div class="tp-stat">
                                                 <div class="num" style="font-size:16px;">${escapeHtml(u.yearsOfExperience || 'N/A')}</div>
@@ -3845,7 +3866,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                                 <div class="tp-info-item"><div class="label">Institution</div><div class="value">${escapeHtml(u.institutionName || 'Not provided')}</div></div>
                                                 <div class="tp-info-item"><div class="label">Passing Year</div><div class="value">${escapeHtml(u.passingYear || 'Not provided')}</div></div>
                                             </div>
-                                        </div>`;
+                                        </div>`}`;
 
                     if (u.mobileNumber || u.country || u.streetAddress) {
                         html += `

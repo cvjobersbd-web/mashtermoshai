@@ -95,8 +95,10 @@ trait KycData
     public function UpdatePendingKyc(int $id, array $data, string $front, string $back): bool
     {
         $this->EnsureKycTable();
-        return $this->exec('UPDATE `KycRequests` SET `Data` = :d, `FileFront` = :f, `FileBack` = :b WHERE `Id` = :i AND `Status` = \'Pending\'',
-            ['d' => json_encode($data, JSON_UNESCAPED_UNICODE), 'f' => $front, 'b' => $back, 'i' => $id]) > 0;
+        $this->exec('UPDATE `KycRequests` SET `Data` = :d, `FileFront` = :f, `FileBack` = :b WHERE `Id` = :i AND `Status` = \'Pending\'',
+            ['d' => json_encode($data, JSON_UNESCAPED_UNICODE), 'f' => $front, 'b' => $back, 'i' => $id]);
+        // কিছু না বদলালে MySQL এ affected rows ০ — তাই ফর্মটা এখনো যাচাই বাকি কিনা আলাদা করে দেখা
+        return (int)$this->scalar('SELECT COUNT(*) FROM `KycRequests` WHERE `Id` = :i AND `Status` = \'Pending\'', ['i' => $id]) > 0;
     }
 
     /**
@@ -123,6 +125,57 @@ trait KycData
     {
         $this->EnsureKycTable();
         $this->exec('UPDATE `KycRequests` SET `TeacherRequestId` = :t WHERE `Id` = :i', ['t' => $requestId, 'i' => $kycId]);
+    }
+
+    // ============================================================ Approve এর পরে তথ্য বদল (পরিবর্তনের অনুরোধ)
+    // আলাদা Kind এ রাখা — তাই অ্যাডমিন দেখার আগ পর্যন্ত আগের Approve, ব্লু টিক আর সব সুবিধা আগের মতোই থাকে
+    public const KYC_UPD_KIND = ['student' => 'stu_upd', 'teacher' => 'tch_upd'];
+
+    /** যাচাই বাকি পরিবর্তনের অনুরোধ (student / teacher) — নাম, ইউজারনেমসহ */
+    public function GetKycUpdates(string $kind): array
+    {
+        $this->EnsureKycTable();
+        $uk = self::KYC_UPD_KIND[$kind] ?? '';
+        $rows = $this->all('SELECT k.*, u.`FullName` AS `UFullName`, u.`UserName` AS `UUserName` FROM `KycRequests` k LEFT JOIN `Users` u ON u.`Id` = k.`UserId`
+            WHERE k.`Kind` = :k AND k.`Status` = \'Pending\' ORDER BY k.`Id`', ['k' => $uk]);
+        return array_map(fn($r) => $this->mapKyc($r), $rows);
+    }
+
+    public function CountKycUpdates(): array
+    {
+        $this->EnsureKycTable();
+        $out = ['student' => 0, 'teacher' => 0];
+        foreach (self::KYC_UPD_KIND as $kind => $uk) $out[$kind] = (int)$this->scalar('SELECT COUNT(*) FROM `KycRequests` WHERE `Kind` = :k AND `Status` = \'Pending\'', ['k' => $uk]);
+        return $out;
+    }
+
+    /** অ্যাডমিন পরিবর্তন Approve করলে — Approve করা আসল ফর্মে নতুন তথ্য আর ছবি বসানো; আর লাগে না এমন পুরোনো ছবি মুছে ফেলা */
+    public function ApplyKycUpdate(Obj $upd, int $adminId, string $note = ''): bool
+    {
+        $kind = array_search($upd->Kind, self::KYC_UPD_KIND, true);
+        if ($kind === false || $upd->Status !== 'Pending') return false;
+        $base = $this->GetKyc($upd->UserId, (string)$kind);
+        if (!$base || $base->Status !== 'Approved') return false;
+        $d = $upd->D; unset($d['baseId']);
+        // আসল Approve এর সময় (ReviewedAt) বদলায় না — দৈনিক রিপোর্টে নতুন Approve হিসেবে গোনা হয় না
+        $this->exec('UPDATE `KycRequests` SET `Data` = :d, `FileFront` = :f, `FileBack` = :b WHERE `Id` = :i',
+            ['d' => json_encode($d, JSON_UNESCAPED_UNICODE), 'f' => $upd->FileFront, 'b' => $upd->FileBack, 'i' => $base->Id]);
+        $this->SetKycStatus($upd->Id, 'Approved', $note, $adminId);
+        $keep = array_filter([$upd->FileFront, $upd->FileBack, $d['nidFront'] ?? null, $d['nidBack'] ?? null]);
+        foreach ([$base->FileFront, $base->FileBack, $base->D['nidFront'] ?? null, $base->D['nidBack'] ?? null] as $n) if ($n && !in_array($n, $keep, true)) kyc_delete_file($n);
+        return true;
+    }
+
+    /** পরিবর্তন বাতিল — আগের Approve করা তথ্যই থাকে; নতুন আপলোড হওয়া ছবি মুছে ফেলা */
+    public function RejectKycUpdate(Obj $upd, int $adminId, string $note = ''): bool
+    {
+        $kind = array_search($upd->Kind, self::KYC_UPD_KIND, true);
+        if ($kind === false || $upd->Status !== 'Pending') return false;
+        $base = $this->GetKyc($upd->UserId, (string)$kind);
+        $keep = $base ? array_filter([$base->FileFront, $base->FileBack, $base->D['nidFront'] ?? null, $base->D['nidBack'] ?? null]) : [];
+        $this->SetKycStatus($upd->Id, 'Rejected', $note, $adminId);
+        foreach ([$upd->FileFront, $upd->FileBack, $upd->D['nidFront'] ?? null, $upd->D['nidBack'] ?? null] as $n) if ($n && !in_array($n, $keep, true)) kyc_delete_file($n);
+        return true;
     }
 
     public function SetKycStatus(int $id, string $status, string $note, int $adminId): bool

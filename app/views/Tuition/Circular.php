@@ -173,6 +173,12 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
         font-weight: 600; color: var(--tc-navy); text-decoration: none; cursor: pointer; text-align: left; font-family: inherit; }
     .tc-menu button:hover, .tc-menu a:hover { background: #F4F7FB; color: var(--tc-navy); }
     .tc-menu .danger { color: #DC2626; }
+.tc-vnote { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: #EFF7FF; border: 1px solid #CFE4FB; color: #24476E; font-size: 14px; line-height: 1.55; }
+.tc-vnote > i { color: #1A6FD8; margin-top: 3px; }
+.tc-vnote b { color: #08224A; }
+.tc-vnote a { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 12px; border-radius: 9px; background: #1A6FD8; color: #fff; font-weight: 700; text-decoration: none; font-size: 13.5px; }
+.tc-vnote a:hover { background: #1468C2; color: #fff; }
+.tc-vnote small { display: block; margin-top: 6px; color: #7A8CA0; font-size: 12px; }
     .tc-ptitle { margin: 10px 0 4px; font-size: 18px; font-weight: 800; line-height: 1.4; word-break: break-word; }
     .tc-desc { font-size: 15px; color: #334155; line-height: 1.65; white-space: pre-line; word-break: break-word; }
     .tc-desc.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -816,6 +822,12 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                         $text = (string)$post->Content;
                         $long = mb_strlen($text) > 230 || substr_count($text, "\n") > 2;
                         $isSv = isset($savedKeys['circular:' . $pid]);
+                        // ব্লু টিক: শিক্ষার্থী → Student Verification Approve, টিচার → Teacher Verification Approve
+                        $isTchAuthor = ($post->AuthorRole ?? '') === 'Teacher';
+                        $hasTick = $isTchAuthor ? has_blue_tick((int)$post->UserId) : isset(verified_student_ids()[(int)$post->UserId]);
+                        // যাচাই না হলে শুধু পোস্টদাতা নিজে নোট দেখেন — অন্যরা পোস্ট স্বাভাবিকভাবে দেখেন
+                        $showVerifyNote = $isOwn && !$hasTick && !$isAdmin;
+                        if ($showVerifyNote && !isset($myKs)) $myKs = db()->KycStatus((int)$userId, $isTchAuthor ? 'teacher' : 'student');
                     ?>
                         <article class="tc-card tc-post" id="circular-post-<?= $pid ?>" data-id="<?= $pid ?>">
                             <div class="tc-post-in">
@@ -823,7 +835,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                                 <div class="tc-post-body">
                                     <div class="tc-post-top">
                                         <div class="tc-who">
-                                            <a class="nm" href="/Profile/Show/<?= (int)$post->UserId ?>"><?= e($post->UserFullName) ?></a><?php if (($post->AuthorRole ?? '') === 'Teacher'): ?><span class="tch">Teacher</span><?php endif; ?>
+                                            <a class="nm" href="/Profile/Show/<?= (int)$post->UserId ?>"><?= e($post->UserFullName) ?><?php if ($hasTick): ?><?= blue_tick_html($isTchAuthor ? 'Verified Teacher' : 'Verified Student') ?><?php endif; ?></a><?php if (($post->AuthorRole ?? '') === 'Teacher'): ?><span class="tch">Teacher</span><?php endif; ?>
                                             <div class="tc-time"><i class="far fa-clock"></i> <?= e(fmt_date($post->CreatedAt, 'd M Y, h:i A')) ?></div>
                                         </div>
                                         <?php if ($canSave): ?>
@@ -845,6 +857,14 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                                         </div>
                                     </div>
 
+                                    <?php if ($showVerifyNote): ?>
+                                        <div class="tc-vnote"><i class="fas fa-circle-info"></i>
+                                            <div><?php if (($myKs ?? '') === 'Pending'): ?><b>আপনার Verification যাচাই হচ্ছে।</b> অ্যাডমিন Approve করলেই সম্পূর্ণ ডিটেলস আর ব্লু টিক পাবেন।
+                                                <?php else: ?><b>পোস্ট হয়েছে।</b> আপনার সম্পূর্ণ ডিটেলস আর ব্লু টিক নেওয়ার জন্য <?= $isTchAuthor ? 'Teacher' : 'Student' ?> Verification করুন।
+                                                <a href="<?= e($isTchAuthor ? '/Kyc/Teacher' : '/Kyc/Student?next=' . rawurlencode('/Tuition/Circular')) ?>"><i class="fas fa-id-card"></i> Verification করুন</a><?php endif; ?>
+                                                <small>এই নোট শুধু আপনি দেখছেন।</small></div>
+                                        </div>
+                                    <?php endif; ?>
                                     <?php if (!is_blank($post->Title ?? null)): ?><h3 class="tc-ptitle"><?= e($post->Title) ?></h3><?php else: ?><div style="height:8px"></div><?php endif; ?>
                                     <?php if ($text !== ''): ?>
                                         <div class="tc-desc<?= $long ? ' clamp' : '' ?>"><?= e($text) ?></div>

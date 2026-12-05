@@ -13,6 +13,9 @@ $role = current_role();
 $isSuper = !empty($ViewBag->IsSuper);
 $adminChat = $cur && !empty($cur->AdminChat);
 $locked = $cur && !empty($cur->Locked);
+$lockKind = $cur ? (string)($cur->LockKind ?? '') : '';   // 'teacher' | 'student' | ''
+$studentBlock = $ViewBag->StudentBlock ?? null;            // [message, link, linkText] — শিক্ষার্থী এখন পাঠাতে পারবে না
+$freeLeft = $ViewBag->FreeLeft ?? null;                    // প্যাকেজ ছাড়া আর কয়টা মেসেজ
 $card = $ViewBag->Card ?? null;
 $livePkg = !empty($ViewBag->LivePkg);
 $teacherPkg = !empty($ViewBag->TeacherPkg);
@@ -163,6 +166,9 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-buy { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px; border-radius: 10px; background: #F59E0B; color: #fff !important; font-weight: 800; font-size: 14px; text-decoration: none; }
     .ch-buy:hover { background: #D97706; }
     .ch-lockbar { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid #FDE68A; background: #FFFBEB; color: #92400E; font-size: 13.5px; font-weight: 600; }
+    .ch-free { font-size: 12.5px; color: #92400E; background: #FFFBEB; border-top: 1px solid #FDE68A; padding: 7px 16px; }
+    .ch-free a { color: #B45309; font-weight: 700; }
+    .ch-m .bb + .tm a.ch-fix { display: inline-block; margin-left: 6px; color: #B45309; font-weight: 700; text-decoration: underline; }
     .ch-note { font-size: 11.5px; color: #6B7280; padding: 0 16px 8px; background: #fff; }
     .ch-note i { color: #F59E0B; }
     /* ===== ডান পাশের প্রোফাইল কার্ড ===== */
@@ -308,13 +314,16 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                         </div>
                     </div>
                     <div class="ch-closedbar" id="chClosedBar" hidden><i class="fas fa-lock"></i> এই চ্যাটটি বন্ধ হয়ে গেছে — অ্যাপ্লিকেশনটি আর Accepted নেই।</div>
-                    <?php if ($locked): ?>
-                    <div class="ch-lockbar"><i class="fas fa-lock"></i> মেসেজ দেখতে আর উত্তর দিতে টিচার প্যাকেজ লাগবে। <a class="ch-buy" href="/Package?for=teacher"><i class="fas fa-crown"></i> প্যাকেজ কিনুন</a></div>
+                    <?php if ($lockKind === 'teacher'): ?>
+                    <div class="ch-lockbar"><i class="fas fa-lock"></i> চ্যাট করতে টিচার প্যাকেজ লাগবে। <a class="ch-buy" href="/Package?for=teacher"><i class="fas fa-crown"></i> প্যাকেজ কিনুন</a></div>
+                    <?php elseif ($studentBlock): ?>
+                    <div class="ch-lockbar"><i class="fas fa-lock"></i> <?= e($studentBlock[0]) ?> <a class="ch-buy" href="<?= e($studentBlock[1]) ?>"><i class="fas <?= str_starts_with((string)$studentBlock[1], '/Kyc') ? 'fa-id-card' : 'fa-crown' ?>"></i> <?= e(rtrim((string)$studentBlock[2], ' →')) ?></a></div>
                     <?php else: ?>
                     <form class="ch-form" id="chForm" autocomplete="off">
                         <textarea id="chText" rows="1" maxlength="2000" placeholder="মেসেজ লিখুন..." aria-label="মেসেজ লিখুন"></textarea>
                         <button type="submit" id="chSend" aria-label="পাঠান"><i class="fas fa-paper-plane"></i></button>
                     </form>
+                    <?php if ($lockKind === 'student' && $freeLeft !== null): ?><div class="ch-free" id="chFree"><i class="fas fa-gift"></i> প্যাকেজ ছাড়া এই টিচারকে আরও <b data-free><?= bn_num((int)$freeLeft) ?></b>টা মেসেজ পাঠাতে পারবেন। টিচারের উত্তর দেখতে <a href="<?= e(student_package_url()) ?>">প্যাকেজ কিনুন</a>।</div><?php endif; ?>
                     <?php if (!$adminChat): ?><div class="ch-note"><i class="fas fa-shield-halved"></i> নিরাপত্তার জন্য মোবাইল নম্বর, ইমেইল, লিংক, সোশ্যাল মিডিয়া, Zoom / Meet দেওয়া যাবে না।</div><?php endif; ?>
                     <?php endif; ?>
  <?php if (!empty($ViewBag->IsTeacher) && $livePkg): ?>
@@ -599,6 +608,9 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     }
     // লেখা শুধু টেক্সট হিসেবে বসে — কোনো লিংক ক্লিকযোগ্য হয় না
     function fill(el, text) { el.textContent = String(text); }
+    var LOCK_KIND = <?= js($lockKind) ?>, FREE_LEFT = <?= js($freeLeft) ?>;
+    // প্যাকেজ ছাড়া শিক্ষার্থী: টিচারের উত্তরের জায়গায় এই নমুনা লেখা ঝাপসা করে দেখায় (আসল লেখা সার্ভার পাঠায় না)
+    var DUMMY_T = ['ওয়ালাইকুম আসসালাম, জি আমি পড়াতে পারব', 'সপ্তাহে ৩ দিন পড়াতে পারব, বিকেলে সময় আছে', 'আগে একদিন ডেমো ক্লাস নিতে পারি', 'বেতনটা আলোচনা করে ঠিক করা যাবে'];
     var LOCKED = <?= js($locked) ?>, DUMMY = ['আসসালামু আলাইকুম স্যার, আমার জন্য টিউশন খুঁজছি', 'সপ্তাহে কয়দিন পড়াতে পারবেন আর বেতন কত?', 'ক্লাস ৯ এর ম্যাথ আর ফিজিক্স', 'আপনি কি কাল থেকে শুরু করতে পারবেন?'];
     // ===== অনলাইন ক্লাস =====
     var CLASSES = {}, IS_TEACHER = <?= js(!empty($ViewBag->IsTeacher)) ?>, nextBar = document.getElementById('chNext');
@@ -655,7 +667,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
         var w = document.createElement('div'); w.className = 'ch-m ' + (m.mine ? 'me' : 'them'); w.setAttribute('data-id', m.id || '');
         if (m.cls && CLASSES[m.cls]) { w.appendChild(card(CLASSES[m.cls])); var tm0 = document.createElement('div'); tm0.className = 'tm'; tm0.textContent = m.time || ''; w.appendChild(tm0); return w; }
         if (m.from && !m.mine) { var fr = document.createElement('div'); fr.className = 'from'; fr.textContent = m.from; w.appendChild(fr); }
-        if (m.locked) { w.classList.add('lk'); var lb = document.createElement('div'); lb.className = 'bb'; lb.textContent = DUMMY[m.id % DUMMY.length]; lb.setAttribute('aria-label', 'লক করা মেসেজ'); w.appendChild(lb); var lt = document.createElement('div'); lt.className = 'tm'; lt.textContent = '🔒 ' + (m.time || ''); w.appendChild(lt); return w; }
+        if (m.locked) { w.classList.add('lk'); var lb = document.createElement('div'); lb.className = 'bb'; lb.textContent = (LOCK_KIND === 'student' ? DUMMY_T : DUMMY)[m.id % 4]; lb.setAttribute('aria-label', 'লক করা মেসেজ'); w.appendChild(lb); var lt = document.createElement('div'); lt.className = 'tm'; lt.textContent = '🔒 ' + (m.time || ''); w.appendChild(lt); return w; }
         var b = document.createElement('div'); b.className = 'bb'; fill(b, m.body); w.appendChild(b);
         var tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = m.time || ''; w.appendChild(tm);
         return w;
@@ -666,11 +678,14 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
         var stick = nearBottom();
         list.forEach(function (m) {
             if (seen[m.id]) return; seen[m.id] = 1;
-            if (m.day !== lastDay) { var d = document.createElement('div'); d.className = 'ch-day'; d.textContent = dayLabel(m.day); box.appendChild(d); lastDay = m.day; }
-            var lkc = box.querySelector('.ch-lock'); if (lkc) box.insertBefore(bubble(m), lkc); else box.appendChild(bubble(m));
+            // লক কার্ড থাকলে নতুন সবকিছু (দিনের লেখাসহ) কার্ডের উপরে বসে
+            var lkc = box.querySelector('.ch-lock');
+            if (m.day !== lastDay) { var d = document.createElement('div'); d.className = 'ch-day'; d.textContent = dayLabel(m.day); if (lkc) box.insertBefore(d, lkc); else box.appendChild(d); lastDay = m.day; }
+            if (lkc) box.insertBefore(bubble(m), lkc); else box.appendChild(bubble(m));
             lastId = Math.max(lastId, m.id); if (!firstId || m.id < firstId) firstId = m.id;
         });
         drawSeen();
+        if (typeof lockCard === 'function') lockCard();
         if (stick || list.some(function (m) { return m.mine; })) toBottom();
     }
     function drawSeen() {
@@ -687,11 +702,17 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     // প্রথম মেসেজগুলো
     setClasses(<?= js($ViewBag->Classes ?? []) ?>);
     append(<?= js($ViewBag->Messages) ?>);
-    if (LOCKED) {
+    // লক কার্ড — টিচার: সবসময়; শিক্ষার্থী: টিচারের ঝাপসা উত্তর এলে
+    function lockCard() {
+        if (!LOCKED || box.querySelector('.ch-lock')) return;
+        if (LOCK_KIND === 'student' && !box.querySelector('.ch-m.lk')) return;
         var lk = document.createElement('div'); lk.className = 'ch-lock';
-        lk.innerHTML = '<i class="fas fa-lock"></i><b>আপনার কাছে নতুন মেসেজ এসেছে</b><p>শিক্ষার্থী কী লিখেছে দেখতে আর উত্তর দিতে টিচার প্যাকেজ কিনুন।</p><a class="ch-buy" href="/Package?for=teacher"><i class="fas fa-crown"></i> মেসেজ দেখতে প্যাকেজ কিনুন</a>';
+        lk.innerHTML = LOCK_KIND === 'student'
+            ? '<i class="fas fa-lock"></i><b>টিচার উত্তর দিয়েছেন</b><p>টিচার কী লিখেছেন দেখতে, চ্যাট চালিয়ে যেতে আর লাইভ ক্লাসে যোগ দিতে প্যাকেজ কিনুন।</p><a class="ch-buy" href="<?= e(student_package_url()) ?>"><i class="fas fa-crown"></i> চ্যাট দেখতে প্যাকেজ কিনুন</a>'
+            : '<i class="fas fa-lock"></i><b>আপনার কাছে নতুন মেসেজ এসেছে</b><p>শিক্ষার্থী কী লিখেছে দেখতে আর উত্তর দিতে টিচার প্যাকেজ কিনুন।</p><a class="ch-buy" href="/Package?for=teacher"><i class="fas fa-crown"></i> চ্যাট করতে প্যাকেজ কিনুন</a>';
         box.appendChild(lk);
     }
+    lockCard();
     toBottom();
     <?php if (!empty($ViewBag->HasOlder)): ?>
     (function () {
@@ -747,11 +768,15 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
             var r = await (await fetch('/Chat/Send', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
             if (!r.success) {
                 temp.classList.remove('pending'); temp.classList.add('failed'); temp.querySelector('.tm').textContent = r.message || 'পাঠানো যায়নি';
-                if (r.needPackage) { location.href = r.needPackage; return; }
+                if (r.needPackage) {
+                    var fx = document.createElement('a'); fx.className = 'ch-fix'; fx.href = r.needPackage; fx.textContent = r.linkText || 'প্যাকেজ কিনুন →';
+                    temp.querySelector('.tm').appendChild(fx); if (!ta.value) ta.value = text; return;
+                }
                 if (r.closed) setClosed(); else if (!ta.value) ta.value = text;
                 return;
             }
             temp.remove(); append(r.messages);
+            if (FREE_LEFT !== null) { FREE_LEFT = Math.max(0, FREE_LEFT - 1); var fb = document.querySelector('#chFree [data-free]'); if (fb) fb.textContent = String(FREE_LEFT).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
         } catch (er) { temp.classList.remove('pending'); temp.classList.add('failed'); temp.querySelector('.tm').textContent = 'নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন'; if (!ta.value) ta.value = text; }
     });
     }
