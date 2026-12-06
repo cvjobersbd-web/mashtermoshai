@@ -1219,15 +1219,15 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 <div class="hidden xl:flex items-center gap-1 2xl:gap-3" id="navLinks">
                     <span class="nav-ink" aria-hidden="true"></span>
                     <a href="/" class="nav-desktop-link<?= $navOn('/') ? ' active' : '' ?>"<?= $navOn('/') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-house"></i><?= t('হোম', 'Home') ?>
+                        <?= t('হোম', 'Home') ?>
                     </a>
                     <a href="/Feed" class="nav-desktop-link<?= $navOn('/Feed') ? ' active' : '' ?>"<?= $navOn('/Feed') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-graduation-cap"></i><?= t('এডু ফিড', 'Edu Feed') ?>
+                        <?= t('এডু ফিড', 'Edu Feed') ?>
                     </a>
                     <?php $ftOn = $navOn('/FindTutor') || $navOn('/Tutors'); ?>
                     <div class="nav-dd" id="navFt">
                         <a href="/Tutors" class="nav-desktop-link<?= $ftOn ? ' active' : '' ?>" aria-haspopup="true"<?= $ftOn ? ' aria-current="page"' : '' ?>>
-                            <i class="fas fa-chalkboard-user"></i><?= t('টিউটর খুঁজুন', 'Find Tutor') ?><i class="fas fa-chevron-down nav-dd-caret"></i>
+                            <?= t('টিউটর খুঁজুন', 'Find Tutor') ?><i class="fas fa-chevron-down nav-dd-caret"></i>
                         </a>
                         <div class="nav-dd-menu" role="menu">
                             <a href="/Tutors" role="menuitem" class="<?= $navOn('/Tutors') ? 'on' : '' ?>"><i class="fas fa-users"></i><span><b><?= t('টিউটর তালিকা', 'Tutor List') ?></b><small><?= t('সব যাচাই করা টিউটর আর তাদের প্রোফাইল', 'All verified tutors and their profiles') ?></small></span></a>
@@ -1235,24 +1235,24 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                         </div>
                     </div>
                     <a href="/Categories" class="nav-desktop-link<?= $navOn('/Categories') ? ' active' : '' ?>"<?= $navOn('/Categories') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-layer-group"></i><?= t('ক্যাটাগরি', 'Categories') ?>
+                        <?= t('ক্যাটাগরি', 'Categories') ?>
                     </a>
                     <a href="/Tuition/Circular" class="nav-desktop-link<?= $navOn('/Tuition') ? ' active' : '' ?>"<?= $navOn('/Tuition') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-clipboard-list"></i><?= t('টিউশন সার্কুলার', 'Tuition Circular') ?>
+                        <?= t('টিউশন সার্কুলার', 'Tuition Circular') ?>
                     </a>
                     <a href="/Course" class="nav-desktop-link<?= $navOn('/Course') ? ' active' : '' ?>"<?= $navOn('/Course') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-book-open-reader"></i><?= t('কোর্স', 'Course') ?>
+                        <?= t('কোর্স', 'Course') ?>
                     </a>
                     <?php if (games_enabled()): ?>
                     <a href="/Game" class="nav-desktop-link<?= $navOn('/Game') ? ' active' : '' ?>"<?= $navOn('/Game') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-gamepad"></i><?= t('গেম', 'Game') ?>
+                        <?= t('গেম', 'Game') ?>
                     </a>
                     <?php endif; ?>
                     <a href="/Helpdesk" class="nav-desktop-link<?= $navOn('/Helpdesk') ? ' active' : '' ?>"<?= $navOn('/Helpdesk') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-headset"></i><?= t('হেল্পডেস্ক', 'Helpdesk') ?>
+                        <?= t('হেল্পডেস্ক', 'Helpdesk') ?>
                     </a>
                     <a href="/Package" class="nav-desktop-link<?= $navOn('/Package') || $navOn('/Payment') ? ' active' : '' ?>"<?= $navOn('/Package') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-tags"></i><?= t('প্যাকেজ', 'Package') ?>
+                        <?= t('প্যাকেজ', 'Package') ?>
                     </a>
                 </div>
 
