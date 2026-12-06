@@ -354,6 +354,10 @@ $userProfileImg = session_get('ProfileImageLink');
         font-size: 15px;
     }
 
+    .role-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; line-height: 1.3; vertical-align: middle; }
+    .role-badge i { font-size: 10.5px; }
+    .rb-teacher { background: #DCFCE7; color: #166534; } .rb-student { background: #DBEAFE; color: #1E40AF; } .rb-new { background: #F1F5F9; color: #475569; }
+    .rb-pend.rb-teacher { background: #F0FDF4; color: #15803D; border: 1px dashed #86EFAC; } .rb-pend.rb-student { background: #EFF6FF; color: #1D4ED8; border: 1px dashed #93C5FD; }
     .hd-admin-badge {
         display: inline-flex;
         align-items: center;
@@ -1100,6 +1104,7 @@ $hdFaqOn = function_exists('home_section_on') ? home_section_on('faq') : true;
                         <div class="hd-post-header-info">
                             <div class="hd-post-author">
                                 <a class="name hd-ulink" href="/Profile/Show/<?= (int)$post->UserId ?>" title="প্রোফাইল দেখুন"><?= e($post->UserFullName) ?></a>
+                                <?= $post->IsAdminPost ? '' : user_role_badge((int)$post->UserId, (string)($post->UserRole ?? 'User')) ?>
                                 <?php if ($post->IsAdminPost): ?>
                                     <span class="hd-admin-badge">
                                         <i class="fas fa-shield-alt"></i> Admin
@@ -1477,7 +1482,7 @@ $hdFaqOn = function_exists('home_section_on') ? home_section_on('faq') : true;
                         <div class="hd-comment-bubble">
                             <div class="hd-comment-head">
                                 ${c.userId ? `<a class="name hd-ulink" href="/Profile/Show/${c.userId}" title="প্রোফাইল দেখুন">${escapeHtml(c.userFullName)}</a>` : `<span class="name">${escapeHtml(c.userFullName)}</span>`}
-                                ${adminBadge}
+                                ${adminBadge}${c.isAdminReply ? '' : (c.roleBadge || '')}
                                 <span class="time">${escapeHtml(c.timeAgo)}</span>
                             </div>
                             <div class="hd-comment-text">${linkifyHtml(c.content)}</div>

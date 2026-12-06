@@ -81,6 +81,7 @@ class HelpdeskController extends Controller
             'id' => $c->Id, 'userId' => (int)($c->UserId ?? 0), 'content' => $c->Content, 'mediaUrl' => $c->MediaUrl, 'mediaType' => $c->MediaType,
             'isAdminReply' => (bool)$c->IsAdminReply, 'createdAt' => to_dt($c->CreatedAt)?->format('Y-m-d\TH:i:s'),
             'userFullName' => $c->UserFullName, 'userName' => $c->UserName, 'userRole' => $c->UserRole,
+            'roleBadge' => (int)($c->UserId ?? 0) > 0 ? user_role_badge((int)$c->UserId, (string)$c->UserRole) : '',
             'userProfileImage' => $c->UserProfileImage, 'initials' => $c->Initials, 'timeAgo' => $c->TimeAgo,
         ];
         $comments = array_map(function ($c) use ($map) {

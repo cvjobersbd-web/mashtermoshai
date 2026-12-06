@@ -2775,3 +2775,39 @@ function seo_private_page(string $controller, string $action): bool
 
 // পড়াতে চাই / টিউশন সার্কুলার পোস্টে যোগাযোগের তথ্য ঠেকানো
 require_once __DIR__ . '/contact_guard.php';
+
+/**
+ * ইউজারের ধরন (শিক্ষক / শিক্ষার্থী) — Helpdesk এ নামের পাশে দেখাতে।
+ * ['key' => teacher|student|new|admin, 'label' => লেখা, 'pending' => যাচাই বাকি কিনা]
+ */
+function user_role_info(int $userId, ?string $role = null): array
+{
+    static $c = [];
+    $k = $userId . '|' . (string)$role;
+    if (isset($c[$k])) return $c[$k];
+    $role = $role ?? (string)(db()->GetUserById($userId)->Role ?? 'User');
+    if ($role === 'Admin') return $c[$k] = ['key' => 'admin', 'label' => t('অ্যাডমিন', 'Admin'), 'pending' => false];
+    if ($role === 'Teacher') return $c[$k] = ['key' => 'teacher', 'label' => t('শিক্ষক', 'Teacher'), 'pending' => false];
+    if ($role === 'Student') return $c[$k] = ['key' => 'student', 'label' => t('শিক্ষার্থী', 'Student'), 'pending' => false];
+    if (!db()->GetUserById($userId)) return $c[$k] = ['key' => 'none', 'label' => '', 'pending' => false];   // মুছে ফেলা অ্যাকাউন্ট
+    // User — কোন দিকে যাচ্ছে (আবেদন / Verification / সাইন আপের সময় যা বেছেছে)
+    $tr = account_track($userId);
+    if (!$tr) { try { $tr = db()->GetIntendedRole($userId); } catch (Throwable $e) { $tr = null; } }
+    if ($tr === 'teacher') return $c[$k] = ['key' => 'teacher', 'label' => t('শিক্ষক · যাচাই বাকি', 'Teacher · unverified'), 'pending' => true];
+    if ($tr === 'student') {
+        $ok = false; try { $ok = db()->KycStatus($userId, 'student') === 'Approved'; } catch (Throwable $e) { }
+        return $c[$k] = $ok ? ['key' => 'student', 'label' => t('শিক্ষার্থী', 'Student'), 'pending' => false]
+            : ['key' => 'student', 'label' => t('শিক্ষার্থী · যাচাই বাকি', 'Student · unverified'), 'pending' => true];
+    }
+    return $c[$k] = ['key' => 'new', 'label' => t('নতুন ইউজার', 'New user'), 'pending' => true];
+}
+
+/** নামের পাশের ছোট ব্যাজ (HTML) */
+function user_role_badge(int $userId, ?string $role = null): string
+{
+    $r = user_role_info($userId, $role);
+    if ($r['key'] === 'admin' || $r['key'] === 'none') return '';
+    $ic = ['teacher' => 'fa-chalkboard-user', 'student' => 'fa-user-graduate', 'new' => 'fa-user'][$r['key']];
+    return '<span class="role-badge rb-' . $r['key'] . ($r['pending'] ? ' rb-pend' : '') . '"><i class="fas ' . $ic . '"></i> ' . e($r['label']) . '</span>';
+}
+
