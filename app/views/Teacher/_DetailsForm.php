@@ -23,6 +23,11 @@ $req = '<span class="required-star">*</span>';
 // SSC / HSC এর বোর্ড আর গ্রুপ — টাইপ না করে তালিকা থেকে বাছাই (আগের লেখা মান তালিকায় না থাকলেও রাখা হয়)
 $eduBoards = ['Dhaka', 'Rajshahi', 'Cumilla', 'Jashore', 'Chattogram', 'Barishal', 'Sylhet', 'Dinajpur', 'Mymensingh', 'Madrasah', 'Technical', 'Cambridge / Edexcel (O/A Level)'];
 $eduGroups = ['Science', 'Arts', 'Commerce'];
+// HSC এর জায়গায় Diploma (SSC এর পর ৪ বছরের ডিপ্লোমা — কারিগরি বোর্ড, রেজাল্ট CGPA ৪ এর মধ্যে, গ্রুপের বদলে টেকনোলজি)
+$hscTitles = ['HSC', 'A Level', 'Alim', 'Diploma'];
+$dipGroups = ['Civil', 'Electrical', 'Mechanical', 'Computer', 'Electronics', 'Power', 'Architecture', 'Automobile', 'Chemical', 'Textile', 'Food',
+    'Refrigeration & Air Conditioning', 'Telecommunication', 'Agriculture', 'Fisheries', 'Livestock', 'Medical Technology', 'Other'];
+$isDip = (bool)preg_match('/diploma|ডিপ্লোমা/i', (string)$d['hscTitle']);
 $eduSel = function (string $name, array $list, string $cur, string $ph) {
     $o = '<select name="td[' . $name . ']" class="form-select" style="min-width:130px;font-size:14px;color:#334155;"><option value="">' . e($ph) . '</option>';
     foreach ($list as $v) $o .= '<option value="' . e($v) . '"' . (strcasecmp($v, $cur) === 0 ? ' selected' : '') . '>' . e($v) . '</option>';
@@ -175,18 +180,18 @@ $subChips = function (array $list) use ($selSub) {
 
 <div class="td-sec">
     <h4><i class="fas fa-graduation-cap"></i> Educational Information</h4>
-    <p class="hint"><b>বাধ্যতামূলক</b> — SSC থেকে শুরু করে যতটুকু পড়েছেন। এখনো শেষ না হলে সালের ঘরে <b>Running</b> দিন: SSC পড়ছেন → SSC তে Running · HSC পড়ছেন → SSC এর রেজাল্ট + HSC তে Running · অনার্স / ডিগ্রি / ডিপ্লোমা পড়ছেন → SSC, HSC এর রেজাল্ট + Graduation এ Running (বা কত বর্ষ)। Graduation আর Masters ঐচ্ছিক — না থাকলে খালি রাখুন।</p>
+    <p class="hint"><b>বাধ্যতামূলক</b> — SSC থেকে শুরু করে যতটুকু পড়েছেন। এখনো শেষ না হলে সালের ঘরে <b>Running</b> দিন: SSC পড়ছেন → SSC তে Running · HSC পড়ছেন → SSC এর রেজাল্ট + HSC তে Running · SSC এর পর ডিপ্লোমা পড়েছেন / পড়ছেন → দ্বিতীয় সারিতে Exam Title এ <b>Diploma</b> বাছাই করুন · অনার্স / ডিগ্রি / ডিপ্লোমা পড়ছেন → SSC, HSC এর রেজাল্ট + Graduation এ Running (বা কত বর্ষ)। Graduation আর Masters ঐচ্ছিক — না থাকলে খালি রাখুন।</p>
     <div style="overflow-x:auto;">
         <table class="td-edu">
             <thead><tr><th></th><th>Exam Title</th><th>Institute</th><th>Board</th><th>Group</th><th>Year</th><th>GPA</th></tr></thead>
             <tbody>
-                <?php foreach (['ssc' => ['SSC / O Level / Dakhil', 'SSC'], 'hsc' => ['HSC / A Level / Alim', 'HSC']] as $k => [$lbl, $ph]): ?>
+                <?php foreach (['ssc' => ['SSC / O Level / Dakhil', 'SSC'], 'hsc' => ['HSC / A Level / Alim / Diploma', 'HSC']] as $k => [$lbl, $ph]): $dip = $k === 'hsc' && $isDip; ?>
                     <tr data-edu="<?= $k ?>">
                         <td><?= e($lbl) ?><?= $k !== 'post' ? ' <span style="color:#e74c3c">*</span>' : '' ?><small class="edu-na">প্রযোজ্য নয়</small></td>
-                        <td data-l="Exam Title"><input name="td[<?= $k ?>Title]" class="form-control" maxlength="40" value="<?= e($d[$k . 'Title']) ?>" placeholder="<?= $ph ?>" /></td>
+                        <td data-l="Exam Title"><?php if ($k === 'hsc'): ?><?= str_replace('<select ', '<select id="tdHscTitle" ', $eduSel('hscTitle', $hscTitles, (string)$d['hscTitle'], '— বাছাই —')) ?><?php else: ?><input name="td[<?= $k ?>Title]" class="form-control" maxlength="40" value="<?= e($d[$k . 'Title']) ?>" placeholder="<?= $ph ?>" /><?php endif; ?></td>
                         <td data-l="Institute"><input name="td[<?= $k ?>Institute]" class="form-control" maxlength="150" value="<?= e($d[$k . 'Institute']) ?>" /></td>
                         <td data-l="Board"><?= $eduSel($k . 'Board', $eduBoards, (string)$d[$k . 'Board'], '— বোর্ড —') ?></td>
-                        <td data-l="Group"><?= $eduSel($k . 'Group', $eduGroups, (string)$d[$k . 'Group'], '— গ্রুপ —') ?></td>
+                        <td data-l="<?= $dip ? 'Technology' : 'Group' ?>"><?= $eduSel($k . 'Group', $dip ? $dipGroups : $eduGroups, (string)$d[$k . 'Group'], $dip ? '— টেকনোলজি —' : '— গ্রুপ —') ?></td>
                         <td data-l="Year"><?php $yv = (string)$d[$k . 'Year']; $run = strcasecmp($yv, 'Running') === 0; ?>
                             <select name="td[<?= $k ?>Year]" class="form-select td-year" data-res="td[<?= $k ?>Result]" data-study="0" style="width:140px;font-size:14px;color:#334155;">
                                 <option value="">— সাল —</option>
@@ -194,7 +199,7 @@ $subChips = function (array $list) use ($selSub) {
                                 <?php for ($y = (int)date('Y') + 1; $y >= 1975; $y--): ?><option<?= $yv === (string)$y ? ' selected' : '' ?>><?= $y ?></option><?php endfor; ?>
                                 <?php if ($yv !== '' && !$run && !ctype_digit($yv)): ?><option selected><?= e($yv) ?></option><?php endif; ?>
                             </select></td>
-                        <td data-l="GPA"><input name="td[<?= $k ?>Result]" class="form-control" maxlength="10" value="<?= e($run ? '' : $d[$k . 'Result']) ?>" placeholder="<?= $run ? 'Running' : '5.00' ?>" style="width:72px;"<?= $run ? ' disabled' : '' ?> /></td>
+                        <td data-l="GPA"><input name="td[<?= $k ?>Result]" class="form-control" maxlength="10" value="<?= e($run ? '' : $d[$k . 'Result']) ?>" placeholder="<?= $run ? 'Running' : ($dip ? '4.00' : '5.00') ?>" style="width:72px;"<?= $run ? ' disabled' : '' ?> /></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -240,11 +245,26 @@ $subChips = function (array $list) use ($selSub) {
                     if (blocked) return;
                     var st = state(k), res = r.querySelector('input[name$="Result]"]');
                     res.disabled = st === 'running'; if (st === 'running') res.value = '';
-                    res.placeholder = st === 'running' ? 'Running' : (k === 'grad' || k === 'post' ? '3.50' : '5.00');
+                    res.placeholder = st === 'running' ? 'Running' : (k === 'grad' || k === 'post' ? '3.50' : (k === 'hsc' && isDip() ? '4.00' : '5.00'));
                     if (st !== 'passed') blocked = true;   // পড়া শেষ হয়নি / খালি → পরের ধাপ প্রযোজ্য নয়
                 });
             }
             document.querySelectorAll('select.td-year').forEach(function (s) { s.addEventListener('change', refresh); });
+            // Diploma: বোর্ড = Technical, গ্রুপের বদলে টেকনোলজি, রেজাল্ট CGPA ৪ এর মধ্যে
+            var GRP = <?= json_encode($eduGroups) ?>, DIP = <?= json_encode($dipGroups) ?>, ttl = document.getElementById('tdHscTitle');
+            function isDip() { return !!ttl && /diploma|ডিপ্লোমা/i.test(ttl.value); }
+            function fillGroups() {
+                var r = row('hsc'), g = r.querySelector('select[name="td[hscGroup]"]'), b = r.querySelector('select[name="td[hscBoard]"]');
+                if (!g) return;
+                var dip = isDip(), list = dip ? DIP : GRP, cur = g.value, keep = list.some(function (x) { return x.toLowerCase() === cur.toLowerCase(); });
+                g.innerHTML = '';
+                g.add(new Option(dip ? '— টেকনোলজি —' : '— গ্রুপ —', ''));
+                list.forEach(function (x) { g.add(new Option(x, x, false, keep && x.toLowerCase() === cur.toLowerCase())); });
+                g.closest('td').setAttribute('data-l', dip ? 'Technology' : 'Group');
+                if (dip && b) b.value = 'Technical';
+                refresh();
+            }
+            if (ttl) ttl.addEventListener('change', fillGroups);
             refresh();
         })();
         </script>

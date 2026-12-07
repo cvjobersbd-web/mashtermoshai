@@ -86,7 +86,8 @@ class TeacherController extends Controller
         $ssc = $need('ssc', 'SSC', 5);
         if ($ssc === 'running') { $clear(['hsc', 'grad', 'post']); return; }
         if ($ssc === 'bad') return;
-        $hsc = $need('hsc', 'HSC', 5);
+        $dip = (bool)preg_match('/diploma|ডিপ্লোমা/i', (string)($d['hscTitle'] ?? ''));   // SSC এর পর ডিপ্লোমা — CGPA ৪ এর মধ্যে
+        $hsc = $need('hsc', $dip ? 'Diploma' : 'HSC', $dip ? 4 : 5);
         if ($hsc === 'running') { $clear(['grad', 'post']); return; }
         if ($hsc === 'bad') return;
         if (trim((string)($d['gradYear'] ?? '')) === '') { $clear(['post']); return; }   // Graduation ঐচ্ছিক (পড়লে Running / কত বর্ষ)
