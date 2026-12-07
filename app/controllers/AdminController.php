@@ -1902,13 +1902,11 @@ class AdminController extends Controller
             json_response(['success' => false, 'message' => 'টিচারের ফি এর পেমেন্ট যাচাইয়ের অপেক্ষায় আছে — আগে সেটা Accept / Reject করুন।']);
         $fee = trim((string)input_str('fee', ''));
         if (!preg_match('/^\d{1,6}$/', $fee)) json_response(['success' => false, 'message' => 'প্লাটফর্ম ফি দিন (টাকায়, ফি না নিলে 0)।']);
-        $pct = trim((string)input_str('pct', '100'));
-        if (!preg_match('/^\d{1,3}$/', $pct) || (int)$pct > 100) json_response(['success' => false, 'message' => 'টিচারের ভাগ ০ থেকে ১০০% এর মধ্যে দিন।']);
-        $this->db->SetLiveAppFee($c->Id, (int)$fee, (int)$pct);
-        $share = 'প্রতিটা বিক্রির ' . bn_num((int)$pct) . '% আপনার';
+        // টিচারের ভাগ আলাদা করে ঠিক করা হয় না — শিক্ষার্থীদের দেওয়া পুরো টাকা টিচারের (অ্যাডমিনের আয় = প্লাটফর্ম ফি)
+        $this->db->SetLiveAppFee($c->Id, (int)$fee, 100);
         try {
-            if ((int)$fee > 0) $this->db->CreateNotification((int)$c->TeacherId, '📡 লাইভ ক্লাসের প্লাটফর্ম ফি', '“' . $c->Title . '” লাইভ ক্লাসের প্লাটফর্ম ফি ' . taka((int)$fee) . " ($share) — EPS এ পেমেন্ট করুন, তারপর অ্যাডমিন Approve করবেন।", 'info', '/Course/LiveApply', 'fa-credit-card');
-            else $this->db->CreateNotification((int)$c->TeacherId, '📡 লাইভ ক্লাসের আবেদন', '“' . $c->Title . "” লাইভ ক্লাসের জন্য কোনো প্লাটফর্ম ফি লাগবে না ($share) — অ্যাডমিন শীঘ্রই Approve করবেন।", 'success', '/Course/LiveApply', 'fa-circle-check');
+            if ((int)$fee > 0) $this->db->CreateNotification((int)$c->TeacherId, '📡 লাইভ ক্লাসের প্লাটফর্ম ফি', '“' . $c->Title . '” লাইভ ক্লাসের প্লাটফর্ম ফি ' . taka((int)$fee) . " — EPS এ পেমেন্ট করুন, তারপর অ্যাডমিন Approve করবেন।", 'info', '/Course/LiveApply', 'fa-credit-card');
+            else $this->db->CreateNotification((int)$c->TeacherId, '📡 লাইভ ক্লাসের আবেদন', '“' . $c->Title . "” লাইভ ক্লাসের জন্য কোনো প্লাটফর্ম ফি লাগবে না — অ্যাডমিন শীঘ্রই Approve করবেন।", 'success', '/Course/LiveApply', 'fa-circle-check');
         } catch (Throwable $e) { }
         json_response(['success' => true, 'message' => (int)$fee > 0 ? 'ফি পাঠানো হয়েছে — টিচার EPS এ পেমেন্ট করলে এখানে "ফি পরিশোধ" দেখাবে।' : 'ফি ছাড়া — এখন সরাসরি Approve করতে পারবেন।']);
     }

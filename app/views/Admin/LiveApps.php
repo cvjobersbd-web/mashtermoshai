@@ -58,7 +58,7 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
 <?php partial('Shared/_AdminSidebar'); ?>
 <div class="admin-main-content la">
     <h2><i class="fas fa-tower-broadcast" style="color:#DC2626;"></i> লাইভ ক্লাসের আবেদন</h2>
-    <p class="sub">টিচার আবেদন করেন → আপনি কথা বলে <b>প্লাটফর্ম ফি</b> আর প্রতিটা বিক্রিতে টিচারের ভাগ (%) ঠিক করে পাঠান → টিচার EPS এ ফি দেন → ফি এসেছে দেখে <b>Approve</b> করলে ক্লাসটা কোর্স পেজে প্রকাশ হয়, শিক্ষার্থীরা কেনে। ক্লাস শেষে টিচারের পাওনা <a href="/Admin/LiveClasses">Live Classes</a> পেজ থেকে পাঠান।</p>
+    <p class="sub">টিচার আবেদন করেন → আপনি কথা বলে <b>প্লাটফর্ম ফি</b> ঠিক করে পাঠান → টিচার EPS এ ফি দেন → ফি এসেছে দেখে <b>Approve</b> করলে ক্লাসটা কোর্স পেজে প্রকাশ হয়, শিক্ষার্থীরা কেনে। ক্লাস শেষে টিচারের পাওনা <a href="/Admin/LiveClasses">Live Classes</a> পেজ থেকে পাঠান।</p>
     <div class="la-tabs">
         <?php foreach ($tabs as $k => $lb): $n = $k === '' ? $total : (int)($C[$k] ?? 0); ?>
             <a href="/Admin/LiveApps<?= $k !== '' ? '?s=' . $k : '' ?>" class="<?= $S === $k ? 'on' : '' ?><?= in_array($k, ['Pending', 'Paid'], true) && $n ? ' hot' : '' ?>"><?= e($lb) ?><span class="n">(<?= $n ?>)</span></a>
@@ -102,7 +102,7 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
                     <div><small>শিক্ষার্থী (সর্বোচ্চ)</small><b><?= e(bn_num($a->MaxStudents)) ?> জন</b></div>
                     <div><small>জন প্রতি ফি</small><b><?= e(taka($a->Price)) ?></b></div>
                     <div><small>সব সিট বিক্রি হলে</small><b><?= e(taka($a->Price * $a->MaxStudents)) ?></b></div>
-                    <div><small>প্লাটফর্ম ফি / টিচারের ভাগ</small><b><?= $a->PlatformFee !== null ? e(taka($a->PlatformFee)) . ' · ' . e(bn_num((int)$a->TeacherPct)) . '%' : '—' ?></b></div>
+                    <div><small>প্লাটফর্ম ফি</small><b><?= $a->PlatformFee !== null ? e(taka($a->PlatformFee)) : '—' ?></b></div>
                     <?php if ($a->AppStatus === 'Approved'): ?>
                         <div><small>বিক্রি</small><b><?= e(bn_num($a->Sold)) ?> জন · <?= e(taka($a->Gross)) ?></b></div>
                         <div><small>টিচারের পাওনা (এই ক্লাস)</small><b><?= e(taka($a->TShare)) ?></b></div>
@@ -123,7 +123,6 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
             <div class="la-act" data-id="<?= (int)$a->Id ?>">
                 <?php if (in_array($a->AppStatus, ['Pending', 'FeeSent'], true)): ?>
                     <div><label>প্লাটফর্ম ফি (৳)</label><input class="fee" type="number" min="0" max="999999" value="<?= $a->PlatformFee !== null ? (int)$a->PlatformFee : '' ?>" placeholder="যেমন 500" /></div>
-                    <div><label>টিচারের ভাগ (%)</label><input class="pct" type="number" min="0" max="100" value="<?= $a->TeacherPct !== null ? (int)$a->TeacherPct : 100 ?>" title="শিক্ষার্থীদের দেওয়া ফি এর কত % টিচার পাবেন" /></div>
                     <button type="button" class="la-btn fee" data-do="fee"<?= $fpPending ? ' disabled title="ফি এর পেমেন্ট যাচাই বাকি"' : '' ?>><i class="fas fa-paper-plane"></i> <?= $a->AppStatus === 'FeeSent' ? 'ফি বদলে পাঠান' : 'ফি ঠিক করে পাঠান' ?></button>
                 <?php endif; ?>
                 <?php if ($a->AppStatus === 'Paid'): ?>
@@ -156,10 +155,10 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
         var b = e.target.closest('.la-act [data-do]'); if (!b || b.disabled) return;
         var box = b.closest('.la-act'), id = box.dataset.id, act = b.dataset.do, d;
         if (act === 'fee') {
-            var fee = box.querySelector('.fee').value.trim(), pct = box.querySelector('.pct').value.trim();
+            var fee = box.querySelector('.fee').value.trim();
             if (fee === '') { toast('প্লাটফর্ম ফি দিন (ফি না নিলে 0)।'); return; }
-            if (!confirm('প্লাটফর্ম ফি ৳' + fee + ', টিচারের ভাগ ' + pct + '% — টিচারকে পাঠাবেন?')) return;
-            b.disabled = true; d = await post('/Admin/LiveAppFee', { id: id, fee: fee, pct: pct });
+            if (!confirm('প্লাটফর্ম ফি ৳' + fee + ' — টিচারকে পাঠাবেন?')) return;
+            b.disabled = true; d = await post('/Admin/LiveAppFee', { id: id, fee: fee });
         } else {
             var note = (box.querySelector('.note') || {}).value || '';
             if (!confirm(act === 'Approve' ? 'Approve করলে ক্লাসটা কোর্স পেজে প্রকাশ হবে। করবেন?' : 'আবেদনটা বাতিল করবেন?')) return;
