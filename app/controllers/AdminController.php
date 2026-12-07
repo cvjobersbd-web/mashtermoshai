@@ -1911,6 +1911,21 @@ class AdminController extends Controller
         json_response(['success' => true, 'message' => (int)$fee > 0 ? 'ফি পাঠানো হয়েছে — টিচার EPS এ পেমেন্ট করলে এখানে "ফি পরিশোধ" দেখাবে।' : 'ফি ছাড়া — এখন সরাসরি Approve করতে পারবেন।']);
     }
 
+    /** POST /Admin/LiveAppPrice (id, price) — জন প্রতি ফি (লাইভ ক্লাসের প্রাইস) বদলানো */
+    public function LiveAppPrice_POST(): void
+    {
+        $this->requireAdminJson();
+        $c = $this->db->GetCourse((int)input_int('id', 0));
+        if (!$c || $c->AppStatus === '') json_response(['success' => false, 'message' => 'আবেদনটি পাওয়া যায়নি।']);
+        $price = trim((string)input_str('price', ''));
+        if (!preg_match('/^\d{1,6}$/', $price) || (int)$price < 10) json_response(['success' => false, 'message' => 'জন প্রতি ফি দিন — অন্তত ৳১০ (শুধু সংখ্যা)।']);
+        $price = (int)$price;
+        if ($price === (int)$c->Price) json_response(['success' => true, 'message' => 'ফি আগের মতোই আছে।']);
+        $this->db->exec('UPDATE `Courses` SET `Price` = :p, `RegularPrice` = NULL, `UpdatedAt` = :u WHERE `Id` = :i', ['p' => $price, 'u' => now(), 'i' => $c->Id]);
+        try { $this->db->CreateNotification((int)$c->TeacherId, '💲 লাইভ ক্লাসের দাম বদলেছে', '“' . $c->Title . '” লাইভ ক্লাসের জন প্রতি ফি অ্যাডমিন ' . taka((int)$c->Price) . ' থেকে ' . taka($price) . ' করেছেন।', 'info', '/Course/LiveApply', 'fa-tag'); } catch (Throwable $e) { }
+        json_response(['success' => true, 'message' => 'জন প্রতি ফি ' . taka($price) . ' করা হয়েছে — এখন থেকে শিক্ষার্থীরা এই দামে কিনবে (আগে যারা কিনেছে তাদের দাম বদলাবে না)।']);
+    }
+
     /** POST /Admin/LiveAppDecide (id, action = Approve|Reject, note) */
     public function LiveAppDecide_POST(): void
     {

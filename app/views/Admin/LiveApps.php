@@ -40,6 +40,7 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
     .la-desc { color: #334155; font-size: 14px; line-height: 1.65; max-height: 190px; overflow: auto; background: #F8FAFC; border-radius: 12px; padding: 10px 12px; }
     .la-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .la-facts div { background: #F8FAFC; border-radius: 12px; padding: 9px 12px; } .la-facts small { display: block; color: #64748B; font-size: 12px; } .la-facts b { color: #0B1F44; font-size: 15px; }
+    .la-pe { margin-left: 6px; border: 1px solid #CBD5E1; background: #fff; color: #0F172A; border-radius: 8px; height: 26px; padding: 0 9px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; vertical-align: middle; } .la-pe:hover { border-color: #64748B; }
     .la-promo { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: #DC2626; font-weight: 700; text-decoration: none; word-break: break-all; }
     .la-act { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #E2E8F0; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
     .la-act label { font-size: 12.5px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px; }
@@ -100,7 +101,7 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
                     <div><small>ক্লাস কবে</small><b><?= $l && $l->StartsAt ? e($fmt($l->StartsAt)) : '—' ?></b></div>
                     <div><small>কতক্ষণ</small><b><?= e(bn_num((int)($l->DurationMin ?? 0))) ?> মিনিট</b></div>
                     <div><small>শিক্ষার্থী (সর্বোচ্চ)</small><b><?= e(bn_num($a->MaxStudents)) ?> জন</b></div>
-                    <div><small>জন প্রতি ফি</small><b><?= e(taka($a->Price)) ?></b></div>
+                    <div><small>জন প্রতি ফি (লাইভ ক্লাসের প্রাইস)</small><b><?= e(taka($a->Price)) ?></b><?php if ($a->AppStatus !== 'Rejected'): ?> <button type="button" class="la-pe" data-price="<?= (int)$a->Id ?>" data-cur="<?= (int)$a->Price ?>" title="জন প্রতি ফি বদলান"><i class="fas fa-pen"></i> বদলান</button><?php endif; ?></div>
                     <div><small>সব সিট বিক্রি হলে</small><b><?= e(taka($a->Price * $a->MaxStudents)) ?></b></div>
                     <div><small>প্লাটফর্ম ফি</small><b><?= $a->PlatformFee !== null ? e(taka($a->PlatformFee)) : '—' ?></b></div>
                     <?php if ($a->AppStatus === 'Approved'): ?>
@@ -151,6 +152,14 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
         var fd = new FormData(); Object.keys(data).forEach(function (k) { fd.append(k, data[k]); }); fd.append('__RequestVerificationToken', tok);
         try { return await (await fetch(url, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); } catch (e) { return { success: false, message: 'সার্ভারে সমস্যা — আবার চেষ্টা করুন।' }; }
     }
+    // জন প্রতি ফি (লাইভ ক্লাসের প্রাইস) — অ্যাডমিন বদলাতে পারেন
+    document.addEventListener('click', async function (e) {
+        var b = e.target.closest('[data-price]'); if (!b) return;
+        var v = prompt('নতুন জন প্রতি ফি (লাইভ ক্লাসের প্রাইস) — টাকায় লিখুন:', b.dataset.cur);
+        if (v === null) return; v = String(v).replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).trim();
+        b.disabled = true; var d = await post('/Admin/LiveAppPrice', { id: b.dataset.price, price: v }); b.disabled = false;
+        toast(d.message || ''); if (d.success) setTimeout(function () { location.reload(); }, 1200);
+    });
     document.addEventListener('click', async function (e) {
         var b = e.target.closest('.la-act [data-do]'); if (!b || b.disabled) return;
         var box = b.closest('.la-act'), id = box.dataset.id, act = b.dataset.do, d;
