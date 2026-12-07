@@ -75,11 +75,11 @@ $stInfo = [
                             </div>
                             <?php if ($a->AppStatus === 'FeeSent'): ?>
                                 <div class="note f"><?= $a->FeePending ? '<i class="fas fa-hourglass-half"></i> আপনার ফি এর পেমেন্ট যাচাই হচ্ছে — Accept হলেই অ্যাডমিন Approve করবেন।'
-                                    : '<i class="fas fa-circle-info"></i> অ্যাডমিন এই ক্লাসের প্লাটফর্ম ফি ' . e(taka((int)$a->PlatformFee)) . ' ঠিক করেছেন' . ($a->TeacherPct !== null ? ' — প্রতিটা বিক্রির ' . e(bn_num($a->TeacherPct)) . '% আপনার' : '') . '। ফি দিলে অ্যাডমিন Approve করবেন।' ?></div>
+                                    : '<i class="fas fa-circle-info"></i> অ্যাডমিন এই ক্লাসের প্লাটফর্ম ফি ' . e(taka((int)$a->PlatformFee)) . ' ঠিক করেছেন'  . '। ফি দিলে অ্যাডমিন Approve করবেন।' ?></div>
                             <?php elseif ($a->AppStatus === 'Rejected'): ?>
                                 <div class="note no"><i class="fas fa-circle-xmark"></i> <?= $a->AppNote !== '' ? 'কারণ: ' . e($a->AppNote) . ' — ' : '' ?>চাইলে ঠিক করে আবার পাঠাতে পারেন।</div>
                             <?php elseif ($a->AppStatus === 'Approved'): ?>
-                                <div class="note ok"><i class="fas fa-circle-check"></i> শিক্ষার্থীরা কোর্স পেজ থেকে কিনতে পারছে। ক্লাসের সময় "ক্লাস শুরু করুন" থেকে লাইভে যান।<?= $a->TeacherPct !== null ? ' প্রতিটা বিক্রির ' . e(bn_num($a->TeacherPct)) . '% আপনার।' : '' ?></div>
+                                <div class="note ok"><i class="fas fa-circle-check"></i> শিক্ষার্থীরা কোর্স পেজ থেকে কিনতে পারছে। ক্লাসের সময় "ক্লাস শুরু করুন" থেকে লাইভে যান।</div>
                             <?php elseif ($si[3] !== ''): ?>
                                 <div class="note"><?= e($si[3]) ?></div>
                             <?php endif; ?>
