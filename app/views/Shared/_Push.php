@@ -3,7 +3,7 @@
  * পুশ নোটিফিকেশন — সব পেজে (ছোট স্ক্রিপ্ট)।
  *  লগইন থাকলে: অনুমতি আগেই দেওয়া থাকলে চুপচাপ ডিভাইসটা সার্ভারে মিলিয়ে রাখে
  *  লগআউট থাকলে: এই ডিভাইস কারো নামে থাকলে সরিয়ে দেয় (অন্যের মেসেজ যেন না আসে)
- *  window.mmPush: state() / enable() / disable() / test() — চ্যাট পেজের বাটন এগুলো ব্যবহার করে
+ *  window.mmPush: state() / enable() / disable() — চ্যাট পেজের বাটন এগুলো ব্যবহার করে
  */
 $__pushIn = current_user_id() !== null;
 ?>
@@ -61,8 +61,7 @@ $__pushIn = current_user_id() !== null;
             var r = await post('/Push/Unsubscribe', subData(s));
             try { await s.unsubscribe(); } catch (e) { }
             return r;
-        },
-        test: function () { return post('/Push/Test', {}); }
+        }
     };
     window.mmPush = api;
 

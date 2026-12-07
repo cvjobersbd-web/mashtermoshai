@@ -197,7 +197,6 @@ $authImg = $authT['auth_img'];
                             <div class="au-in"><i class="fas fa-lock"></i><input name="password" id="loginPassword" type="password" autocomplete="current-password" placeholder="<?= t('আপনার পাসওয়ার্ড লিখুন', 'Enter your password') ?>" required /><button type="button" class="au-eye" data-eye aria-label="<?= t('পাসওয়ার্ড দেখান', 'Show password') ?>"><i class="far fa-eye"></i></button></div>
                             <div class="au-fb"><?= t('পাসওয়ার্ড দিন।', 'Enter your password.') ?></div>
                         </div>
-                        <label class="au-rem"><input type="checkbox" name="rememberMe" value="1" /><span><?= t('লগইন সেভ রাখুন', 'Keep me signed in') ?></span></label>
                         <button type="submit" class="au-btn"><i class="fas fa-right-to-bracket"></i> <?= t('লগইন', 'Login') ?></button>
                     </form>
                     <p class="au-switch"><?= t('অ্যাকাউন্ট নেই?', 'Don\'t have an account?') ?><a href="/Account/Register" data-go="register"><?= t('নতুন অ্যাকাউন্ট খুলুন', 'Create New Account') ?></a></p>

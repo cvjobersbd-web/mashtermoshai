@@ -384,7 +384,7 @@ function session_clear(): void
 // "লগইন সেভ রাখুন" — ৩০ দিন, ব্রাউজার বন্ধ করলেও লগইন থাকে
 // ------------------------------------------------------------
 const REMEMBER_COOKIE = 'mm_rem';
-const REMEMBER_DAYS = 30;
+const REMEMBER_DAYS = 365;   // নিজে লগআউট না করলে লগইন থাকে (ব্যবহার করলে মেয়াদ বাড়তে থাকে)
 
 function remember_cookie_set(string $value, int $expires): void
 {
@@ -407,6 +407,18 @@ function remember_forget(): void
     if (is_string($c) && $c !== '') { try { db()->DeleteRememberToken($c); } catch (Throwable $e) { } }
     unset($_COOKIE[REMEMBER_COOKIE]);
     remember_cookie_set('', time() - 3600);
+}
+
+/** "লগইন সেভ" এর মেয়াদ আবার ৩৬৫ দিন — দিনে একবার (ব্যবহার করতে থাকলে কখনো লগআউট হয় না) */
+function remember_extend(): void
+{
+    if (($_SESSION['_rem_ext'] ?? '') === date('Y-m-d')) return;
+    $_SESSION['_rem_ext'] = date('Y-m-d');
+    $c = $_COOKIE[REMEMBER_COOKIE] ?? '';
+    // আগে "লগইন সেভ" ছাড়া লগইন করা ইউজার — এখন থেকে সেভ (অটো লগআউট হবে না)
+    if ((!is_string($c) || $c === '') && ($uid = current_user_id()) !== null && empty($GLOBALS['__app'])) { remember_issue($uid); return; }
+    if (!is_string($c) || $c === '') return;
+    try { if (db()->ExtendRememberToken($c, REMEMBER_DAYS)) remember_cookie_set($c, time() + REMEMBER_DAYS * 86400); } catch (Throwable $e) { }
 }
 
 /** লগইন করা ইউজারের তথ্য সেশনে রাখা (লগইন ফর্ম আর "লগইন সেভ" — দুই জায়গাতেই) */
@@ -441,6 +453,7 @@ function remember_restore(): void
         if (!$ok) { remember_forget(); return; }
         $db->UpdateLastLogin((int)$user->Id);
         login_session_set($user);
+        remember_extend();
     } catch (Throwable $e) { error_log('[remember restore] ' . $e->getMessage()); }
 }
 
@@ -469,9 +482,19 @@ function tempdata_set(string $key, $value): void
 // ------------------------------------------------------------
 // CSRF (ASP.NET AntiForgeryToken এর মতো)
 // ------------------------------------------------------------
+const CSRF_COOKIE = 'mm_csrf';
+/** সেশন মুছে গেলেও (সার্ভার পুরোনো সেশন ফেলে দেয়) খোলা পেজের ফর্ম যেন কাজ করে — টোকেন কুকিতেও রাখা */
 function csrf_token(): string
 {
-    if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+    if (empty($_SESSION['_csrf'])) {
+        $ck = $_COOKIE[CSRF_COOKIE] ?? '';
+        $_SESSION['_csrf'] = is_string($ck) && preg_match('/^[a-f0-9]{64}$/', $ck) ? $ck : bin2hex(random_bytes(32));
+    }
+    if (($_COOKIE[CSRF_COOKIE] ?? '') !== $_SESSION['_csrf'] && !headers_sent()) {
+        setcookie(CSRF_COOKIE, $_SESSION['_csrf'], ['expires' => time() + 365 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+        $_COOKIE[CSRF_COOKIE] = $_SESSION['_csrf'];
+    }
     return $_SESSION['_csrf'];
 }
 function csrf_field(): string
@@ -483,7 +506,12 @@ function csrf_valid(): bool
     $sent = $_POST['__RequestVerificationToken']
         ?? ($_SERVER['HTTP_REQUESTVERIFICATIONTOKEN'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_SERVER['HTTP_X_XSRF_TOKEN'] ?? null)));
     if (is_array($sent)) $sent = reset($sent);
-    return !empty($_SESSION['_csrf']) && is_string($sent) && hash_equals($_SESSION['_csrf'], $sent);
+    if (!is_string($sent) || $sent === '') return false;
+    if (!empty($_SESSION['_csrf']) && hash_equals($_SESSION['_csrf'], $sent)) return true;
+    // সেশন নতুন হয়ে গেছে (অনেকক্ষণ পর) — কুকির টোকেন মিললে চলবে
+    $ck = $_COOKIE[CSRF_COOKIE] ?? '';
+    if (is_string($ck) && preg_match('/^[a-f0-9]{64}$/', $ck) && hash_equals($ck, $sent)) { $_SESSION['_csrf'] = $ck; return true; }
+    return false;
 }
 
 // ------------------------------------------------------------

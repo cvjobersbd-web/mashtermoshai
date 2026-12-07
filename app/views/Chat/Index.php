@@ -266,7 +266,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                 <div class="ch-lh">
                     <h1>Messages</h1>
                     <p><?= $isSuper ? 'যেকোনো টিচার বা শিক্ষার্থীকে খুঁজে চ্যাট খুলুন — তারপর উপরের <b>লাইভ ক্লাস</b> বাটন দিয়ে ক্লাস পাঠান। প্যাকেজ লাগবে না।' : ($role === 'Teacher' ? 'স্টুডেন্ট আপনার অ্যাপ্লিকেশন Accept করলে বা আপনার প্রোফাইল থেকে চ্যাট শুরু করলে এখানে চ্যাট খোলে।' : 'উপরের ঘরে নাম, ইউজারনেম, ইমেইল বা Teacher ID লিখে যেকোনো টিচারকে খুঁজে মেসেজ দিন।') ?></p>
-                    <div class="pn-bar" data-pn="list" hidden><i class="fas fa-bell"></i><span class="pn-tx">মোবাইলে মেসেজের নোটিফিকেশন পেতে চালু করুন — সাইট বন্ধ থাকলেও WhatsApp এর মতো জানতে পারবেন।</span><span class="pn-acts"><button type="button" class="pn-on" data-pn-on>চালু করুন</button><button type="button" class="pn-x" data-pn-x aria-label="পরে">পরে</button></span></div>
+                    <div class="pn-bar" data-pn="list" hidden><i class="fas fa-bell"></i><span class="pn-tx">মেসেজ এলে নোটিফিকেশন পেতে চালু করুন।</span><span class="pn-acts"><button type="button" class="pn-on" data-pn-on>চালু করুন</button><button type="button" class="pn-x" data-pn-x aria-label="পরে">পরে</button></span></div>
                     <div class="ch-srch"><i class="fas fa-search"></i><input type="search" id="chSearch" placeholder="<?= $canFind ? 'চ্যাট বা টিচার খুঁজুন — নাম, ইউজারনেম, ইমেইল, Teacher ID' : 'চ্যাট খুঁজুন...' ?>" autocomplete="off" aria-label="খুঁজুন" /></div>
                     <div class="ch-chips" id="chChips"><button type="button" class="on" data-f="all">সব</button><button type="button" data-f="unread">না-পড়া</button><button type="button" data-f="dir">সরাসরি</button><button type="button" data-f="grp">গ্রুপ</button></div>
                     <?php if ($canFind): ?><div class="tf-box" id="tfBox" hidden><div class="tf-h">টিচার খুঁজে পাওয়া গেছে</div><div id="tfRes"></div></div>
@@ -326,7 +326,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                         <?php elseif (!($adminChat && !$isSuper)): ?><a class="prof" href="/Profile/Show/<?= (int)$cur->OtherId ?>"><i class="fas fa-user"></i><span>প্রোফাইল</span></a><?php endif; ?>
                     </header>
                     <div class="ch-next" id="chNext" hidden></div>
-                    <div class="pn-bar" data-pn="cur" hidden><i class="fas fa-bell"></i><span class="pn-tx">মোবাইলে মেসেজের নোটিফিকেশন পেতে চালু করুন — সাইট বন্ধ থাকলেও WhatsApp এর মতো জানতে পারবেন।</span><span class="pn-acts"><button type="button" class="pn-on" data-pn-on>চালু করুন</button><button type="button" class="pn-x" data-pn-x aria-label="পরে">পরে</button></span></div>
+                    <div class="pn-bar" data-pn="cur" hidden><i class="fas fa-bell"></i><span class="pn-tx">মেসেজ এলে নোটিফিকেশন পেতে চালু করুন।</span><span class="pn-acts"><button type="button" class="pn-on" data-pn-on>চালু করুন</button><button type="button" class="pn-x" data-pn-x aria-label="পরে">পরে</button></span></div>
                     <div class="ch-msgs" id="chMsgs" aria-live="polite">
                         <div class="ch-intro">
                             <?php if ($cur->Kind === 'grp'): ?><b><?= e($cur->OtherName) ?></b> গ্রুপ — <?= !empty($ViewBag->IsTeacher) ? 'এখানে মেসেজ দিলে গ্রুপের সব স্টুডেন্ট পাবে।' : 'টিচার এখানে ক্লাসের মেসেজ আর অনলাইন ক্লাসের লিংক দেবেন।' ?><br>
@@ -904,7 +904,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
 })();
 </script>
 <script>
-// ===== মোবাইলে মেসেজের পুশ নোটিফিকেশন (WhatsApp এর মতো) =====
+// ===== মেসেজের পুশ নোটিফিকেশন =====
 (function () {
     var bars = document.querySelectorAll('[data-pn]'); if (!bars.length) return;
     var KEY = 'mm_pn_later';
@@ -916,8 +916,8 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
             if (st === 'on') {
                 // চালু থাকলে শুধু চ্যাটের তালিকায় ছোট্ট লাইন — বন্ধ / টেস্ট
                 if (b.dataset.pn !== 'list') { b.hidden = true; return; }
-                b.classList.add('on'); tx.textContent = msg || 'এই ডিভাইসে মেসেজের নোটিফিকেশন চালু আছে।';
-                on.textContent = 'টেস্ট'; on.dataset.act = 'test'; x.textContent = '🔕 মিউট'; x.dataset.act = 'off'; b.hidden = false; return;
+                b.classList.add('on'); tx.textContent = msg || 'মেসেজ এলে নোটিফিকেশন পাবেন। চাইলে মিউট করে রাখতে পারেন।';
+                on.hidden = true; x.textContent = '🔕 মিউট'; x.dataset.act = 'off'; b.hidden = false; return;
             }
             if (st === 'muted') {
                 if (b.dataset.pn !== 'list') { b.hidden = true; return; }
@@ -929,7 +929,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
             x.textContent = 'পরে'; x.dataset.act = 'later'; on.dataset.act = 'on'; on.textContent = 'চালু করুন';
             if (st === 'denied') { b.classList.add('warn'); tx.textContent = msg || 'নোটিফিকেশন Block করা আছে — ব্রাউজারের ঠিকানার পাশের 🔒 চিহ্ন → Notifications → Allow করে পেজটা আবার খুলুন।'; on.hidden = true; }
             else if (st === 'ios') { b.classList.add('warn'); tx.textContent = 'iPhone এ নোটিফিকেশন পেতে: Safari এর Share বাটন → "Add to Home Screen" চাপুন, তারপর Home Screen থেকে সাইটটা খুলে এখানে চালু করুন।'; on.hidden = true; }
-            else tx.textContent = msg || 'মোবাইলে মেসেজের নোটিফিকেশন পেতে চালু করুন — সাইট বন্ধ থাকলেও WhatsApp এর মতো জানতে পারবেন।';
+            else tx.textContent = msg || 'মেসেজ এলে নোটিফিকেশন পেতে চালু করুন।';
             b.hidden = false;
         });
     }
@@ -942,10 +942,9 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
         var r;
         if (act === 'on') r = await mmPush.enable();
         else if (act === 'off') r = await mmPush.disable();
-        else if (act === 'test') r = await mmPush.test();
         b.disabled = false;
         if (r && r.denied) { setBars('denied'); return; }
-        if (act === 'test' || (r && !r.success)) { var st = await mmPush.state(); setBars(st, r && r.message); return; }
+        if (r && !r.success) { var st = await mmPush.state(); setBars(st, r && r.message); return; }
         refresh(r && r.message);
     });
     if (window.mmPush) refresh(); else window.addEventListener('load', function () { refresh(); });

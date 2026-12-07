@@ -402,6 +402,14 @@ class Db
         return (int)$r->UserId;
     }
 
+    /** "লগইন সেভ" এর মেয়াদ বাড়ানো (টোকেন ঠিক থাকলে) */
+    public function ExtendRememberToken(string $cookie, int $days): bool
+    {
+        if (!$this->CheckRememberToken($cookie)) return false;
+        $this->exec('UPDATE `RememberTokens` SET `ExpiresAt` = :x WHERE `Selector` = :s', ['x' => date('Y-m-d H:i:s', time() + $days * 86400), 's' => substr($cookie, 0, 24)]);
+        return true;
+    }
+
     public function DeleteRememberToken(string $cookie): void
     {
         if (!preg_match('/^([a-f0-9]{24}):/', $cookie, $m)) return;

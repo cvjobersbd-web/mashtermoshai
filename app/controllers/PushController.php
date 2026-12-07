@@ -2,13 +2,12 @@
 require_once APP_ROOT . '/app/core/webpush.php';
 
 /**
- * মোবাইল / কম্পিউটারে মেসেজের পুশ নোটিফিকেশন (WhatsApp এর মতো)
+ * মোবাইল / কম্পিউটারে মেসেজের পুশ নোটিফিকেশন
  *  GET  /Push/Sw           — service worker (পুরো সাইটের জন্য, scope = /)
  *  GET  /Push/Key          — VAPID পাবলিক key
  *  POST /Push/Subscribe    — এই ডিভাইস চালু (endpoint, p256dh, auth)
  *  POST /Push/Unsubscribe  — এই ডিভাইস বন্ধ
  *  POST /Push/Forget       — লগআউটের পরে এই ডিভাইসে আর কারো মেসেজ যাবে না
- *  POST /Push/Test         — নিজের ডিভাইসে একটা টেস্ট নোটিফিকেশন
  */
 class PushController extends Controller
 {
@@ -36,9 +35,11 @@ self.addEventListener('push', function (e) {
     try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
     e.waitUntil((async function () {
         var url = new URL(d.url || '/', self.location.origin).href;
-        // যে চ্যাটটা এখন সামনে খোলা আছে — তার জন্য আলাদা নোটিফিকেশন লাগে না
-        var cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        if (cs.some(function (c) { return c.focused && c.visibilityState === 'visible' && c.url === url; })) return;
+        // ঠিক এই চ্যাটটাই এখন সামনে খোলা থাকলে — নোটিফিকেশন লাগে না (অন্য সব ক্ষেত্রে দেখায়)
+        if (url.indexOf('/Chat?c=') !== -1) {
+            var cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+            if (cs.some(function (c) { return c.focused && c.visibilityState === 'visible' && c.url === url; })) return;
+        }
         var n = 1, body = d.body || '';
         if (d.tag) {
             var old = await self.registration.getNotifications({ tag: d.tag });
@@ -90,7 +91,7 @@ JS;
         $dev = (str_contains($ua, 'Android') ? 'Android' : (preg_match('/iPhone|iPad/', $ua) ? 'iPhone' : (str_contains($ua, 'Windows') ? 'Windows' : (str_contains($ua, 'Mac') ? 'Mac' : 'Other'))))
             . ' · ' . (preg_match('/Edg\//', $ua) ? 'Edge' : (str_contains($ua, 'Firefox') ? 'Firefox' : (str_contains($ua, 'Chrome') ? 'Chrome' : (str_contains($ua, 'Safari') ? 'Safari' : 'Browser'))));
         $this->db->SavePushSub((int)$me, $ep, $p, $a, $dev);
-        json_response(['success' => true, 'message' => 'নোটিফিকেশন চালু হয়েছে! এখন সাইট বন্ধ থাকলেও মেসেজ এলে ফোনে জানতে পারবেন।']);
+        json_response(['success' => true, 'message' => 'নোটিফিকেশন চালু হয়েছে — মেসেজ এলে নোটিফিকেশন পাবেন।']);
     }
 
     public function Unsubscribe_POST(): void
@@ -117,14 +118,5 @@ JS;
         if ($me === null) json_response(['success' => true, 'on' => false]);
         [$ep] = $this->sub();
         json_response(['success' => true, 'on' => $this->db->HasPushSub((int)$me, $ep)]);
-    }
-
-    public function Test_POST(): void
-    {
-        $me = current_user_id();
-        if ($me === null) json_response(['success' => false, 'message' => 'আগে লগইন করুন।']);
-        if (!$this->db->GetPushSubs((int)$me)) json_response(['success' => false, 'message' => 'এই অ্যাকাউন্টে কোনো ডিভাইসে নোটিফিকেশন চালু নেই।']);
-        $n = push_send_now([[(int)$me, 'মাষ্টার মশাই 🔔', 'নোটিফিকেশন ঠিকমতো কাজ করছে! মেসেজ এলে এভাবেই জানতে পারবেন।', '/Chat', 'mm-test']]);
-        json_response(['success' => $n > 0, 'message' => $n > 0 ? 'টেস্ট নোটিফিকেশন পাঠানো হয়েছে।' : 'পাঠানো যায়নি — একটু পরে আবার চেষ্টা করুন।']);
     }
 }
