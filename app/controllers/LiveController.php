@@ -92,12 +92,16 @@ class LiveController extends Controller
         if (!bbb_ready()) $this->problem('লাইভ ক্লাসের সার্ভার এখনো চালু করা হয়নি — অ্যাডমিনকে জানান।', $back);
         $mid = 'mm-chat-' . $cl->Id;
         if ($cl->TeacherId === $me) {
-            if (!chat_live_allowed($t, $me)) $this->problem('লাইভ ক্লাস নিতে Premium প্যাকেজ লাগবে (১ মাস ৳200 / ৩ মাস ৳500) — Package পেজ থেকে নিন।', '/Package?for=teacher');
+            // ফি দেওয়া অনুমতির মিনিট দিয়ে সেট করা ক্লাস — মিনিট শেষ হয়ে গেলেও এই ক্লাসটা নেওয়া যাবে
+            $paidClass = false; try { $paidClass = trim((string)$this->db->scalar('SELECT COALESCE(`LiveUse`, \'\') FROM `ChatClasses` WHERE `Id` = :i', ['i' => $cl->Id])) !== ''; } catch (Throwable $e) { }
+            if (!$paidClass && !chat_live_allowed($t, $me)) $this->problem('চ্যাট থেকে লাইভ ক্লাস নিতে অ্যাডমিনের অনুমতি লাগে — চ্যাটের লাইভ ক্লাস বাটন চেপে রিকোয়েস্ট পাঠান (কেন আর কত ঘণ্টা)। অ্যাডমিন ফি পাঠালে EPS এ দিলেই চালু।', $back);
             $err = null;
             if (!bbb_create($mid, (string)$cl->Title, ['record' => false, 'logoutURL' => site_public_url() . $back, 'duration' => $cl->DurationMin + 60], $err)) $this->problem($err ?: 'লাইভ ক্লাস শুরু করা যায়নি।', $back);
             if (empty($_SESSION['_live_notified'][$cl->Id])) {
                 $_SESSION['_live_notified'][$cl->Id] = 1;
                 $ids = $t->Kind === 'grp' ? array_map(fn($u) => (int)$u->Id, $this->db->GetChatGroupMembers($t->RefId)) : [$t->OtherId];
+                require_once APP_ROOT . '/app/core/webpush.php';
+                foreach ($ids as $uid) if ($uid !== $me) push_notify((int)$uid, 'লাইভ ক্লাস শুরু হয়েছে 🔴', $this->myName() . " \"{$cl->Title}\" ক্লাস শুরু করেছেন — এখনই যোগ দিন!", '/Live/Chat/' . $cl->Id, 'live-' . $cl->Id);
                 foreach ($ids as $uid) if ($uid !== $me) { try { $this->db->CreateNotification($uid, 'লাইভ ক্লাস শুরু হয়েছে 🔴', $this->myName() . " \"{$cl->Title}\" ক্লাস শুরু করেছেন — এখনই যোগ দিন!", 'success', '/Live/Chat/' . $cl->Id, 'fa-video'); } catch (Throwable $e) { } }
             }
             redirect(bbb_join_url($mid, $this->myName(), true, $me));

@@ -88,6 +88,14 @@ trait CourseData
             try { $this->pdo->exec('ALTER TABLE `Courses` ADD COLUMN `AdminBlocked` INT NOT NULL DEFAULT 0'); $this->pdo->exec('ALTER TABLE `Courses` ADD COLUMN `BlockReason` VARCHAR(300) NULL'); }
             catch (Throwable $e2) { error_log('[Courses AdminBlocked] ' . $e2->getMessage()); }
         }
+        // লাইভ ক্লাসের আবেদন (টিচার আবেদন → অ্যাডমিন প্লাটফর্ম ফি ঠিক করে → টিচার EPS এ দেয় → অ্যাডমিন Approve)
+        try { $this->pdo->query('SELECT `AppStatus` FROM `Courses` LIMIT 1'); }
+        catch (Throwable $ex) {
+            foreach (['`AppStatus` VARCHAR(12) NULL', '`MaxStudents` INT NULL', '`PromoUrl` VARCHAR(500) NULL', '`PlatformFee` INT NULL', '`TeacherPct` INT NULL',
+                      '`AppNote` VARCHAR(300) NULL', '`AppAt` ' . ($sqlite ? 'TEXT' : 'DATETIME') . ' NULL'] as $col) {
+                try { $this->pdo->exec('ALTER TABLE `Courses` ADD COLUMN ' . $col); } catch (Throwable $e2) { error_log('[Courses live app] ' . $e2->getMessage()); }
+            }
+        }
         $this->EnsurePaymentTables();
         try { $this->pdo->query('SELECT `CourseId` FROM `PaymentRequests` LIMIT 1'); }
         catch (Throwable $ex) { try { $this->pdo->exec('ALTER TABLE `PaymentRequests` ADD COLUMN `CourseId` INT NULL'); } catch (Throwable $e2) { error_log('[CourseId col] ' . $e2->getMessage()); } }
@@ -105,6 +113,13 @@ trait CourseData
         $c->Kind = ($c->Kind ?? '') === 'live' ? 'live' : 'course';
         $c->PublishPaid = (int)($c->PublishPaid ?? 0) === 1;
         $c->KindLabel = $c->Kind === 'live' ? 'লাইভ ক্লাস' : 'কোর্স';
+        // লাইভ ক্লাসের আবেদন (না থাকলে AppStatus = '')
+        $c->AppStatus = (string)($c->AppStatus ?? '');
+        $c->MaxStudents = (int)($c->MaxStudents ?? 0);
+        $c->PromoUrl = (string)($c->PromoUrl ?? '');
+        $c->PlatformFee = isset($c->PlatformFee) && $c->PlatformFee !== null && $c->PlatformFee !== '' ? (int)$c->PlatformFee : null;
+        $c->TeacherPct = isset($c->TeacherPct) && $c->TeacherPct !== null && $c->TeacherPct !== '' ? (int)$c->TeacherPct : null;
+        $c->AppNote = (string)($c->AppNote ?? '');
         return $c;
     }
 
@@ -197,6 +212,81 @@ trait CourseData
 
     public function SetCourseHidden(int $id, bool $hidden): void { $this->exec('UPDATE `Courses` SET `AdminHidden` = :h WHERE `Id` = :i', ['h' => $hidden ? 1 : 0, 'i' => $id]); }
     public function SetCourseStatus(int $id, string $st): void { $this->exec('UPDATE `Courses` SET `Status` = :s, `UpdatedAt` = :u WHERE `Id` = :i', ['s' => $st === 'published' ? 'published' : 'draft', 'u' => now(), 'i' => $id]); }
+
+    // ============================================================ লাইভ ক্লাসের আবেদন
+    /** নতুন আবেদন / আগের আবেদন বদল — একটা লাইভ ক্লাস (Kind = live, Draft) আর তার একটা লাইভ ক্লাস (সময়সহ) */
+    public function SaveLiveApp(int $id, int $teacherId, array $d): int
+    {
+        $this->EnsureCourseTables();
+        $cid = $this->SaveCourse($id, $teacherId, ['Title' => $d['Title'], 'Description' => $d['Description'], 'Price' => (int)$d['Price'], 'Kind' => 'live',
+            'Category' => $d['Category'] ?? null, 'Subtitle' => $d['Subtitle'] ?? null] + ($id ? [] : ['Status' => 'draft']));
+        $this->exec('UPDATE `Courses` SET `AppStatus` = \'Pending\', `MaxStudents` = :m, `PromoUrl` = :p, `AppAt` = :t, `AppNote` = NULL, `PlatformFee` = NULL WHERE `Id` = :i',
+            ['m' => (int)$d['MaxStudents'], 'p' => $d['PromoUrl'] ?: null, 't' => now(), 'i' => $cid]);
+        $l = $this->one("SELECT `Id` FROM `CourseLessons` WHERE `CourseId` = :c AND `Kind` = 'live' ORDER BY `SortOrder`, `Id` LIMIT 1", ['c' => $cid]);
+        $this->SaveLesson($l ? (int)$l->Id : 0, $cid, ['Title' => $d['Title'], 'Description' => null, 'Kind' => 'live', 'UnlockAt' => null,
+            'StartsAt' => $d['StartsAt'], 'DurationMin' => (int)$d['DurationMin']], $teacherId);
+        return $cid;
+    }
+
+    /** লাইভ ক্লাসের প্রথম (মূল) ক্লাস — সময় আর কতক্ষণ */
+    public function GetLiveAppLesson(int $courseId): ?Obj
+    {
+        $this->EnsureCourseTables();
+        return $this->one("SELECT * FROM `CourseLessons` WHERE `CourseId` = :c AND `Kind` = 'live' ORDER BY `SortOrder`, `Id` LIMIT 1", ['c' => $courseId]);
+    }
+
+    /** টিচারের নিজের আবেদনগুলো */
+    public function GetMyLiveApps(int $teacherId): array
+    {
+        $this->EnsureCourseTables();
+        $rows = array_map(fn($c) => $this->mapCourse($c), $this->all($this->courseListSql("c.`TeacherId` = :t AND c.`AppStatus` IS NOT NULL") . ' ORDER BY c.`Id` DESC', ['t' => $teacherId]));
+        foreach ($rows as $r) $r->Lesson = $this->GetLiveAppLesson($r->Id);
+        return $rows;
+    }
+
+    /** অ্যাডমিন: সব আবেদন (অবস্থা অনুযায়ী) — টিচারের যোগাযোগসহ */
+    public function GetLiveAppsAdmin(string $status = ''): array
+    {
+        $this->EnsureCourseTables();
+        $w = 'c.`AppStatus` IS NOT NULL'; $p = [];
+        if ($status !== '') { $w .= ' AND c.`AppStatus` = :s'; $p['s'] = $status; }
+        $sql = str_replace('u.`Role` AS TeacherRole,', 'u.`Role` AS TeacherRole, u.`Email` AS TeacherEmail, u.`MobileNumber` AS TeacherMobile,', $this->courseListSql($w));
+        $rows = array_map(fn($c) => $this->mapCourse($c), $this->all($sql . ' ORDER BY c.`AppAt` DESC, c.`Id` DESC', $p));
+        foreach ($rows as $r) $r->Lesson = $this->GetLiveAppLesson($r->Id);
+        return $rows;
+    }
+
+    public function CountLiveApps(): array
+    {
+        $this->EnsureCourseTables();
+        $out = ['Pending' => 0, 'FeeSent' => 0, 'Paid' => 0, 'Approved' => 0, 'Rejected' => 0];
+        foreach ($this->all('SELECT `AppStatus` AS S, COUNT(*) AS N FROM `Courses` WHERE `AppStatus` IS NOT NULL GROUP BY `AppStatus`') as $r) $out[(string)$r->S] = (int)$r->N;
+        return $out;
+    }
+
+    /** অ্যাডমিন প্লাটফর্ম ফি আর টিচারের ভাগ ঠিক করে পাঠান — ০ হলে ফি লাগে না (সরাসরি Approve করা যায়) */
+    public function SetLiveAppFee(int $id, int $fee, int $teacherPct): void
+    {
+        $this->EnsureCourseTables();
+        $this->exec('UPDATE `Courses` SET `PlatformFee` = :f, `TeacherPct` = :p, `AppStatus` = :s, `PublishPaid` = :pp WHERE `Id` = :i',
+            ['f' => $fee, 'p' => max(0, min(100, $teacherPct)), 's' => $fee > 0 ? 'FeeSent' : 'Paid', 'pp' => $fee > 0 ? 0 : 1, 'i' => $id]);
+    }
+
+    /** Approve (কোর্স পেজে প্রকাশ) / Reject */
+    public function SetLiveAppStatus(int $id, string $status, string $note = ''): void
+    {
+        $this->EnsureCourseTables();
+        if ($status === 'Approved') $this->exec("UPDATE `Courses` SET `AppStatus` = 'Approved', `AppNote` = :n, `Status` = 'published', `PublishPaid` = 1, `UpdatedAt` = :u WHERE `Id` = :i", ['n' => $note ?: null, 'u' => now(), 'i' => $id]);
+        else $this->exec("UPDATE `Courses` SET `AppStatus` = 'Rejected', `AppNote` = :n, `Status` = 'draft', `UpdatedAt` = :u WHERE `Id` = :i", ['n' => $note ?: null, 'u' => now(), 'i' => $id]);
+    }
+
+    /** কতগুলো সিট নেওয়া হয়ে গেছে — ভর্তি + যাচাই বাকি পেমেন্ট */
+    public function CountSeatsTaken(int $courseId): int
+    {
+        $this->EnsureCourseTables();
+        return $this->CountCourseEnrollments($courseId)
+            + (int)$this->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `CourseId` = :c AND `Audience` = 'Course' AND `Status` = 'Pending'", ['c' => $courseId]);
+    }
 
     public function CountCourseEnrollments(int $courseId): int
     {
@@ -437,7 +527,8 @@ trait CourseData
         if ($this->IsEnrolled($courseId, $userId)) return false;
         $c = $this->GetCourse($courseId);
         $adminOwned = $c && ($c->TeacherRole ?? '') === 'Admin';
-        $adminShare = $adminOwned ? $price : (int)round($price * course_admin_pct() / 100);
+        // লাইভ ক্লাসের আবেদনে অ্যাডমিন টিচারের ভাগ ঠিক করে দেন (প্লাটফর্ম ফি নেওয়া হয়েছে) — না থাকলে সাধারণ নিয়ম
+        $adminShare = $adminOwned ? $price : ($c && $c->TeacherPct !== null ? $price - (int)round($price * $c->TeacherPct / 100) : (int)round($price * course_admin_pct() / 100));
         $this->insert('INSERT INTO `CourseEnrollments` (`CourseId`, `UserId`, `PaymentId`, `Price`, `TeacherShare`, `AdminShare`, `Source`, `CreatedAt`) VALUES (:c, :u, :p, :pr, :ts, :as, :s, :t)',
             ['c' => $courseId, 'u' => $userId, 'p' => $paymentId, 'pr' => $price, 'ts' => $price - $adminShare, 'as' => $adminShare, 's' => $source, 't' => now()]);
         return true;

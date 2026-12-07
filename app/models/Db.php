@@ -28,6 +28,8 @@ require_once __DIR__ . '/UserPurgeData.php';
 require_once __DIR__ . '/CourseData.php';
 require_once __DIR__ . '/KycData.php';
 require_once __DIR__ . '/GameData.php';
+require_once __DIR__ . '/LiveAccessData.php';
+require_once __DIR__ . '/PushData.php';
 
 class Db
 {
@@ -52,6 +54,8 @@ class Db
     use CourseData;
     use KycData;
     use GameData;
+    use LiveAccessData;
+    use PushData;
 
     private PDO $pdo;
 

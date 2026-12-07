@@ -106,7 +106,7 @@ else {
         </div>
 
         <?php if (!$tutors): ?>
-            <div class="tl-empty"><i class="fas fa-user-slash"></i>এই ফিল্টারে কোনো টিউটর পাওয়া যায়নি।<br />কিছু ফিল্টার সরিয়ে দেখুন — অথবা <a href="/Tuition/Circular">টিউশন সার্কুলারে "টিচার লাগবে" পোস্ট</a> দিন, টিচাররা নিজেই Apply করবে।
+            <div class="tl-empty"><i class="fas fa-user-slash"></i>এই ফিল্টারে কোনো টিউটর পাওয়া যায়নি।<br />কিছু ফিল্টার সরিয়ে দেখুন — অথবা <a href="/Tuition/Circular">টিউশন সার্কুলারে "টিচার দরকার" পোস্ট</a> দিন, টিচাররা নিজেই Apply করবে।
                 <div style="margin-top:14px;"><button type="button" class="tl-btn" data-tf-open><i class="fas fa-sliders"></i> ফিল্টার বদলান</button></div></div>
         <?php else: ?>
             <div class="tl-grid">

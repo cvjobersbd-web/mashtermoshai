@@ -67,6 +67,21 @@ class ChatController extends Controller
         return array_values(array_filter(array_map(fn($u) => $u->Id, $this->db->GetChatGroupMembers($t->RefId)), fn($id) => $id !== $me));
     }
 
+    /** মোবাইল / কম্পিউটারে পুশ নোটিফিকেশন (WhatsApp এর মতো) — প্রতিটা মেসেজে, একই চ্যাটের গুলো একটার মধ্যে */
+    private function pushMsg(Obj $t, int $me, string $body): void
+    {
+        try {
+            require_once APP_ROOT . '/app/core/webpush.php';
+            $myName = (string)(session_get('UserFullName') ?: session_get('UserName') ?: 'মাষ্টার মশাই');
+            $grp = $t->Kind === 'grp';
+            foreach ($this->recipients($t, $me) as $uid) {
+                $locked = $grp ? chat_user_locked((int)$uid) : chat_recipient_locked($t, (int)$uid);
+                push_notify((int)$uid, $grp ? $myName . ' · ' . $t->OtherName : $myName,
+                    $locked ? 'আপনাকে মেসেজ পাঠিয়েছেন — দেখতে প্যাকেজ কিনুন' : str_preview($body, 140), '/Chat?c=' . $t->Key, 'chat-' . $t->Key);
+            }
+        } catch (Throwable $e) { error_log('[push chat] ' . $e->getMessage()); }
+    }
+
     /** প্যাকেজ ছাড়া টিচারের তালিকা: শিক্ষার্থীর ছবি আর শেষ মেসেজের লেখা লুকানো */
     private function lockThreads(array $threads, int $me): array
     {
@@ -126,6 +141,10 @@ class ChatController extends Controller
             'TeacherPkg' => current_role() === 'Teacher' && is_premium_teacher($me), 'CanFind' => current_role() === 'User',
             'Contacts' => current_role() === 'Teacher' ? array_values($this->db->TeacherChatContacts($me)) : [],
             'IsSuper' => is_admin() && admin_is_super(),
+            // চ্যাট থেকে লাইভ ক্লাসের অনুমতি (রিকোয়েস্ট → অ্যাডমিনের ফি → EPS)
+            'LiveReq' => current_role() === 'Teacher' ? $this->db->GetOpenLiveReq($me) : null,
+            'LiveMin' => current_role() === 'Teacher' ? $this->db->LiveMinutesLeft($me) : 0,
+            'LivePrem' => teacher_live_enabled($me),
             // শিক্ষার্থী: Verification / ফ্রি মেসেজের সীমা
             'StudentBlock' => $current ? chat_student_send_block($current, $me) : null,
             'FreeLeft' => $current && ($current->LockKind ?? '') === 'student' ? max(0, CHAT_FREE_STUDENT_MSGS - $this->db->CountChatMessagesBy($current, $me)) : null,
@@ -250,6 +269,7 @@ class ChatController extends Controller
         if ($this->db->CountRecentChatMessages($me, 60) >= 30) json_response(['success' => false, 'message' => 'খুব দ্রুত মেসেজ পাঠাচ্ছেন — একটু পর আবার চেষ্টা করুন।']);
 
         $id = $this->db->AddChatMessage($t, $me, $body);
+        $this->pushMsg($t, $me, $body);
         // অন্যজনকে নোটিফিকেশন — শুধু প্রথম না-পড়া মেসেজে (প্রতিটা মেসেজে নয়)
         $myName = (string)(session_get('UserFullName') ?? session_get('UserName') ?? 'User');
         if ($t->Kind === 'grp') {
@@ -272,7 +292,7 @@ class ChatController extends Controller
         if (!$t) json_response(['success' => false, 'closed' => true, 'message' => 'এই চ্যাটটি বন্ধ হয়ে গেছে।']);
         if ($t->TeacherId !== $me) json_response(['success' => false, 'message' => 'শুধু টিচার ক্লাস সেট করতে পারবেন।']);
         // Zoom / Google Meet আর না — সাইটের নিজের লাইভ ক্লাস (BigBlueButton), শুধু Premium টিচার প্যাকেজে
-        if (!chat_live_allowed($t, $me)) json_response(['success' => false, 'premium' => true, 'courseUrl' => '/Package?for=teacher', 'message' => 'লাইভ ক্লাস নিতে Premium প্যাকেজ লাগবে (১ মাস ৳200 / ৩ মাস ৳500) — বাকি সব সুবিধার সাথে চ্যাট থেকে লাইভ ক্লাস।']);
+        if (!chat_live_allowed($t, $me)) json_response(['success' => false, 'needReq' => true, 'message' => 'লাইভ ক্লাস নিতে আগে অ্যাডমিনের কাছে রিকোয়েস্ট পাঠান — কেন লাইভ ক্লাস নিচ্ছেন আর কত ঘণ্টা লাগবে লিখুন। অ্যাডমিন ফি পাঠালে EPS এ দিলেই চালু হবে।']);
         if (!bbb_ready()) json_response(['success' => false, 'message' => 'লাইভ ক্লাসের সার্ভার এখনো চালু হয়নি — অ্যাডমিনকে জানান।']);
         $title = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)input_str('title', ''))), 0, 150);
         if ($title !== '' && ($why = chat_contact_block($title)) !== null) json_response(['success' => false, 'message' => chat_block_message($why)]);
@@ -285,18 +305,40 @@ class ChatController extends Controller
         if ($dt->getTimestamp() > time() + 180 * 86400) json_response(['success' => false, 'message' => '৬ মাসের বেশি পরের ক্লাস সেট করা যাবে না।']);
         $dur = input_int('duration', 60);
         if (!in_array($dur, [30, 45, 60, 90, 120], true)) $dur = 60;
+        // প্যাকেজ / ফ্রি জোড়া ছাড়া — অনুমতির বাকি মিনিট থেকে কাটা যাবে
+        $useMin = !teacher_live_enabled($me) && !chat_thread_free($t);
+        if ($useMin && ($left = $this->db->LiveMinutesLeft($me)) < $dur) json_response(['success' => false, 'needReq' => $left <= 0, 'message' => 'আপনার লাইভ ক্লাসের অনুমতিতে আর ' . bn_num($left) . ' মিনিট বাকি — এর মধ্যে ক্লাসের সময় দিন, অথবা আরও সময়ের জন্য নতুন রিকোয়েস্ট পাঠান।']);
         if ($title === '') $title = $t->Topic !== '' ? $t->Topic . ' ক্লাস' : 'অনলাইন ক্লাস';
         if ($this->db->CountRecentChatMessages($me, 60) >= 30) json_response(['success' => false, 'message' => 'একটু পর আবার চেষ্টা করুন।']);
 
         $cid = $this->db->CreateChatClass($t, $me, $title, $link, $platform, $dt->format('Y-m-d H:i:s'), $dur);
+        if ($useMin) { $used = $this->db->UseLiveMinutes($me, $dur); if ($used) $this->db->SetChatClassLiveUse($cid, $used); }
         $link = '/Live/Chat/' . $cid;
         $this->db->exec('UPDATE `ChatClasses` SET `Link` = :l WHERE `Id` = :i', ['l' => $link, 'i' => $cid]);
         $when = $dt->format('d M Y, h:i A');
         $this->db->AddChatMessage($t, $me, "📅 লাইভ ক্লাস: $title — $when ($platform)\n" . site_public_url() . $link, $cid);
+        $this->pushMsg($t, $me, "📅 লাইভ ক্লাস: $title — $when");
         $myName = (string)(session_get('UserFullName') ?? session_get('UserName') ?? 'Teacher');
         foreach ($this->recipients($t, $me) as $uid) $this->db->CreateNotification($uid, 'নতুন অনলাইন ক্লাস 📅', "$myName $when এ \"$title\" ক্লাস সেট করেছেন ($platform)" . ($t->Kind === 'grp' ? " — গ্রুপ: {$t->OtherName}" : '') . '।', 'success', '/Chat?c=' . $t->Key, 'fa-video');
         $msgs = $this->db->GetChatMessages($t, max(0, input_int('after', 0)), 0, 50);
         json_response(['success' => true, 'messages' => $this->pack($msgs, $me, $t), 'classes' => $this->packClasses($t, $me)]);
+    }
+
+    /** POST /Chat/LiveRequest (reason, hours) — টিচার অ্যাডমিনের কাছে চ্যাট থেকে লাইভ ক্লাসের অনুমতি চায় */
+    public function LiveRequest_POST(): void
+    {
+        $me = $this->me(true);
+        if (current_role() !== 'Teacher') json_response(['success' => false, 'message' => 'শুধু টিচাররা লাইভ ক্লাসের রিকোয়েস্ট পাঠাতে পারেন।']);
+        if ($open = $this->db->GetOpenLiveReq($me)) json_response(['success' => false, 'message' => $open->Status === 'FeeSent' ? 'অ্যাডমিন ফি পাঠিয়েছেন — আগে সেটা পেমেন্ট করুন।' : 'আপনার একটা রিকোয়েস্ট অ্যাডমিন দেখছেন — উত্তরের অপেক্ষা করুন।']);
+        $reason = trim(preg_replace("/\n{3,}/", "\n\n", str_replace(["\r\n", "\r"], "\n", strip_tags((string)input_str('reason', '')))));
+        if (mb_strlen($reason) < 10) json_response(['success' => false, 'field' => 'reason', 'message' => 'কেন লাইভ ক্লাস নিচ্ছেন — একটু বিস্তারিত লিখুন (অন্তত ১০ অক্ষর)।']);
+        if (mb_strlen($reason) > 1500) json_response(['success' => false, 'field' => 'reason', 'message' => '১৫০০ অক্ষরের মধ্যে লিখুন।']);
+        $hours = (int)input_int('hours', 0);
+        if ($hours < 1 || $hours > 200) json_response(['success' => false, 'field' => 'hours', 'message' => 'কত ঘণ্টা লাইভ ক্লাস নেবেন — ১ থেকে ২০০ এর মধ্যে দিন।']);
+        $this->db->CreateLiveReq($me, mb_substr($reason, 0, 1500), $hours);
+        $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
+        foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '📡 লাইভ ক্লাসের রিকোয়েস্ট', "$who চ্যাট থেকে " . bn_num($hours) . ' ঘণ্টা লাইভ ক্লাস নিতে চান — দেখে প্লাটফর্ম ফি পাঠান।', 'info', '/Admin/LiveAccess', 'fa-video'); } catch (Throwable $e) { } }
+        json_response(['success' => true, 'message' => 'রিকোয়েস্ট অ্যাডমিনের কাছে পাঠানো হয়েছে! অ্যাডমিন ফি পাঠালে নোটিফিকেশন পাবেন, তখন EPS এ পেমেন্ট করলেই লাইভ ক্লাস চালু।']);
     }
 
     /** POST /Chat/CancelClass (c, id) — টিচার ক্লাস বাতিল করে */
@@ -309,8 +351,11 @@ class ChatController extends Controller
         if (!$c || $t->TeacherId !== $me || $c->TeacherId !== $me || $c->Kind !== $t->Kind || $c->AppId !== $t->RefId) json_response(['success' => false, 'message' => 'ক্লাসটি পাওয়া যায়নি।']);
         if ($c->Status !== 'Cancelled') {
             $this->db->CancelChatClass($c->Id);
+            // শুরু হওয়ার আগে বাতিল — অনুমতির মিনিট ফেরত
+            if (strtotime((string)$c->StartsAt) > time()) { try { $this->db->RefundChatClassMinutes((int)$c->Id); } catch (Throwable $e) { } }
             $when = date('d M Y, h:i A', strtotime((string)$c->StartsAt));
             $this->db->AddChatMessage($t, $me, "❌ ক্লাস বাতিল: {$c->Title} — $when");
+            $this->pushMsg($t, $me, "❌ ক্লাস বাতিল: {$c->Title} — $when");
             foreach ($this->recipients($t, $me) as $uid) $this->db->CreateNotification($uid, 'ক্লাস বাতিল', "$when এর \"{$c->Title}\" ক্লাসটি বাতিল করা হয়েছে।", 'warning', '/Chat?c=' . $t->Key, 'fa-calendar-xmark');
         }
         $msgs = $this->db->GetChatMessages($t, max(0, input_int('after', 0)), 0, 50);

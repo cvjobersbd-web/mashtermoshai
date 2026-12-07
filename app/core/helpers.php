@@ -1988,7 +1988,7 @@ function admin_action_rule(string $action): string
             'notices' => ['ManageNotices', 'AddNotice', 'EditNotice', 'DeleteNotice', 'UploadNoticeImage'],
             'edufeed' => ['EduFeed', 'EduFeedStatus', 'ProfilePosts', 'DeleteProfilePost'],
             'reviews' => ['Reviews', 'UpdateReviewStatus', 'DeleteReview'],
-            'payments' => ['Payments', 'PaymentActivity', 'Refunds', 'DecideRefund', 'DeletePayments', 'TeacherPayments', 'StudentPayments', 'CoursePayments', 'ApprovePayment', 'RejectPayment', 'DeletePayment', 'Subscriptions', 'SubscriptionsCsv', 'SaveSubAlertDays', 'Referrals', 'NoBonusReferralsExcel', 'SocialReferralsExcel', 'RefLinkCheck', 'RefKindReport', 'ReferralUser', 'RefUserSearch', 'SetRefNoBonus', 'SaveReferralSettings', 'Withdrawals', 'Courses', 'LiveClasses', 'LivePayments', 'ToggleCourse', 'CourseView', 'BlockCourse', 'AddCoursePayout', 'SaveCourseSettings', 'SavePublishFee', 'ProcessWithdrawal', 'SetReferralStatus',
+            'payments' => ['Payments', 'PaymentActivity', 'Refunds', 'DecideRefund', 'DeletePayments', 'TeacherPayments', 'StudentPayments', 'CoursePayments', 'ApprovePayment', 'RejectPayment', 'DeletePayment', 'Subscriptions', 'SubscriptionsCsv', 'SaveSubAlertDays', 'Referrals', 'NoBonusReferralsExcel', 'SocialReferralsExcel', 'RefLinkCheck', 'RefKindReport', 'ReferralUser', 'RefUserSearch', 'SetRefNoBonus', 'SaveReferralSettings', 'Withdrawals', 'Courses', 'LiveClasses', 'LiveApps', 'LiveAppFee', 'LiveAppDecide', 'LiveAccess', 'LiveAccessFee', 'LiveAccessReject', 'LivePayments', 'ToggleCourse', 'CourseView', 'BlockCourse', 'AddCoursePayout', 'SaveCourseSettings', 'SavePublishFee', 'ProcessWithdrawal', 'SetReferralStatus',
                 'References', 'SaveReferenceOptions', 'Partners', 'Partner', 'SavePartner', 'TogglePartner', 'DeletePartner', 'PartnerCsv', 'ResetPartnerToken'],
             'categories' => ['Categories', 'EditCategory', 'SaveCategory', 'DeleteCategory', 'ToggleCategory', 'ReorderCategories', 'SaveCategoryGroup',
                 'DeleteCategoryGroup', 'ReorderCategoryGroups', 'UploadCategoryImage', 'CategoryDefaultText'],
@@ -2811,3 +2811,14 @@ function user_role_badge(int $userId, ?string $role = null): string
     return '<span class="role-badge rb-' . $r['key'] . ($r['pending'] ? ' rb-pend' : '') . '"><i class="fas ' . $ic . '"></i> ' . e($r['label']) . '</span>';
 }
 
+/** প্রোমো ভিডিওর লিংক → পেজে চালানোর লিংক: [src, চওড়া কিনা] — YouTube / Facebook; অন্য কিছু হলে null */
+function promo_embed_url(string $u): ?array
+{
+    $u = trim($u);
+    if (preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/))([\w-]{11})~', $u, $m))
+        return ['https://www.youtube.com/embed/' . $m[1] . '?rel=0', !str_contains($u, '/shorts/')];
+    $h = strtolower((string)parse_url($u, PHP_URL_HOST));
+    if (preg_match('~(^|\.)(facebook\.com|fb\.watch)$~', $h))
+        return ['https://www.facebook.com/plugins/video.php?href=' . rawurlencode($u) . '&show_text=false', !preg_match('~/(reel|share/r)/~', $u)];
+    return null;
+}

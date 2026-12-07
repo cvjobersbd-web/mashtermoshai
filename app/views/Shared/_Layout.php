@@ -2352,5 +2352,6 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
         box.classList.add('ink-ready');
     })();
 </script>
+<?php partial('Shared/_Push'); ?>
 </body>
 </html>

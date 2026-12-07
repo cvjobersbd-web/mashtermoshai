@@ -198,7 +198,7 @@ class TeacherController extends Controller
                     if ($model->CvLink !== '') $this->db->exec('UPDATE `Users` SET `CvLink` = :v WHERE `Id` = :u', ['v' => mb_substr($model->CvLink, 0, 300), 'u' => $userId]);
                 } catch (Throwable $e) { }
                 $who = (string)($user->FullName ?? '') ?: (string)session_get('UserName');
-                foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ টিচার আবেদন আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Become a Tutor ফর্ম এডিট করেছেন।", '/Admin/TeacherRequests'); } catch (Throwable $e) { } }
+                foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ টিচার আবেদন আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Become a Tutor ফর্ম এডিট করেছেন।", 'info', '/Admin/Kyc?k=teacher', 'fa-pen-to-square'); } catch (Throwable $e) { } }
                 KycController::clearFormDraft($this->db, $userId, 'teacher', $kyc ? array_filter([$kyc[1], $kyc[2], $kyc[0]['nidFront'] ?? '', $kyc[0]['nidBack'] ?? '']) : []);
                 tempdata_set('Success', 'ফর্ম আপডেট হয়েছে! অ্যাডমিন নতুন তথ্য দেখে Approve করবেন।');
                 redirect('/Profile/Show?tab=profile#ab-tutor');

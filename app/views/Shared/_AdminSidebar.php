@@ -320,7 +320,7 @@ try {
         'UserOverview' => 'User Overview', 'StudentOverview' => 'Student Overview', 'TuitionPosts' => 'Tuition Posts', 'AddTuitionPost' => 'Add Tuition Post',
         'EditTuitionPost' => 'Edit Tuition Post', 'TuitionApplications' => 'Tuition Applications', 'TutorRequests' => 'Tutor Requests',
         'ManageNotices' => 'News & Announcements', 'AddNotice' => 'Add Notice', 'EditNotice' => 'Edit Notice', 'Settings' => 'Settings',
-        'Reviews' => 'Reviews', 'Packages' => 'Packages', 'Coupons' => 'Coupons', 'CouponUsers' => 'Coupons', 'Payments' => 'Payments', 'PaymentMethods' => 'Payment Methods', 'Referrals' => 'Referrals', 'ReferralUser' => 'Referrals', 'Withdrawals' => 'Withdraw', 'Refunds' => 'Refund Requests', 'Courses' => 'Courses', 'CourseView' => 'Course Details', 'LiveSettings' => 'Live Class Server', 'DeleteUsers' => 'Delete User', 'References' => 'Reference / Agency', 'Partners' => 'Agency Link & Code', 'Partner' => 'Agency Link & Code', 'MetaPixel' => 'Meta Pixel', 'Games' => 'Games', 'Subscriptions' => 'Subscriptions', 'Devices' => 'Devices', 'ChatFree' => 'ফ্রি চ্যাট ও ক্লাস',
+        'Reviews' => 'Reviews', 'Packages' => 'Packages', 'Coupons' => 'Coupons', 'CouponUsers' => 'Coupons', 'Payments' => 'Payments', 'PaymentMethods' => 'Payment Methods', 'Referrals' => 'Referrals', 'ReferralUser' => 'Referrals', 'Withdrawals' => 'Withdraw', 'Refunds' => 'Refund Requests', 'Courses' => 'Courses', 'CourseView' => 'Course Details', 'LiveSettings' => 'Live Class Server', 'LiveAccess' => 'চ্যাট লাইভ রিকোয়েস্ট', 'DeleteUsers' => 'Delete User', 'References' => 'Reference / Agency', 'Partners' => 'Agency Link & Code', 'Partner' => 'Agency Link & Code', 'MetaPixel' => 'Meta Pixel', 'Games' => 'Games', 'Subscriptions' => 'Subscriptions', 'Devices' => 'Devices', 'ChatFree' => 'ফ্রি চ্যাট ও ক্লাস',
         'Categories' => 'Categories', 'EditCategory' => 'Edit Category', 'EduFeed' => 'Educational Feed', 'ProfilePosts' => 'Profile Posts', 'PublicPosts' => 'পড়াতে চাই ও সার্কুলার পোস্ট', 'PackageDetails' => 'Package Details', 'UserRoles' => 'User Role', 'Settings' => 'Settings', 'Admins' => 'Admins', 'ActivityLog' => 'Activity Log',
     ];
     $adminPageTitle = $adminPages[$currentAction] ?? 'Admin';
@@ -552,6 +552,20 @@ try {
         <li>
             <a href="/Admin/Courses" class="<?= in_array($currentAction, ['Courses', 'CourseView'], true) ? 'active' : '' ?>">
                 <i class="fas fa-book-open-reader"></i> Courses
+            </a>
+        </li>
+        <?php $liveAppN = 0; try { $lc = db()->CountLiveApps(); $liveAppN = (int)$lc['Pending'] + (int)$lc['Paid']; } catch (Throwable $e) { } ?>
+        <li>
+            <a href="/Admin/LiveApps" class="<?= $currentAction === 'LiveApps' ? 'active' : '' ?>">
+                <i class="fas fa-satellite-dish"></i> Live Class আবেদন
+                <?php if ($liveAppN > 0): ?><span class="badge-sidebar warning"><?= $liveAppN ?></span><?php endif; ?>
+            </a>
+        </li>
+        <?php $liveReqN = 0; try { $lq = db()->CountLiveReqs(); $liveReqN = (int)$lq['Pending']; } catch (Throwable $e) { } ?>
+        <li>
+            <a href="/Admin/LiveAccess" class="<?= $currentAction === 'LiveAccess' ? 'active' : '' ?>">
+                <i class="fas fa-video"></i> চ্যাট লাইভ রিকোয়েস্ট
+                <?php if ($liveReqN > 0): ?><span class="badge-sidebar warning"><?= $liveReqN ?></span><?php endif; ?>
             </a>
         </li>
         <li>

@@ -13,6 +13,12 @@ $nLive = count(array_filter($lessons, fn($l) => $l->Kind === 'live'));
 $nQuiz = count(array_filter($tasks, fn($t) => $t->Kind === 'quiz'));
 $nAsg = count($tasks) - $nQuiz;
 $me = current_user_id();
+// টিচারের আবেদন থেকে আসা লাইভ ক্লাস — সময়, সিট, প্রোমো ভিডিও
+$isApp = $c->AppStatus !== '';
+$appL = $isApp ? db()->GetLiveAppLesson((int)$c->Id) : null;
+$seatsLeft = $isApp && $c->MaxStudents > 0 ? max(0, $c->MaxStudents - db()->CountSeatsTaken((int)$c->Id)) : null;
+$appEnded = $appL && $appL->StartsAt && strtotime((string)$appL->StartsAt) + 60 * (int)$appL->DurationMin < time();
+$promoEmbed = $isApp && $c->PromoUrl !== '' ? promo_embed_url($c->PromoUrl) : null;
 ?>
 <?php partial('Course/_Styles'); ?>
 <style>
@@ -74,11 +80,26 @@ $me = current_user_id();
                         <div class="cx-pill warn" style="white-space:normal;padding:10px 12px;font-size:13px;"><i class="fas fa-hourglass-half"></i> আপনার পেমেন্ট যাচাই হচ্ছে — Approve হলেই কোর্স খুলে যাবে।</div>
                     <?php elseif (!$me): ?>
                         <a class="cx-btn pri lg" href="/Account/Login?returnUrl=<?= rawurlencode('/Course/Details/' . (int)$c->Id) ?>"><i class="fas fa-right-to-bracket"></i> লগইন করে কিনুন</a>
+                    <?php elseif ($isApp && $appEnded): ?>
+                        <div class="cx-pill" style="white-space:normal;padding:10px 12px;font-size:13px;background:#F1F5F9;color:#475569;"><i class="fas fa-clock"></i> এই লাইভ ক্লাসের সময় শেষ হয়ে গেছে।</div>
+                    <?php elseif ($isApp && $seatsLeft === 0): ?>
+                        <div class="cx-pill" style="white-space:normal;padding:10px 12px;font-size:13px;background:#FEE2E2;color:#991B1B;"><i class="fas fa-user-lock"></i> সব সিট পূর্ণ হয়ে গেছে।</div>
+                    <?php elseif ($isApp && (int)$c->Price > 0): ?>
+                        <a class="cx-btn live lg" href="/Payment/Checkout?course=<?= (int)$c->Id ?>"><i class="fas fa-tower-broadcast"></i> লাইভ ক্লাসে ভর্তি হোন</a>
                     <?php elseif ((int)$c->Price <= 0): ?>
                         <button type="button" class="cx-btn ok lg" id="cdEnroll"><i class="fas fa-user-plus"></i> ফ্রি তে ভর্তি হোন</button>
                     <?php else: ?>
                         <a class="cx-btn pri lg" href="/Payment/Checkout?course=<?= (int)$c->Id ?>"><i class="fas fa-cart-shopping"></i> কোর্সটি কিনুন</a>
                     <?php endif; ?>
+                    <?php if ($isApp): ?>
+                    <ul>
+                        <?php if ($appL && $appL->StartsAt): ?><li><i class="far fa-calendar"></i> <b><?= e(fmt_date($appL->StartsAt, 'd M Y, h:i A')) ?></b></li><?php endif; ?>
+                        <li><i class="far fa-clock"></i> <?= e(bn_num((int)($appL->DurationMin ?? 0))) ?> মিনিটের সরাসরি লাইভ ক্লাস</li>
+                        <?php if ($seatsLeft !== null): ?><li><i class="fas fa-users"></i> মোট <?= e(bn_num($c->MaxStudents)) ?> সিট — <b style="color:<?= $seatsLeft <= 3 ? '#DC2626' : '#15803D' ?>;"><?= e(bn_num($seatsLeft)) ?>টা বাকি</b></li><?php endif; ?>
+                        <li><i class="fas fa-desktop"></i> সাইট থেকেই Join — আলাদা অ্যাপ লাগে না</li>
+                        <li><i class="fas fa-chalkboard-user"></i> শিক্ষক: <?= e($tn) ?></li>
+                    </ul>
+                    <?php else: ?>
                     <ul>
                         <li><i class="fas fa-circle-play"></i> <?= count($lessons) - $nLive ?>টা রেকর্ড করা ক্লাস</li>
                         <?php if ($nLive): ?><li><i class="fas fa-tower-broadcast"></i> <?= $nLive ?>টা সরাসরি লাইভ ক্লাস</li><?php endif; ?>
@@ -87,6 +108,7 @@ $me = current_user_id();
                         <li><i class="fas fa-infinity"></i> আজীবন অ্যাক্সেস</li>
                         <li><i class="fas fa-award"></i> কোর্স শেষে সার্টিফিকেট</li>
                     </ul>
+                    <?php endif; ?>
                 </div>
             </aside>
         </div>
@@ -96,6 +118,16 @@ $me = current_user_id();
     <div class="cx-wrap">
         <div class="cd-g">
             <div>
+                <?php if ($promoEmbed): ?>
+                <div class="cx-card"><h3><i class="fas fa-circle-play" style="color:#DC2626;"></i> প্রোমো ভিডিও</h3>
+                    <div style="position:relative;aspect-ratio:<?= $promoEmbed[1] ? '16 / 9' : '9 / 12' ?>;max-width:<?= $promoEmbed[1] ? '100%' : '420px' ?>;border-radius:14px;overflow:hidden;background:#000;">
+                        <iframe src="<?= e($promoEmbed[0]) ?>" style="position:absolute;inset:0;width:100%;height:100%;border:0;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen title="প্রোমো ভিডিও"></iframe>
+                    </div>
+                    <a href="<?= e($c->PromoUrl) ?>" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;">ভিডিও না চললে এখানে দেখুন ↗</a>
+                </div>
+                <?php elseif ($isApp && $c->PromoUrl !== ''): ?>
+                <div class="cx-card"><h3><i class="fas fa-circle-play" style="color:#DC2626;"></i> প্রোমো ভিডিও</h3><a class="cx-btn live" href="<?= e($c->PromoUrl) ?>" target="_blank" rel="noopener"><i class="fas fa-play"></i> ভিডিও দেখুন ↗</a></div>
+                <?php endif; ?>
                 <?php if ($c->IncludesList): ?>
                 <div class="cx-card"><h3><i class="fas fa-list-check"></i> এই কোর্সে যা থাকছে</h3>
                     <ul class="cd-inc"><?php foreach ($c->IncludesList as $i): ?><li><i class="fas fa-check"></i><span><?= e($i) ?></span></li><?php endforeach; ?></ul></div>

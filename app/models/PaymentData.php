@@ -368,8 +368,18 @@ trait PaymentData
             $n = $this->exec("UPDATE `PaymentRequests` SET `Status` = 'Approved', `AdminNote` = :n, `ReviewedBy` = :a, `ReviewedAt` = :t WHERE `Id` = :i AND `Status` = 'Pending'",
                 ['n' => $note !== '' ? $note : null, 'a' => $adminId, 't' => now(), 'i' => $id]);
             if (!$n) { $this->pdo->rollBack(); return null; }
+            // চ্যাট থেকে লাইভ ক্লাসের অনুমতির ফি — Subscription না, অনুমতি চালু
+            if ($p->Audience === 'LiveAccess' && !empty($p->LiveReqId) && method_exists($this, 'ActivateLiveReq')) {
+                $this->ActivateLiveReq((int)$p->LiveReqId, $id);
+                $this->pdo->commit();
+                return $this->GetPaymentRequest($id);
+            }
             // টিচারের কোর্স / লাইভ ক্লাস প্রকাশ ফি — Accept হলে প্রকাশ হয়ে যায় (ভর্তি / ভাগ নেই, পুরো টাকা অ্যাডমিনের)
             if ($p->Audience === 'Publish' && !empty($p->CourseId)) {
+                // লাইভ ক্লাসের আবেদনের প্লাটফর্ম ফি — শুধু "পরিশোধ" হয়, প্রকাশ হয় অ্যাডমিন Approve করলে
+                $isApp = trim((string)$this->scalar('SELECT COALESCE(`AppStatus`, \'\') FROM `Courses` WHERE `Id` = :i', ['i' => (int)$p->CourseId])) !== '';
+                if ($isApp) $this->exec("UPDATE `Courses` SET `PublishPaid` = 1, `AppStatus` = 'Paid', `UpdatedAt` = :u WHERE `Id` = :i AND `AppStatus` = 'FeeSent'", ['u' => now(), 'i' => (int)$p->CourseId]);
+                else
                 $this->exec("UPDATE `Courses` SET `PublishPaid` = 1, `Status` = 'published', `UpdatedAt` = :u WHERE `Id` = :i", ['u' => now(), 'i' => (int)$p->CourseId]);
                 $this->pdo->commit();
                 if ((int)($p->RefDiscount ?? 0) > 0 && method_exists($this, 'SettleReferralDiscount')) $this->SettleReferralDiscount($id, true);

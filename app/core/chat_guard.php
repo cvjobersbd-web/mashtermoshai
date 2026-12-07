@@ -129,6 +129,8 @@ function chat_thread_free(Obj $t): bool
 function chat_live_allowed(Obj $t, int $me): bool
 {
     if (teacher_live_enabled($me)) return true;
+    // অ্যাডমিনের কাছ থেকে নেওয়া লাইভ ক্লাসের অনুমতি (ফি দেওয়া, ঘণ্টা বাকি আছে)
+    if ((int)$t->TeacherId === $me && db()->LiveMinutesLeft($me) > 0) return true;
     return (int)$t->TeacherId === $me && chat_thread_free($t);
 }
 

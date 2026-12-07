@@ -123,7 +123,7 @@ class KycController extends Controller
             foreach ([$old->FileFront, $old->FileBack] as $n) if ($n && !in_array($n, [$front, $back], true)) kyc_delete_file($n);
             self::clearFormDraft($this->db, $me, 'student', [$front, $back]);
             $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
-            foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ Student Verification আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Student Verification ফর্ম এডিট করেছেন।", '/Admin/Kyc'); } catch (Throwable $e) { } }
+            foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ Student Verification আপডেট', "$who যাচাই বাকি থাকা অবস্থায় Student Verification ফর্ম এডিট করেছেন।", 'info', '/Admin/Kyc?k=student', 'fa-pen-to-square'); } catch (Throwable $e) { } }
             json_response(['success' => true, 'id' => $old->Id, 'message' => 'ফর্ম আপডেট হয়েছে! অ্যাডমিন নতুন তথ্য দেখে Approve করবেন।', 'redirect' => '/Kyc/Student' . ($this->safeNext() !== '' ? '?next=' . rawurlencode($this->safeNext()) : '')]);
         }
         $id = $this->db->SaveKyc($me, 'student', $d, $front, $back);
@@ -150,7 +150,7 @@ class KycController extends Controller
         $isT = $kind === 'teacher';
         if (!$isT) self::clearFormDraft($this->db, $me, 'student', $files);
         $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
-        foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ ' . ($isT ? 'Teacher' : 'Student') . ' Verification এ পরিবর্তন', "$who Approve হওয়া " . ($isT ? 'Teacher' : 'Student') . ' Verification এর তথ্য বদলাতে চান — দেখে Approve / Reject করুন।', '/Admin/Kyc?k=' . $kind); } catch (Throwable $e) { } }
+        foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '✏️ ' . ($isT ? 'Teacher' : 'Student') . ' Verification এ পরিবর্তন', "$who Approve হওয়া " . ($isT ? 'Teacher' : 'Student') . ' Verification এর তথ্য বদলাতে চান — দেখে Approve / Reject করুন।', 'info', '/Admin/Kyc?k=' . $kind, 'fa-pen-to-square'); } catch (Throwable $e) { } }
         json_response(['success' => true, 'message' => 'পরিবর্তন অ্যাডমিনের কাছে পাঠানো হয়েছে! অ্যাডমিন দেখে Approve করলে নতুন তথ্য চালু হবে — ততক্ষণ আগের তথ্যই থাকবে।', 'redirect' => $isT ? '/Kyc/Teacher' : '/Kyc/Student']);
     }
 

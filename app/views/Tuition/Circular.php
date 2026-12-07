@@ -763,7 +763,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                     <!-- টিচাররা সার্কুলারে পোস্ট করতে পারেন না — শুধু Apply -->
                     <div class="tc-card" style="padding:16px 18px;display:flex;gap:12px;align-items:flex-start;background:#F0F9FF;border:1px solid #BAE6FD;">
                         <i class="fas fa-circle-info" style="color:#0369A1;font-size:20px;margin-top:2px;"></i>
-                        <div style="font-size:14.5px;color:#0C4A6E;line-height:1.6;">টিউশন সার্কুলারে শুধু শিক্ষার্থীরা “টিচার লাগবে” পোস্ট করেন — টিচাররা এখানে পোস্ট করতে পারবেন না। নিচের পোস্টগুলোতে <b>Apply</b> করুন, আর নিজের পড়ানোর কথা জানাতে <a href="/FindTutor" style="font-weight:700;color:#0369A1;">“পড়াতে চাই” পেইজে পোস্ট করুন</a>।</div>
+                        <div style="font-size:14.5px;color:#0C4A6E;line-height:1.6;">টিউশন সার্কুলারে শুধু শিক্ষার্থীরা “টিচার দরকার” পোস্ট করেন — টিচাররা এখানে পোস্ট করতে পারবেন না। নিচের পোস্টগুলোতে <b>Apply</b> করুন, আর নিজের পড়ানোর কথা জানাতে <a href="/FindTutor" style="font-weight:700;color:#0369A1;">“পড়াতে চাই” পেইজে পোস্ট করুন</a>।</div>
                     </div>
                 <?php else: ?>
                 <div class="tc-card tc-compose">
@@ -1062,7 +1062,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
             </div>
             <div class="tcm-err" id="tcmErr"></div>
             <div class="tcm-f"><label>শিরোনাম</label>
-                <div class="tcm-seg"><label><input type="radio" name="title" value="টিচার লাগবে" id="tcmTitle" /><span><i class="fas fa-chalkboard-user"></i> টিচার লাগবে</span></label></div></div>
+                <div class="tcm-seg"><label><input type="radio" name="title" value="টিচার দরকার" id="tcmTitle" /><span><i class="fas fa-chalkboard-user"></i> টিচার দরকার</span></label></div></div>
             <div class="tcm-f"><label for="tcmContent">Special Request <small>(কোনো বিশেষ অনুরোধ থাকলে)</small></label>
                 <textarea id="tcmContent" name="content" maxlength="3000" style="min-height:90px;" placeholder="যেমন: মহিলা শিক্ষক হলে ভালো, সন্ধ্যার পরে পড়াতে হবে, সপ্তাহে ৩ দিন..."></textarea></div>
             <div class="tcm-2">

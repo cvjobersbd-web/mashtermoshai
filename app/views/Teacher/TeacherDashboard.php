@@ -516,6 +516,11 @@ if ($activeSection === '') { $activeSection = 'overview'; }
                 </a>
             </li>
             <li>
+                <a href="/Course/LiveApply">
+                    <i class="fas fa-tower-broadcast" style="color:#EF4444;"></i> লাইভ ক্লাসের আবেদন
+                </a>
+            </li>
+            <li>
                 <a href="/Course/Manage">
                     <i class="fas fa-book-open-reader"></i> আমার কোর্স
                 </a>

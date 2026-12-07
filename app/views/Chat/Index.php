@@ -18,6 +18,9 @@ $studentBlock = $ViewBag->StudentBlock ?? null;            // [message, link, li
 $freeLeft = $ViewBag->FreeLeft ?? null;                    // প্যাকেজ ছাড়া আর কয়টা মেসেজ
 $card = $ViewBag->Card ?? null;
 $livePkg = !empty($ViewBag->LivePkg);
+$liveReq = $ViewBag->LiveReq ?? null;                      // অ্যাডমিনের কাছে চলমান লাইভ ক্লাসের রিকোয়েস্ট
+$liveMin = (int)($ViewBag->LiveMin ?? 0);                  // অনুমতিতে কত মিনিট বাকি
+$livePrem = !empty($ViewBag->LivePrem);
 $teacherPkg = !empty($ViewBag->TeacherPkg);
 $canFind = !empty($ViewBag->CanFind);
 $curSub = '';
@@ -118,6 +121,18 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-cc .ft .cx-btn { height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid #FECACA; background: #fff; color: #DC2626; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; }
     .ch-cc.cancelled .hd { background: #94A3B8; }
     .ch-cc.cancelled b { text-decoration: line-through; }
+    .pn-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: linear-gradient(135deg, #ECFEFF, #F0F9FF); border: 1px solid #A5F3FC; color: #0E4A62; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin: 10px 0; }
+    .pn-bar[hidden] { display: none; }
+    .pn-bar > i { color: #0891B2; font-size: 17px; animation: pnRing 2.4s ease-in-out infinite; }
+    .pn-bar .pn-tx { flex: 1 1 180px; min-width: 0; }
+    .pn-bar .pn-acts { display: flex; gap: 6px; margin-left: auto; }
+    .pn-bar button { height: 32px; padding: 0 12px; border-radius: 8px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; }
+    .pn-bar .pn-on { background: #00CFFF; color: #08224A; } .pn-bar .pn-on:disabled { opacity: .6; }
+    .pn-bar .pn-x { background: transparent; color: #64748B; }
+    .pn-bar.on { background: #F0FDF4; border-color: #BBF7D0; color: #166534; } .pn-bar.on > i { color: #16A34A; animation: none; }
+    .pn-bar.warn { background: #FFFBEB; border-color: #FDE68A; color: #92400E; } .pn-bar.warn > i { color: #D97706; animation: none; }
+    .ch-mh + .ch-next + .pn-bar, .pn-bar[data-pn="cur"] { margin: 8px 12px 0; }
+    @keyframes pnRing { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 85% { transform: rotate(-12deg); } 95% { transform: rotate(6deg); } }
     .ch-dlg { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.5); display: none; align-items: center; justify-content: center; padding: 16px; }
     .ch-dlg.open { display: flex; }
     .ch-dlg form { background: #fff; border-radius: 18px; width: min(460px, 100%); max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
@@ -127,6 +142,12 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     .ch-dlg label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
     .ch-dlg input, .ch-dlg select { width: 100%; height: 44px; border: 1px solid #DCE5EF; border-radius: 10px; padding: 0 12px; font-size: 14.5px; font-family: inherit; color: #0F172A; outline: none; background: #fff; }
     .ch-dlg input:focus, .ch-dlg select:focus { border-color: #00CFFF; box-shadow: 0 0 0 3px rgba(0,207,255,.15); }
+    .ch-dlg textarea { width: 100%; border: 1px solid #DCE5EF; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; font-family: inherit; color: #0F172A; outline: none; resize: vertical; min-height: 96px; box-sizing: border-box; }
+    .ch-dlg textarea:focus { border-color: #00CFFF; box-shadow: 0 0 0 3px rgba(0,207,255,.15); }
+    .ch-dlg .lr-box { border-radius: 10px; padding: 10px 12px; line-height: 1.6; } .ch-dlg .lr-box.f { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; } .ch-dlg .lr-box.p { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+    .ch-dlg .lr-left { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; border-radius: 10px; padding: 9px 12px; line-height: 1.6; }
+    .ch-dlg .lr-mine { background: #F8FAFC; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; color: #334155; white-space: pre-wrap; max-height: 140px; overflow: auto; } .ch-dlg .lr-mine small { display: block; color: #64748B; font-weight: 700; margin-bottom: 3px; }
+    .ch-dlg .acts a.ok { flex: 1; height: 44px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; font-weight: 800; background: #00CFFF; color: #08224A; }
     .ch-dlg .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .ch-dlg .hint { font-size: 12px; color: #64748B; margin-top: 5px; }
     .ch-dlg .err { color: #DC2626; font-size: 13px; font-weight: 600; margin-top: 12px; min-height: 1px; }
@@ -245,6 +266,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                 <div class="ch-lh">
                     <h1>Messages</h1>
                     <p><?= $isSuper ? 'যেকোনো টিচার বা শিক্ষার্থীকে খুঁজে চ্যাট খুলুন — তারপর উপরের <b>লাইভ ক্লাস</b> বাটন দিয়ে ক্লাস পাঠান। প্যাকেজ লাগবে না।' : ($role === 'Teacher' ? 'স্টুডেন্ট আপনার অ্যাপ্লিকেশন Accept করলে বা আপনার প্রোফাইল থেকে চ্যাট শুরু করলে এখানে চ্যাট খোলে।' : 'উপরের ঘরে নাম, ইউজারনেম, ইমেইল বা Teacher ID লিখে যেকোনো টিচারকে খুঁজে মেসেজ দিন।') ?></p>
+                    <div class="pn-bar" data-pn="list" hidden><i class="fas fa-bell"></i><span class="pn-tx">মোবাইলে মেসেজের নোটিফিকেশন পেতে চালু করুন — সাইট বন্ধ থাকলেও WhatsApp এর মতো জানতে পারবেন।</span><span class="pn-acts"><button type="button" class="pn-on" data-pn-on>চালু করুন</button><button type="button" class="pn-x" data-pn-x aria-label="পরে">পরে</button></span></div>
                     <div class="ch-srch"><i class="fas fa-search"></i><input type="search" id="chSearch" placeholder="<?= $canFind ? 'চ্যাট বা টিচার খুঁজুন — নাম, ইউজারনেম, ইমেইল, Teacher ID' : 'চ্যাট খুঁজুন...' ?>" autocomplete="off" aria-label="খুঁজুন" /></div>
                     <div class="ch-chips" id="chChips"><button type="button" class="on" data-f="all">সব</button><button type="button" data-f="unread">না-পড়া</button><button type="button" data-f="dir">সরাসরি</button><button type="button" data-f="grp">গ্রুপ</button></div>
                     <?php if ($canFind): ?><div class="tf-box" id="tfBox" hidden><div class="tf-h">টিচার খুঁজে পাওয়া গেছে</div><div id="tfRes"></div></div>
@@ -299,18 +321,19 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                             <?php if ($isGrp): ?><b id="grpTitle"><?= e($cur->OtherName) ?></b><?php elseif ($adminChat && !$isSuper): ?><b><?= e($cur->OtherName) ?></b><?php else: ?><a href="/Profile/Show/<?= (int)$cur->OtherId ?>"><?= e($cur->OtherName) ?></a><?php endif; ?>
                             <div><?= $isGrp ? 'গ্রুপ' : e($curSub !== '' ? $curSub : $cur->OtherRole) ?><?= $cur->Topic !== '' ? ' · ' . e($cur->Topic) : '' ?></div>
                         </div>
-                        <?php if (!empty($ViewBag->IsTeacher)): ?><button type="button" class="cls-btn" id="chClsBtn"<?= $livePkg ? '' : ' data-pkg="live"' ?> title="সাইট থেকেই লাইভ ক্লাস সেট করুন"><i class="fas fa-video"></i><span>লাইভ ক্লাস</span></button><?php endif; ?>
+                        <?php if (!empty($ViewBag->IsTeacher)): ?><button type="button" class="cls-btn" id="chClsBtn"<?= $livePkg ? '' : ' data-livereq="1"' ?> title="সাইট থেকেই লাইভ ক্লাস সেট করুন"><i class="fas fa-video"></i><span>লাইভ ক্লাস</span></button><?php endif; ?>
                         <?php if ($isGrp): ?><button type="button" class="mem-btn" id="grpMemBtn"><i class="fas fa-users"></i><span>সদস্য</span></button>
                         <?php elseif (!($adminChat && !$isSuper)): ?><a class="prof" href="/Profile/Show/<?= (int)$cur->OtherId ?>"><i class="fas fa-user"></i><span>প্রোফাইল</span></a><?php endif; ?>
                     </header>
                     <div class="ch-next" id="chNext" hidden></div>
+                    <div class="pn-bar" data-pn="cur" hidden><i class="fas fa-bell"></i><span class="pn-tx">মোবাইলে মেসেজের নোটিফিকেশন পেতে চালু করুন — সাইট বন্ধ থাকলেও WhatsApp এর মতো জানতে পারবেন।</span><span class="pn-acts"><button type="button" class="pn-on" data-pn-on>চালু করুন</button><button type="button" class="pn-x" data-pn-x aria-label="পরে">পরে</button></span></div>
                     <div class="ch-msgs" id="chMsgs" aria-live="polite">
                         <div class="ch-intro">
                             <?php if ($cur->Kind === 'grp'): ?><b><?= e($cur->OtherName) ?></b> গ্রুপ — <?= !empty($ViewBag->IsTeacher) ? 'এখানে মেসেজ দিলে গ্রুপের সব স্টুডেন্ট পাবে।' : 'টিচার এখানে ক্লাসের মেসেজ আর অনলাইন ক্লাসের লিংক দেবেন।' ?><br>
                             <?php elseif ($adminChat): ?><?= $isSuper ? '<b>' . e($cur->OtherName) . '</b> এর সাথে চ্যাট (Super Admin) — উপরের <b>লাইভ ক্লাস</b> বাটন দিয়ে প্যাকেজ ছাড়াই লাইভ ক্লাস পাঠাতে পারবেন।<br>' : '<b>মাষ্টার মশাই অ্যাডমিন</b> এর সাথে চ্যাট — অ্যাডমিন লাইভ ক্লাস পাঠালে এখানে <b>Join Class</b> বাটন আসবে।<br>' ?>
                             <?php elseif ($cur->Kind === 'dir'): ?><b><?= e($cur->OtherName) ?></b> এর সাথে সরাসরি চ্যাট — <?= $role === 'Teacher' ? 'শিক্ষার্থী আপনার প্রোফাইল থেকে চ্যাট শুরু করেছেন।' : 'টিউশনের বিষয়, সময় আর বেতন নিয়ে কথা বলুন।' ?><br>
                             <?php else: ?><b><?= e($cur->OtherName) ?></b> এর সাথে আপনার টিউশন ঠিক হয়েছে<?= $cur->Topic !== '' ? ' (' . e($cur->Topic) . ')' : '' ?>।<br><?php endif; ?>
-                            <?php if (!$adminChat): ?><?= !empty($ViewBag->IsTeacher) ? 'উপরের <b>লাইভ ক্লাস</b> বাটন দিয়ে সাইট থেকেই ক্লাস সেট করুন (Premium প্যাকেজ) — স্টুডেন্ট Join বাটন পাবে।' : 'টিচার লাইভ ক্লাস সেট করলে এখানে <b>Join Class</b> বাটন আসবে।' ?> কেউ খারাপ আচরণ করলে <a href="/Helpdesk">Helpdesk</a> এ জানান।<?php endif; ?>
+                            <?php if (!$adminChat): ?><?= !empty($ViewBag->IsTeacher) ? 'উপরের <b>লাইভ ক্লাস</b> বাটন দিয়ে সাইট থেকেই ক্লাস সেট করুন (প্রথমবার অ্যাডমিনের কাছে রিকোয়েস্ট পাঠাতে হয়) — স্টুডেন্ট Join বাটন পাবে।' : 'টিচার লাইভ ক্লাস সেট করলে এখানে <b>Join Class</b> বাটন আসবে।' ?> কেউ খারাপ আচরণ করলে <a href="/Helpdesk">Helpdesk</a> এ জানান।<?php endif; ?>
                         </div>
                     </div>
                     <div class="ch-closedbar" id="chClosedBar" hidden><i class="fas fa-lock"></i> এই চ্যাটটি বন্ধ হয়ে গেছে — অ্যাপ্লিকেশনটি আর Accepted নেই।</div>
@@ -333,10 +356,11 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                             <?php if (empty($ViewBag->LiveOk) && $isSuper): ?>
                                 <p class="sub" style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;"><i class="fas fa-tower-broadcast"></i> লাইভ ক্লাসের সার্ভার (BigBlueButton) এখনো চালু নেই — সার্ভার চালু হলে এখান থেকেই লাইভ ক্লাস চলবে।</p>
                             <?php elseif (empty($ViewBag->LiveOk)): ?>
-                                <p class="sub" style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;"><i class="fas fa-tower-broadcast"></i> এখানে ক্লাসের সময়সূচি রাখতে পারবেন। <b>লাইভ (অনলাইন) ক্লাস</b> নিতে <a href="/Package?for=teacher">Premium প্যাকেজ</a> লাগবে (১ মাস ৳200 / ৩ মাস ৳500) — নিলে এখান থেকেই এক ক্লিকে লাইভ ক্লাস শুরু করতে পারবেন।</p>
+                                <p class="sub" style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;"><i class="fas fa-tower-broadcast"></i> লাইভ ক্লাসের সার্ভার এখনো চালু হয়নি — এখন ক্লাসের সময়সূচি রাখতে পারবেন। সার্ভার চালু হলে এখান থেকেই লাইভ শুরু করা যাবে।</p>
                             <?php else: ?>
                                 <p class="sub">মাষ্টার মশাই এর নিজের লাইভ ক্লাস — আলাদা কোনো অ্যাপ লাগবে না। সময় হলে কার্ডের <b>লাইভ শুরু করুন</b> চাপুন, <?= e($cur->OtherName) ?> <b>Join Class</b> চেপে যোগ দেবে।</p>
                             <?php endif; ?>
+                            <?php if (!$livePrem && $liveMin > 0 && !$isSuper): ?><p class="sub lr-left"><i class="fas fa-clock"></i> আপনার লাইভ ক্লাসের সময় বাকি: <b><?= e(bn_num(intdiv($liveMin, 60))) ?> ঘণ্টা<?= $liveMin % 60 ? ' ' . e(bn_num($liveMin % 60)) . ' মিনিট' : '' ?></b> — ক্লাস সেট করলে সেই সময়টা কাটা যাবে, বাতিল করলে ফেরত। <a href="#" data-livereq="1">আরও সময় চান?</a></p><?php endif; ?>
                             <label for="clsTitle">বিষয় / শিরোনাম</label>
                             <input id="clsTitle" name="title" maxlength="150" placeholder="<?= e($cur->Topic !== '' ? $cur->Topic . ' ক্লাস' : 'যেমন: Math — Algebra') ?>" />
                             <div class="row2">
@@ -387,6 +411,31 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
         </div>
     </div>
 </div>
+
+<?php if ($role === 'Teacher'): ?>
+<div class="ch-dlg" id="lrDlg" role="dialog" aria-modal="true" aria-labelledby="lrDlgT">
+    <form id="lrForm" autocomplete="off" novalidate>
+        <h3 id="lrDlgT"><i class="fas fa-video"></i> লাইভ ক্লাসের রিকোয়েস্ট</h3>
+        <?php if ($liveReq && $liveReq->Status === 'FeeSent'): ?>
+            <p class="sub lr-box f"><i class="fas fa-receipt"></i> অ্যাডমিন আপনার <b><?= e(bn_num($liveReq->Hours)) ?> ঘণ্টা</b> লাইভ ক্লাসের রিকোয়েস্ট দেখে প্লাটফর্ম ফি পাঠিয়েছেন: <b><?= e(taka((int)$liveReq->Fee)) ?></b>। EPS এ পেমেন্ট করলেই সাথে সাথে চালু হবে।</p>
+            <div class="acts"><button type="button" class="no" data-close>পরে</button><a class="ok lr-pay" href="/Payment/Checkout?liveaccess=<?= (int)$liveReq->Id ?>"><i class="fas fa-credit-card"></i> <?= e(taka((int)$liveReq->Fee)) ?> পেমেন্ট করুন</a></div>
+        <?php elseif ($liveReq): ?>
+            <p class="sub lr-box p"><i class="fas fa-hourglass-half"></i> আপনার <b><?= e(bn_num($liveReq->Hours)) ?> ঘণ্টা</b> লাইভ ক্লাসের রিকোয়েস্ট অ্যাডমিন দেখছেন। অ্যাডমিন প্লাটফর্ম ফি পাঠালে নোটিফিকেশন পাবেন — তখন EPS এ পেমেন্ট করলেই লাইভ ক্লাস চালু।</p>
+            <div class="lr-mine"><small>আপনি লিখেছেন:</small><?= e($liveReq->Reason) ?></div>
+            <div class="acts"><button type="button" class="no" data-close>ঠিক আছে</button></div>
+        <?php else: ?>
+            <p class="sub">চ্যাট থেকে লাইভ ক্লাস নিতে অ্যাডমিনের অনুমতি লাগে। নিচে লিখুন কেন লাইভ ক্লাস নিচ্ছেন আর কত ঘণ্টা লাগবে — অ্যাডমিন দেখে <b>প্লাটফর্ম ফি</b> পাঠাবেন, আপনি EPS এ দিলেই চালু।</p>
+            <label for="lrReason">কেন লাইভ ক্লাস নিচ্ছেন? *</label>
+            <textarea id="lrReason" name="reason" rows="4" maxlength="1500" placeholder="যেমন: আমার ৫ জন স্টুডেন্টকে সপ্তাহে ৩ দিন অনলাইনে Math পড়াতে চাই, কারণ তারা দূরে থাকে..."></textarea>
+            <label for="lrHours">কত ঘণ্টা লাইভ ক্লাস নেবেন? *</label>
+            <input id="lrHours" name="hours" type="number" min="1" max="200" inputmode="numeric" placeholder="যেমন 10" />
+            <div class="hint">মোট কত ঘণ্টা — যেমন ১ ঘণ্টা করে ১০টা ক্লাস = ১০ ঘণ্টা</div>
+            <div class="err" id="lrErr"></div>
+            <div class="acts"><button type="button" class="no" data-close>বাতিল</button><button type="submit" class="ok" id="lrOk"><i class="fas fa-paper-plane"></i> রিকোয়েস্ট পাঠান</button></div>
+        <?php endif; ?>
+    </form>
+</div>
+<?php endif; ?>
 
 <?php if ($role === 'Teacher' && (!$livePkg || !$teacherPkg)): ?>
 <div class="ch-dlg" id="pkgDlg" role="dialog" aria-modal="true" aria-labelledby="pkgDlgT">
@@ -522,6 +571,36 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     if (tfRes) tfRes.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-tid]'); if (!b) return;
         document.getElementById('tfId').value = b.getAttribute('data-tid'); document.getElementById('tfForm').submit();
+    });
+    // লাইভ ক্লাসের অনুমতি নেই / আরও সময় চাই: অ্যাডমিনের কাছে রিকোয়েস্ট (কারণ + কত ঘণ্টা)
+    var lrDlg = document.getElementById('lrDlg');
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-livereq]'); if (!b || !lrDlg) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        document.querySelectorAll('.ch-dlg.open').forEach(function (d) { d.classList.remove('open'); });
+        lrDlg.classList.add('open'); var f = document.getElementById('lrReason'); if (f) f.focus();
+    }, true);
+    var lrForm = document.getElementById('lrForm');
+    if (lrForm && document.getElementById('lrOk')) lrForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var err = document.getElementById('lrErr'), ok = document.getElementById('lrOk');
+        var reason = lrForm.reason.value.trim(), hours = parseInt(lrForm.hours.value, 10);
+        if (reason.length < 10) { err.textContent = 'কেন লাইভ ক্লাস নিচ্ছেন — একটু বিস্তারিত লিখুন।'; lrForm.reason.focus(); return; }
+        if (!(hours >= 1 && hours <= 200)) { err.textContent = 'কত ঘণ্টা — ১ থেকে ২০০ এর মধ্যে দিন।'; lrForm.hours.focus(); return; }
+        ok.disabled = true; err.textContent = '';
+        try {
+            var fd = new FormData(); fd.append('reason', reason); fd.append('hours', hours);
+            fd.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            var r = await (await fetch('/Chat/LiveRequest', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
+            if (!r.success) { err.textContent = r.message || 'পাঠানো যায়নি।'; return; }
+            lrForm.innerHTML = '';
+            var box = document.createElement('div'); box.style.textAlign = 'center';
+            box.innerHTML = '<i class="fas fa-circle-check" style="font-size:42px;color:#16A34A;display:block;margin:6px 0 10px"></i>';
+            var p = document.createElement('p'); p.className = 'sub'; p.style.lineHeight = '1.6'; p.textContent = r.message; box.appendChild(p);
+            var c = document.createElement('div'); c.className = 'acts'; c.innerHTML = '<button type="button" class="no">ঠিক আছে</button>';
+            c.firstChild.addEventListener('click', function () { location.reload(); }); box.appendChild(c); lrForm.appendChild(box);
+        } catch (er) { err.textContent = 'নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন।'; }
+        finally { ok.disabled = false; }
     });
     // প্যাকেজ ছাড়া টিচার: লাইভ ক্লাস / গ্রুপ বাটন চাপলে "প্যাকেজ কিনুন"
     var pkgDlg = document.getElementById('pkgDlg');
@@ -808,7 +887,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
             ok.disabled = true; err.textContent = '';
             try {
                 var r = await post('/Chat/CreateClass', { title: cf.elements['title'].value.trim(), date: cf.date.value, time: cf.time.value, duration: cf.duration.value });
-                if (!r.success) { err.innerHTML = ''; err.textContent = r.message || 'সেট করা যায়নি।'; if (r.premium) { var a = document.createElement('a'); a.href = r.courseUrl || '/Package?for=teacher'; a.textContent = ' Premium প্যাকেজ নিন →'; err.appendChild(a); } if (r.closed) { closeDlg(); setClosed(); } return; }
+                if (!r.success) { err.innerHTML = ''; err.textContent = r.message || 'সেট করা যায়নি।'; if (r.needReq) { var a = document.createElement('a'); a.href = '#'; a.setAttribute('data-livereq', '1'); a.textContent = ' রিকোয়েস্ট পাঠান →'; err.appendChild(a); } if (r.closed) { closeDlg(); setClosed(); } return; }
                 setClasses(r.classes); append(r.messages); cf.reset(); closeDlg();
             } catch (er) { err.textContent = 'নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন।'; }
             finally { ok.disabled = false; }
@@ -824,4 +903,48 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
     if (ta && window.matchMedia('(hover: hover)').matches) ta.focus();
 })();
 </script>
+<script>
+// ===== মোবাইলে মেসেজের পুশ নোটিফিকেশন (WhatsApp এর মতো) =====
+(function () {
+    var bars = document.querySelectorAll('[data-pn]'); if (!bars.length) return;
+    var KEY = 'mm_pn_later';
+    function later() { try { return Date.now() < +(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+    function setBars(st, msg) {
+        bars.forEach(function (b) {
+            var tx = b.querySelector('.pn-tx'), on = b.querySelector('[data-pn-on]'), x = b.querySelector('[data-pn-x]');
+            b.classList.remove('on', 'warn'); on.hidden = false; x.hidden = false; on.disabled = false;
+            if (st === 'on') {
+                // চালু থাকলে শুধু চ্যাটের তালিকায় ছোট্ট লাইন — বন্ধ / টেস্ট
+                if (b.dataset.pn !== 'list') { b.hidden = true; return; }
+                b.classList.add('on'); tx.textContent = msg || 'এই ডিভাইসে মেসেজের নোটিফিকেশন চালু আছে।';
+                on.textContent = 'টেস্ট'; on.dataset.act = 'test'; x.textContent = 'বন্ধ করুন'; x.dataset.act = 'off'; b.hidden = false; return;
+            }
+            if (st === 'unsupported') { b.hidden = true; return; }
+            if (b.dataset.pn === 'cur' && later() && st === 'off') { b.hidden = true; return; }
+            x.textContent = 'পরে'; x.dataset.act = 'later'; on.dataset.act = 'on'; on.textContent = 'চালু করুন';
+            if (st === 'denied') { b.classList.add('warn'); tx.textContent = msg || 'নোটিফিকেশন Block করা আছে — ব্রাউজারের ঠিকানার পাশের 🔒 চিহ্ন → Notifications → Allow করে পেজটা আবার খুলুন।'; on.hidden = true; }
+            else if (st === 'ios') { b.classList.add('warn'); tx.textContent = 'iPhone এ নোটিফিকেশন পেতে: Safari এর Share বাটন → "Add to Home Screen" চাপুন, তারপর Home Screen থেকে সাইটটা খুলে এখানে চালু করুন।'; on.hidden = true; }
+            else tx.textContent = msg || 'মোবাইলে মেসেজের নোটিফিকেশন পেতে চালু করুন — সাইট বন্ধ থাকলেও WhatsApp এর মতো জানতে পারবেন।';
+            b.hidden = false;
+        });
+    }
+    function refresh(msg) { if (window.mmPush) mmPush.state().then(function (st) { setBars(st, msg); }); }
+    document.addEventListener('click', async function (e) {
+        var b = e.target.closest('[data-pn] button'); if (!b || !window.mmPush) return;
+        var act = b.dataset.act;
+        if (act === 'later') { try { localStorage.setItem(KEY, String(Date.now() + 3 * 86400000)); } catch (x) { } bars.forEach(function (x) { if (x.dataset.pn === 'cur') x.hidden = true; }); return; }
+        b.disabled = true;
+        var r;
+        if (act === 'on') r = await mmPush.enable();
+        else if (act === 'off') r = await mmPush.disable();
+        else if (act === 'test') r = await mmPush.test();
+        b.disabled = false;
+        if (r && r.denied) { setBars('denied'); return; }
+        if (act === 'test' || (r && !r.success)) { var st = await mmPush.state(); setBars(st, r && r.message); return; }
+        refresh(r && r.message);
+    });
+    if (window.mmPush) refresh(); else window.addEventListener('load', function () { refresh(); });
+})();
+</script>
+
 <?php section_end(); ?>

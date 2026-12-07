@@ -492,7 +492,7 @@ $ViewData['Title'] = 'Tuition Posts - Admin Panel';
             <div class="sp-card" id="sp-<?= (int)$sp->Id ?>">
                 <div class="sp-top">
                     <div>
-                        <h4><?= e(($sp->Title ?? '') !== '' ? $sp->Title : 'টিচার লাগবে') ?></h4>
+                        <h4><?= e(($sp->Title ?? '') !== '' ? $sp->Title : 'টিচার দরকার') ?></h4>
                         <div class="sp-meta"><i class="fas fa-user"></i> <a href="/Profile/Show/<?= (int)$sp->UserId ?>" target="_blank"><?= e($sp->FullName ?: ('#' . $sp->UserId)) ?></a>
                             <?= !is_blank($sp->UserName) ? ' · @' . e($sp->UserName) : '' ?> · <i class="far fa-clock"></i> <?= e(fmt_date($sp->CreatedAt, 'd M Y, h:i A')) ?></div>
                     </div>

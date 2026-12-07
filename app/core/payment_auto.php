@@ -12,8 +12,10 @@ function payment_auto_approve(int $id, string $note = 'EPS — পেমেন�
     $uid = (int)$p->UserId;
     $say = function (string $title, string $msg, string $link, string $icon = 'fa-circle-check') use ($db, $uid) { try { $db->CreateNotification($uid, $title, $msg, 'success', $link, $icon); } catch (Throwable $e) { } };
     try {
+        if ($p->Audience === 'LiveAccess') { live_access_paid($p); return $p; }
         if ($p->Audience === 'Publish') {
             $c = $db->GetCourse((int)$p->CourseId);
+            if ($c && $c->AppStatus !== '') { live_app_fee_paid($c, $p); return $p; }
             $kl = $c && $c->Kind === 'live' ? 'লাইভ ক্লাস' : 'কোর্স';
             $say($kl . ' প্রকাশ হয়েছে 🎉', 'প্রকাশ ফি পরিশোধ হয়েছে — “' . ($c->Title ?? '') . '” এখন সবাই দেখতে ও কিনতে পারবে।', '/Course/Build/' . (int)$p->CourseId, 'fa-rocket');
             return $p;
@@ -65,4 +67,22 @@ function payment_auto_approve_pending_eps(): int
     try { foreach (db()->all("SELECT `Id` FROM `PaymentRequests` WHERE `Status` = 'Pending' AND `MethodName` = 'EPS'") as $r) if (payment_auto_approve((int)$r->Id)) $n++; }
     catch (Throwable $e) { error_log('[auto approve pending eps] ' . $e->getMessage()); }
     return $n;
+}
+
+/** লাইভ ক্লাসের প্লাটফর্ম ফি পরিশোধ — টিচার আর অ্যাডমিনদের নোটিফিকেশন (EPS নিজে থেকে বা অ্যাডমিন Accept) */
+function live_app_fee_paid(Obj $c, Obj $p): void
+{
+    $db = db();
+    try { $db->CreateNotification((int)$c->TeacherId, 'প্লাটফর্ম ফি পরিশোধ হয়েছে ✅', '“' . $c->Title . '” লাইভ ক্লাসের ' . taka((int)$p->Amount) . ' প্লাটফর্ম ফি পাওয়া গেছে — অ্যাডমিন Approve করলেই ক্লাসটা কোর্স পেজে প্রকাশ হবে।', 'success', '/Course/LiveApply', 'fa-circle-check'); } catch (Throwable $e) { }
+    foreach ($db->GetAdmins() as $a) { try { $db->CreateNotification((int)$a->Id, '💰 লাইভ ক্লাসের প্লাটফর্ম ফি এসেছে', ($c->TeacherName ?: 'টিচার') . ' “' . $c->Title . '” এর ' . taka((int)$p->Amount) . ' প্লাটফর্ম ফি দিয়েছেন — দেখে Approve করুন।', 'info', '/Admin/LiveApps?s=Paid', 'fa-tower-broadcast'); } catch (Throwable $e) { } }
+}
+
+/** চ্যাট থেকে লাইভ ক্লাসের ফি পরিশোধ — অনুমতি চালু, টিচার আর অ্যাডমিনদের নোটিফিকেশন */
+function live_access_paid(Obj $p): void
+{
+    $db = db();
+    $r = !empty($p->LiveReqId) ? $db->GetLiveReq((int)$p->LiveReqId) : null;
+    $h = $r ? bn_num($r->Hours) : '';
+    try { $db->CreateNotification((int)$p->UserId, 'লাইভ ক্লাস চালু হয়েছে 🎉', 'প্লাটফর্ম ফি পরিশোধ হয়েছে — এখন চ্যাট থেকে ' . $h . ' ঘণ্টা লাইভ ক্লাস নিতে পারবেন। চ্যাটে "লাইভ ক্লাস" বাটন চাপুন।', 'success', '/Chat', 'fa-video'); } catch (Throwable $e) { }
+    foreach ($db->GetAdmins() as $a) { try { $db->CreateNotification((int)$a->Id, '💰 লাইভ ক্লাসের ফি এসেছে', ($p->FullName ?: 'টিচার') . ' ' . taka((int)$p->Amount) . ' দিয়েছেন — ' . $h . ' ঘণ্টা লাইভ ক্লাস চালু।', 'info', '/Admin/LiveAccess', 'fa-video'); } catch (Throwable $e) { } }
 }
