@@ -917,7 +917,12 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
                 // চালু থাকলে শুধু চ্যাটের তালিকায় ছোট্ট লাইন — বন্ধ / টেস্ট
                 if (b.dataset.pn !== 'list') { b.hidden = true; return; }
                 b.classList.add('on'); tx.textContent = msg || 'এই ডিভাইসে মেসেজের নোটিফিকেশন চালু আছে।';
-                on.textContent = 'টেস্ট'; on.dataset.act = 'test'; x.textContent = 'বন্ধ করুন'; x.dataset.act = 'off'; b.hidden = false; return;
+                on.textContent = 'টেস্ট'; on.dataset.act = 'test'; x.textContent = '🔕 মিউট'; x.dataset.act = 'off'; b.hidden = false; return;
+            }
+            if (st === 'muted') {
+                if (b.dataset.pn !== 'list') { b.hidden = true; return; }
+                b.classList.add('warn'); tx.textContent = msg || '🔕 মেসেজের নোটিফিকেশন মিউট করা আছে।';
+                on.textContent = 'আবার চালু করুন'; on.dataset.act = 'on'; x.hidden = true; b.hidden = false; return;
             }
             if (st === 'unsupported') { b.hidden = true; return; }
             if (b.dataset.pn === 'cur' && later() && st === 'off') { b.hidden = true; return; }
@@ -944,6 +949,7 @@ if ($cur && $cur->Kind !== 'grp') $curSub = $card && ($card['code'] ?? '') !== '
         refresh(r && r.message);
     });
     if (window.mmPush) refresh(); else window.addEventListener('load', function () { refresh(); });
+    document.addEventListener('mm-push-change', function () { refresh(); });
 })();
 </script>
 
