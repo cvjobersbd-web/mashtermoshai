@@ -2306,7 +2306,10 @@ class AdminController extends Controller
         $gsc = trim((string)input_str('gscVerify', ''));
         if (preg_match('/content=["\']([^"\']+)["\']/', $gsc, $m)) $gsc = $m[1];   // পুরো <meta ...> ট্যাগ পেস্ট করলেও কাজ করবে
         if ($gsc !== '' && !preg_match('/^[A-Za-z0-9_\-]{10,100}$/', $gsc)) json_response(['success' => false, 'message' => 'Search Console এর যাচাই কোড ঠিক নেই — HTML tag এর content="..." অংশটা দিন।']);
-        $save['ga_id'] = $ga; $save['gsc_verify'] = $gsc;
+        $gtm = strtoupper(preg_replace('/\s+/', '', (string)input_str('gtmId', '')));
+        if (preg_match('/GTM-[A-Z0-9]+/', $gtm, $m)) $gtm = $m[0];   // পুরো কোড পেস্ট করলেও ID টা নেওয়া
+        if ($gtm !== '' && !preg_match('/^GTM-[A-Z0-9]{4,12}$/', $gtm)) json_response(['success' => false, 'message' => 'Google Tag Manager এর ID ঠিক নেই — GTM- দিয়ে শুরু হয় (যেমন GTM-MVQW65SL)।']);
+        $save['ga_id'] = $ga; $save['gsc_verify'] = $gsc; $save['gtm_id'] = $gtm; $save['ga_in_gtm'] = input_bool('gaInGtm') ? '1' : '0';
         $this->db->SaveSiteContent($save);
         $c = px_settings(true);
         $n = count(array_filter(array_keys(PIXEL_EVENTS), fn($e) => ($c['px_ev_' . $e] ?? '1') !== '0'));

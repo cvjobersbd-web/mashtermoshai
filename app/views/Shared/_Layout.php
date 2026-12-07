@@ -47,7 +47,10 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     <meta name="description" content="<?= e($__desc) ?>" />
     <link rel="canonical" href="<?= e($__canonical) ?>" />
     <?php $__gs = google_seo_settings(); if ($__gs['gsc_verify'] !== ''): ?><meta name="google-site-verification" content="<?= e($__gs['gsc_verify']) ?>" /><?php endif; ?>
-    <?php if ($__gs['ga_id'] !== '' && !is_admin()): /* Google Analytics (GA4) — অ্যাডমিন ট্র্যাক হয় না */ ?>
+    <?php if ($__gs['gtm_id'] !== '' && !is_admin()): /* Google Tag Manager — অ্যাডমিন ট্র্যাক হয় না */ ?>
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',<?= js($__gs['gtm_id']) ?>);</script>
+    <?php endif; ?>
+    <?php if ($__gs['ga_direct'] && !is_admin()): /* Google Analytics (GA4) সরাসরি — GA4 GTM এর ভেতরে থাকলে এটা বন্ধ থাকে */ ?>
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($__gs['ga_id']) ?>"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', <?= js($__gs['ga_id']) ?>);</script>
     <?php endif; ?>
@@ -1184,6 +1187,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     <?php if ($__inApp): ?><style>.in-app #siteHeader, .in-app footer, .in-app .chat-fab, .in-app #bNav, .in-app #pageProgress { display: none !important; } body.in-app { padding-bottom: env(safe-area-inset-bottom) !important; } .in-app .exp-bar { bottom: 0 !important; } .in-app .ch-box { height: 100vh !important; height: 100dvh !important; }</style><?php endif; ?>
 </head>
 <body<?= $__inApp ? ' class="in-app"' : '' ?>>
+    <?php if ($__gs['gtm_id'] !== '' && !is_admin()): ?><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= e($__gs['gtm_id']) ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><?php endif; ?>
     <?php if (session_get('UserName') === null): ?><?= csrf_field() ?><?php endif; ?>
 
     <!-- Page transition loading bar -->

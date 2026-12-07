@@ -2077,8 +2077,13 @@ function google_seo_settings(): array
 {
     static $c = null;
     if ($c !== null) return $c;
-    try { $c = db()->GetSiteContent(['ga_id' => '', 'gsc_verify' => '']); } catch (Throwable $e) { $c = ['ga_id' => '', 'gsc_verify' => '']; }
+    // Google Tag Manager — মাষ্টার মশাইয়ের কন্টেইনার (অ্যাডমিন → Meta Pixel পেজ থেকে বদলানো / বন্ধ করা যায়)
+    $d = ['ga_id' => '', 'gsc_verify' => '', 'gtm_id' => 'GTM-MVQW65SL', 'ga_in_gtm' => '0'];
+    try { $c = db()->GetSiteContent($d); } catch (Throwable $e) { $c = $d; }
     $c['ga_id'] = preg_match('/^G-[A-Z0-9]{4,20}$/', (string)$c['ga_id']) ? (string)$c['ga_id'] : '';
+    $c['gtm_id'] = preg_match('/^GTM-[A-Z0-9]{4,12}$/', (string)$c['gtm_id']) ? (string)$c['gtm_id'] : '';
+    // GA4 ট্যাগ GTM এর ভেতরে বসানো থাকলে সাইট আলাদা করে GA4 পাঠায় না — ডুপ্লিকেট এড়াতে
+    $c['ga_direct'] = $c['ga_id'] !== '' && !($c['gtm_id'] !== '' && (string)$c['ga_in_gtm'] === '1');
     $c['gsc_verify'] = preg_match('/^[A-Za-z0-9_\-]{10,100}$/', (string)$c['gsc_verify']) ? (string)$c['gsc_verify'] : '';
     return $c;
 }
