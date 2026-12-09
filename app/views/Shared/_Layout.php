@@ -1228,18 +1228,14 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                     <a href="/Feed" class="nav-desktop-link<?= $navOn('/Feed') ? ' active' : '' ?>"<?= $navOn('/Feed') ? ' aria-current="page"' : '' ?>>
                         <?= t('এডু ফিড', 'Edu Feed') ?>
                     </a>
-                    <?php $ftOn = $navOn('/FindTutor') || $navOn('/Tutors'); ?>
-                    <div class="nav-dd" id="navFt">
-                        <a href="/Tutors" class="nav-desktop-link<?= $ftOn ? ' active' : '' ?>" aria-haspopup="true"<?= $ftOn ? ' aria-current="page"' : '' ?>>
-                            <?= t('টিউটর খুঁজুন', 'Find Tutor') ?><i class="fas fa-chevron-down nav-dd-caret"></i>
-                        </a>
-                        <div class="nav-dd-menu" role="menu">
-                            <a href="/Tutors" role="menuitem" class="<?= $navOn('/Tutors') ? 'on' : '' ?>"><i class="fas fa-users"></i><span><b><?= t('টিউটর তালিকা', 'Tutor List') ?></b><small><?= t('সব যাচাই করা টিউটর আর তাদের প্রোফাইল', 'All verified tutors and their profiles') ?></small></span></a>
-                            <a href="/FindTutor" role="menuitem" class="<?= $navOn('/FindTutor') ? 'on' : '' ?>"><i class="fas fa-pen-to-square"></i><span><b><?= t('পড়াতে চাই', 'Want to Teach') ?></b><small><?= t('টিচারদের "পড়াতে চাই" পোস্ট', 'Teachers\' "Want to Teach" posts') ?></small></span></a>
-                        </div>
-                    </div>
+                    <a href="/Tutors" class="nav-desktop-link<?= $navOn('/Tutors') ? ' active' : '' ?>"<?= $navOn('/Tutors') ? ' aria-current="page"' : '' ?>>
+                        <?= t('টিউটর খুঁজুন', 'Find Tutor') ?>
+                    </a>
                     <a href="/Categories" class="nav-desktop-link<?= $navOn('/Categories') ? ' active' : '' ?>"<?= $navOn('/Categories') ? ' aria-current="page"' : '' ?>>
                         <?= t('ক্যাটাগরি', 'Categories') ?>
+                    </a>
+                    <a href="/FindTutor" class="nav-desktop-link<?= $navOn('/FindTutor') ? ' active' : '' ?>"<?= $navOn('/FindTutor') ? ' aria-current="page"' : '' ?>>
+                        <?= t('পড়াতে চাই', 'Want to Teach') ?>
                     </a>
                     <a href="/Tuition/Circular" class="nav-desktop-link<?= $navOn('/Tuition') ? ' active' : '' ?>"<?= $navOn('/Tuition') ? ' aria-current="page"' : '' ?>>
                         <?= t('টিউশন সার্কুলার', 'Tuition Circular') ?>
@@ -1496,8 +1492,8 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 <a href="/" class="<?= $mActive('/') ?>"><i class="fas fa-house"></i><span><?= t('হোম', 'Home') ?></span></a>
                 <a href="/Feed" class="<?= $mActive('/Feed') ?>"><i class="fas fa-graduation-cap"></i><span><?= t('এডু ফিড', 'Edu Feed') ?></span></a>
                 <a href="/Tutors" class="<?= $mActive('/Tutors') ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর তালিকা', 'Tutor List') ?></span></a>
-                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
                 <a href="/Categories" class="<?= $mActive('/Categories') ?>"><i class="fas fa-layer-group"></i><span><?= t('ক্যাটাগরি', 'Categories') ?></span></a>
+                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
                 <a href="/Tuition/Circular" class="<?= $mActive('/Tuition') ?>"><i class="fas fa-clipboard-list"></i><span><?= t('টিউশন সার্কুলার', 'Tuition Circular') ?></span></a>
                 <?php if (!$mLoggedIn): ?><a href="/Notice" class="<?= $mActive('/Notice') ?>"><i class="fas fa-bullhorn"></i><span><?= t('নোটিশ', 'Notice') ?></span></a><?php endif; ?>
                 <a href="/Course" class="<?= $mActive('/Course') ?>"><i class="fas fa-book-open-reader"></i><span><?= t('কোর্স', 'Course') ?></span></a>
