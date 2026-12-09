@@ -61,6 +61,27 @@ class HomeController extends Controller
             'HomeCategories' => $homeCats, 'HomeFeed' => $homeFeed, 'HomePackages' => $homePkgs, 'StudentFree' => $studentFree]);
     }
 
+    /** /Home/Counts — প্রোমো পেজের জন্য শুধু মোট সংখ্যা (হোম পেজের একই হিসাব), কারো ব্যক্তিগত তথ্য না */
+    public function Counts(): void
+    {
+        $n = ['all' => 0, 'tch' => 0, 'stu' => 0];
+        try {
+            foreach (db()->all("SELECT `Role`, COUNT(*) AS N FROM `Users` GROUP BY `Role`") as $r) {
+                $n['all'] += (int)$r->N;
+                if ($r->Role === 'Teacher') $n['tch'] += (int)$r->N;
+                elseif ($r->Role !== 'Admin') $n['stu'] += (int)$r->N;
+            }
+        } catch (Throwable $e) { error_log('[home counts] ' . $e->getMessage()); http_response_code(503); }
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Access-Control-Allow-Origin: *');
+            header('Cache-Control: public, max-age=300');
+            header('X-Robots-Tag: noindex');
+        }
+        echo json_encode($n);
+        exit;
+    }
+
     public function Privacy(): void { $this->view(); }
 
     /** শর্তাবলি (Terms of Service) */
