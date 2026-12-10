@@ -82,6 +82,43 @@ class HomeController extends Controller
         exit;
     }
 
+    /** /Home/Packages — প্রোমো পেজের জন্য প্যাকেজের দাম, সুবিধা আর স্পেশাল অফার (Package পেজের একই হিসাব; কুপন কোড দেওয়া হয় না) */
+    public function Packages(): void
+    {
+        $out = ['studentFree' => false, 'teacher' => [], 'student' => [], 'applyT' => null, 'applyS' => null];
+        try {
+            $db = db();
+            $out['studentFree'] = (bool)($db->PaymentRules()['studentFree'] ?? false);
+            $map = function (Obj $p) use ($db, $out): array {
+                $free = $out['studentFree'] && $p->Audience === 'Student';
+                $cpo = $free ? null : $db->CouponOfferFor($p);
+                return [
+                    'id' => (int)$p->Id, 'name' => (string)$p->Name, 'dur' => (string)$p->DurationLabel,
+                    'price' => (int)$p->Price, 'regular' => $p->RegularPrice ? (int)$p->RegularPrice : null,
+                    'perMonth' => $p->PerMonth ? (int)$p->PerMonth : null,
+                    'perPost' => ($p->PostLimit > 1 && $p->Price > 0) ? (int)round($p->Price / $p->PostLimit) : null,
+                    'badge' => $cpo ? 'স্পেশাল প্যাকেজ' : (string)$p->Badge, 'featured' => (bool)$p->IsFeatured,
+                    'features' => array_values(array_map('strval', (array)$p->FeatureList)),
+                    'offer' => $cpo ? ['price' => (int)$cpo->Price, 'ends' => $cpo->EndsAt ? strtotime((string)$cpo->EndsAt) * 1000 : null] : null,
+                ];
+            };
+            foreach ($db->GetPackages('Teacher', true) as $p) if (empty($p->IsLive)) $out['teacher'][] = $map($p);
+            foreach ($db->GetPackages('Student', true) as $p) $out['student'][] = $map($p);
+            foreach (['applyT' => 'TApply', 'applyS' => 'SApply'] as $k => $a) {
+                $p = $db->GetApplyPackage($a);
+                if ($p) $out[$k] = ['id' => (int)$p->Id, 'name' => (string)$p->Name, 'price' => (int)$p->Price];
+            }
+        } catch (Throwable $e) { error_log('[home packages] ' . $e->getMessage()); http_response_code(503); }
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Access-Control-Allow-Origin: *');
+            header('Cache-Control: public, max-age=300');
+            header('X-Robots-Tag: noindex');
+        }
+        echo json_encode($out, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     public function Privacy(): void { $this->view(); }
 
     /** শর্তাবলি (Terms of Service) */
