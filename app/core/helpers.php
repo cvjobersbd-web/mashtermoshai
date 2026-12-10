@@ -2855,3 +2855,8 @@ function promo_embed_url(string $u): ?array
         return ['https://www.facebook.com/plugins/video.php?href=' . rawurlencode($u) . '&show_text=false', !preg_match('~/(reel|share/r)/~', $u)];
     return null;
 }
+
+// ✅ মোবাইল অ্যাপ — টোকেন থাকলে কুকি ছাড়া আলাদা সেশন। শুধু app ফোল্ডার deploy করলেও কাজ করে
+//    (index.php পুরনো হলেও চলবে; নতুন index.php একই কাজ আবার করলেও সমস্যা নেই)
+require_once __DIR__ . '/app_api.php';
+if (session_status() === PHP_SESSION_NONE && ($__mmAppTok = app_header_token()) !== '') app_session_begin($__mmAppTok);

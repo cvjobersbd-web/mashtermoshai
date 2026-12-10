@@ -9,6 +9,8 @@ abstract class Controller
     public function __construct()
     {
         $this->db = db();
+        // মোবাইল অ্যাপ: পুরনো index.php টোকেন যাচাই না করলে এখানে করা হয়
+        if (!empty($GLOBALS['__app']) && empty($GLOBALS['__appAuthed']) && function_exists('app_session_auth')) app_session_auth(app_header_token());
         // লগইন থাকা ইউজারের "লগইন সেভ" এর মেয়াদ বাড়ানো (দিনে একবার) — অটো লগআউট হয় না
         if (current_user_id() !== null && function_exists('remember_extend')) remember_extend();
         // অ্যাডমিনকে বন্ধ করা / অ্যাডমিন থেকে সরানো হলে সাথে সাথে লগআউট

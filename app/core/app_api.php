@@ -10,8 +10,11 @@
  *  - অ্যাপের ভেতরের WebView একই টোকেন "mm_rem" কুকি হিসেবে রাখে → ওয়েব পেজগুলোতেও লগইন থাকে
  */
 
-const APP_TOKEN_DAYS = 180;
-const APP_SCHEME = 'mashtermoshai';
+// দুইবার লোড হলেও সমস্যা নেই (index.php আর app/core/helpers.php দুই জায়গা থেকেই লোড হয়)
+if (!function_exists('app_header_token')):
+
+define('APP_TOKEN_DAYS', 180);
+define('APP_SCHEME', 'mashtermoshai');
 
 /** হেডার থেকে টোকেন (X-App-Token, না হলে Authorization: Bearer) — ফরম্যাট ঠিক না হলে '' */
 function app_header_token(): string
@@ -55,7 +58,7 @@ function app_session_auth(string $tok): void
         json_response(['success' => false, 'message' => 'সার্ভারে সমস্যা — একটু পর চেষ্টা করুন।'], 503);
     }
     if (!$uid) $fail('লগইনের মেয়াদ শেষ — আবার লগইন করুন।');
-    if ((int)($_SESSION['UserId'] ?? 0) === (int)$uid && (time() - (int)($_SESSION['_app_chk'] ?? 0)) < 300) return;
+    if ((int)($_SESSION['UserId'] ?? 0) === (int)$uid && (time() - (int)($_SESSION['_app_chk'] ?? 0)) < 300) { $GLOBALS['__appAuthed'] = true; return; }
     $user = $db->GetUserById((int)$uid);
     if (!$user || !(int)$user->IsActive) $fail('অ্যাকাউন্টটি বন্ধ আছে।');
     if ($user->Role !== 'Admin' && $db->GetActiveSuspension((int)$uid)) $fail('আপনার অ্যাকাউন্ট Suspend করা হয়েছে।');
@@ -66,6 +69,7 @@ function app_session_auth(string $tok): void
     session_set('UserRole', $user->Role);
     session_set('ProfileImageLink', $user->ProfileImageLink ?? '');
     $_SESSION['_app_chk'] = time();
+    $GLOBALS['__appAuthed'] = true;
 }
 
 /** "/uploads/x.webp" → "https://site.com/uploads/x.webp" (অ্যাপে পূর্ণ লিংক লাগে) */
@@ -76,3 +80,5 @@ function app_abs_url(?string $u): string
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'mashtermoshai.com') . '/' . ltrim($u, '/');
 }
+
+endif;
