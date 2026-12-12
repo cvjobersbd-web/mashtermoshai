@@ -199,7 +199,7 @@ $subChips = function (array $list) use ($selSub) {
                                 <?php for ($y = (int)date('Y') + 1; $y >= 1975; $y--): ?><option<?= $yv === (string)$y ? ' selected' : '' ?>><?= $y ?></option><?php endfor; ?>
                                 <?php if ($yv !== '' && !$run && !ctype_digit($yv)): ?><option selected><?= e($yv) ?></option><?php endif; ?>
                             </select></td>
-                        <td data-l="GPA"><input name="td[<?= $k ?>Result]" class="form-control" maxlength="10" value="<?= e($run ? '' : $d[$k . 'Result']) ?>" placeholder="<?= $run ? 'Running' : ($dip ? '4.00' : '5.00') ?>" style="width:72px;"<?= $run ? ' disabled' : '' ?> /></td>
+                        <td data-l="GPA"><input name="td[<?= $k ?>Result]" class="form-control" maxlength="10" inputmode="decimal" value="<?= e($run ? '' : $d[$k . 'Result']) ?>" placeholder="<?= $run ? 'Running' : ($dip ? '4.00' : '5.00') ?>" style="width:72px;"<?= $run ? ' disabled' : '' ?> /></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -221,7 +221,7 @@ $subChips = function (array $list) use ($selSub) {
                                 <optgroup label="পাস করেছি (সাল)"><?php for ($y = (int)date('Y') + 1; $y >= 1975; $y--): ?><option<?= $gv === (string)$y ? ' selected' : '' ?>><?= $y ?></option><?php endfor; ?></optgroup>
                                 <?php if ($gv !== '' && !isset($gOpts[$gv]) && !ctype_digit($gv) && strcasecmp($gv, 'Running') !== 0): ?><option selected><?= e($gv) ?></option><?php endif; ?>
                             </select></td>
-                        <td data-l="CGPA"><input name="td[<?= $k ?>Result]" class="form-control" maxlength="10" value="<?= e($d[$k . 'Result']) ?>" placeholder="3.50" style="width:72px;" /></td>
+                        <td data-l="CGPA"><input name="td[<?= $k ?>Result]" class="form-control" maxlength="10" inputmode="decimal" value="<?= e($d[$k . 'Result']) ?>" placeholder="3.50" style="width:72px;" /></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

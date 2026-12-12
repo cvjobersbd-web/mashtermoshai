@@ -70,6 +70,15 @@ class TeacherController extends Controller
      */
     public static function checkEducation(array &$d, array &$errors): void
     {
+        // রেজাল্ট সহজ করে পড়া: "GPA 5", "5.00", "৫", "GPA-4.5", "4,50" → সংখ্যাটুকু রাখা
+        foreach ($d as $key => $val) {
+            if (!is_string($val) || !str_ends_with((string)$key, 'Result') || trim($val) === '') continue;
+            $v = strtr($val, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9', ',' => '.']);
+            if (preg_match('/\d+(?:\.\d+)?/', $v, $m)) {
+                $n = (float)$m[0];
+                $d[$key] = rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+            }
+        }
         $run = fn($y) => strcasecmp(trim((string)$y), 'Running') === 0;
         $isYear = fn($y) => (bool)preg_match('/^(19|20)\d{2}$/', trim((string)$y));
         $gpaOk = fn($g, $max) => preg_match('/^\d(\.\d{1,2})?$/', trim((string)$g)) && (float)$g <= $max;
