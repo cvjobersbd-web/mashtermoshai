@@ -132,6 +132,52 @@ class AdminController extends Controller
         $this->view(null, null, $bag);
     }
 
+    /**
+     * GET /Admin/StudentDistricts?by=now|home&d=জেলা — কোন জেলা থেকে কত জন শিক্ষার্থী।
+     * জেলা বের হয় শিক্ষার্থীর দেওয়া তথ্য থেকে: বর্তমান = যাচাই ফর্মের জেলা/ঠিকানা → প্রোফাইলের শহর → প্রোফাইলের ঠিকানা →
+     * টিউটর রিকোয়েস্ট / টিউশন পোস্টের এলাকা; গ্রামের বাড়ি = যাচাই ফর্মের স্থায়ী ঠিকানা → প্রোফাইলের স্থায়ী ঠিকানা।
+     */
+    public function StudentDistricts(): void
+    {
+        $this->requireAdminPage();
+        require_once APP_ROOT . '/app/core/district_guess.php';
+        $by = input_str('by', 'now') === 'home' ? 'home' : 'now';
+        $q = function (string $sql): array { try { return $this->db->all($sql); } catch (Throwable $e) { return []; } };
+        $kyc = []; $city = []; $treq = []; $circ = [];
+        foreach ($q("SELECT `UserId`, `Data`, `Status` FROM `KycRequests` WHERE `Kind` = 'student' ORDER BY `Id`") as $r) {
+            $j = json_decode((string)$r->Data, true); if (is_array($j)) $kyc[(int)$r->UserId] = $j + ['_st' => (string)$r->Status];
+        }
+        foreach ($q("SELECT `UserId`, `City` FROM `UserProfileExtras` WHERE `City` IS NOT NULL AND `City` <> ''") as $r) $city[(int)$r->UserId] = (string)$r->City;
+        foreach ($q("SELECT `StudentUserId`, `PreferredArea` FROM `TutorRequests` WHERE `StudentUserId` IS NOT NULL ORDER BY `Id`") as $r) if (trim((string)$r->PreferredArea) !== '') $treq[(int)$r->StudentUserId] = (string)$r->PreferredArea;
+        foreach ($q("SELECT `UserId`, `PreferredArea` FROM `TuitionCircularPosts` ORDER BY `Id`") as $r) if (trim((string)$r->PreferredArea) !== '') $circ[(int)$r->UserId] = (string)$r->PreferredArea;
+
+        $all = $q("SELECT `Id`, `FullName`, `UserName`, `StreetAddress`, `PermanentAddress`, `CreatedAt`, `IsActive` FROM `Users` WHERE `Role` NOT IN ('Admin', 'Teacher') ORDER BY `Id` DESC");
+        $counts = []; $byDist = []; $known = 0;
+        foreach ($all as $u) {
+            $id = (int)$u->Id; $k = $kyc[$id] ?? [];
+            $src = $by === 'now'
+                ? [['যাচাই ফর্ম (বর্তমান জেলা)', (string)($k['district'] ?? ''), true], ['যাচাই ফর্ম (বর্তমান ঠিকানা)', (string)($k['presentAddress'] ?? ''), false],
+                   ['প্রোফাইল (শহর)', $city[$id] ?? '', false], ['প্রোফাইল (ঠিকানা)', (string)$u->StreetAddress, false],
+                   ['টিউটর রিকোয়েস্ট', $treq[$id] ?? '', false], ['টিউশন পোস্ট', $circ[$id] ?? '', false]]
+                : [['যাচাই ফর্ম (স্থায়ী ঠিকানা)', (string)($k['permanentAddress'] ?? ''), false], ['প্রোফাইল (স্থায়ী ঠিকানা)', (string)$u->PermanentAddress, false]];
+            $dist = ''; $from = ''; $text = '';
+            foreach ($src as [$label, $val, $exact]) {
+                if (trim($val) === '') continue;
+                $dist = $exact ? (bd_match_district($val) ?: guess_district($val)) : guess_district($val);
+                if ($dist !== '') { $from = $label; $text = $val; break; }
+            }
+            if ($dist === '') continue;
+            $known++;
+            $counts[$dist] = ($counts[$dist] ?? 0) + 1;
+            $byDist[$dist][] = (object)['Id' => $id, 'Name' => (string)$u->FullName, 'UserName' => (string)$u->UserName, 'From' => $from, 'Text' => $text,
+                'Joined' => (string)$u->CreatedAt, 'Active' => (int)$u->IsActive === 1, 'Kyc' => (string)($k['_st'] ?? '')];
+        }
+        arsort($counts);
+        $sel = input_str('d', '');
+        if (!isset($counts[$sel])) $sel = (string)(array_key_first($counts) ?? '');
+        $this->view(null, $byDist[$sel] ?? [], ['By' => $by, 'Counts' => $counts, 'Sel' => $sel, 'Total' => count($all), 'Known' => $known]);
+    }
+
     /** User Overview → নতুন ইউজার ফিল্টার: [from, to, role, mobileOnly] — ডিফল্ট গত ৭ দিন */
     private function newUserFilter(): array
     {
