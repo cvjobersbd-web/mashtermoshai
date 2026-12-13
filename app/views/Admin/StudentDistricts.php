@@ -68,12 +68,6 @@ $url = fn($d, $b = null) => '/Admin/StudentDistricts?by=' . urlencode($b ?? $by)
     </div>
     <?php endif; ?>
 
-    <div class="sd-stats">
-        <div class="sd-st"><i class="ic fas fa-user-graduate"></i><div><b><?= $bnN($total) ?></b><span>মোট শিক্ষার্থী</span></div></div>
-        <div class="sd-st k"><i class="ic fas fa-map-pin"></i><div><b><?= $bnN($known) ?></b><span>জেলা জানা গেছে · <?= $bnN(count($C)) ?>টি জেলা</span></div></div>
-        <div class="sd-st u"><i class="ic fas fa-circle-question"></i><div><b><?= $bnN($unknown) ?></b><span>জেলা জানা নেই (ঠিকানা দেয়নি)</span></div></div>
-    </div>
-
     <div class="sd-box">
         <?php if ($sel === ''): ?>
             <div class="sd-empty"><i class="fas fa-map" style="font-size:30px;color:#CBD5E1"></i><br>এখনো কোনো শিক্ষার্থীর জেলা পাওয়া যায়নি।</div>
