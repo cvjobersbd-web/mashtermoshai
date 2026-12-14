@@ -328,6 +328,40 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
 })();
 </script>
 <?php endif; /* home_section: how */ ?>
+<?php /* Content Creator প্রোগ্রামের ছোট সেকশন → /Creator */ ?>
+<style>
+    .hcr { padding: 46px 20px; }
+    .hcr-in { max-width: 1100px; margin: 0 auto; position: relative; overflow: hidden; border-radius: 24px; padding: clamp(24px, 4vw, 40px);
+        display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; color: #fff;
+        background: radial-gradient(120% 140% at 100% 0%, #00B4E6 0%, #0A5FA8 45%, #08224A 100%); box-shadow: 0 20px 50px -26px rgba(8,34,74,.7); }
+    .hcr-in::after { content: ""; position: absolute; right: -70px; bottom: -90px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,216,74,.14); pointer-events: none; }
+    .hcr-k { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .hcr h2 { margin: 12px 0 8px; font-family: var(--font-heading); font-weight: 800; font-size: clamp(22px, 3vw, 32px); line-height: 1.2; color: #fff; }
+    .hcr p { margin: 0; font-size: 16px; line-height: 1.65; opacity: .95; max-width: 640px; }
+    .hcr-ty { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .hcr-ty span { font-size: 13px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    .hcr-side { position: relative; z-index: 1; display: grid; gap: 12px; justify-items: center; text-align: center; }
+    .hcr-money { background: #FFD84A; color: #3D2A00; border-radius: 18px; padding: 14px 20px; box-shadow: 0 8px 0 -3px rgba(0,0,0,.18); }
+    .hcr-money b { display: block; font-size: clamp(24px, 3vw, 32px); line-height: 1.1; } .hcr-money small { display: block; font-weight: 600; font-size: 13px; margin-top: 4px; }
+    .hcr-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #08224A; font-weight: 800; padding: 12px 22px; border-radius: 14px; text-decoration: none; }
+    .hcr-btn:hover { background: #E0F7FF; color: #08224A; }
+    @media (max-width: 760px) { .hcr { padding: 30px 14px; } .hcr-in { grid-template-columns: 1fr; } .hcr-side { justify-items: start; text-align: left; } }
+</style>
+<section class="hcr" aria-labelledby="hcrH">
+    <div class="hcr-in">
+        <div style="position:relative;z-index:1">
+            <span class="hcr-k"><i class="fas fa-photo-film"></i> <?= t('সাবস্ক্রাইবারদের জন্য বিশেষ সুযোগ', 'Special opportunity for subscribers') ?></span>
+            <h2 id="hcrH">Become an Educational Content Creator!</h2>
+            <p><?= t('যেকোনো বিষয়ে আপনার দক্ষতা অনুযায়ী শিক্ষামূলক ভিডিও, লাইভ ক্লাস, রেকর্ডেড ক্লাস আর রিলস বানান — পান সারপ্রাইজ গিফট আর বিশেষ সম্মানী।', 'Create educational videos, live classes, recorded classes and reels in any subject you know — earn surprise gifts and a special payment.') ?></p>
+            <div class="hcr-ty"><span><i class="fas fa-video"></i> Video Posts</span><span><i class="fas fa-tower-broadcast"></i> Live Classes</span><span><i class="fas fa-circle-play"></i> Recorded Classes</span><span><i class="fas fa-mobile-screen"></i> Reels</span></div>
+        </div>
+        <div class="hcr-side">
+            <div class="hcr-money"><b><?= t('৳৩০,০০০ পর্যন্ত', 'Up to ৳30,000') ?></b><small><?= t('৬ মাসের কাজের ভিত্তিতে বিশেষ সম্মানী', 'special payment based on 6 months of work') ?></small></div>
+            <a class="hcr-btn" href="/Creator"><?= t('বিস্তারিত ও আবেদন', 'Details & Apply') ?> <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
 
 <!-- ========================================= -->
 <!-- ✅ CATEGORIES (Admin → Categories থেকে) -->
