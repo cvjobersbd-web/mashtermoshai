@@ -30,6 +30,7 @@ require_once __DIR__ . '/KycData.php';
 require_once __DIR__ . '/GameData.php';
 require_once __DIR__ . '/LiveAccessData.php';
 require_once __DIR__ . '/PushData.php';
+require_once __DIR__ . '/CreatorData.php';
 
 class Db
 {
@@ -56,6 +57,7 @@ class Db
     use GameData;
     use LiveAccessData;
     use PushData;
+    use CreatorData;
 
     private PDO $pdo;
 

@@ -178,6 +178,35 @@ class AdminController extends Controller
         $this->view(null, $byDist[$sel] ?? [], ['By' => $by, 'Counts' => $counts, 'Sel' => $sel, 'Total' => count($all), 'Known' => $known]);
     }
 
+    /** GET /Admin/Creators?s=Pending|Approved|Rejected — Content Creator আবেদন */
+    public function Creators(): void
+    {
+        $this->requireAdminPage();
+        $st = (string)input_str('s', '');
+        if (!in_array($st, ['', 'Pending', 'Approved', 'Rejected'], true)) $st = '';
+        $list = [];
+        try { $list = $this->db->GetCreatorAppsAdmin($st); } catch (Throwable $e) { error_log('[creators] ' . $e->getMessage()); }
+        $this->view('Creators', $list, ['S' => $st, 'Counts' => $this->db->CountCreatorApps()]);
+    }
+
+    /** POST /Admin/CreatorStatus (id, status=Approved|Rejected|Pending, note) */
+    public function CreatorStatus_POST(): void
+    {
+        $this->requireAdminJson();
+        $a = $this->db->GetCreatorAppById((int)input_int('id', 0));
+        $st = (string)input_str('status', '');
+        if (!$a || !in_array($st, ['Approved', 'Rejected', 'Pending'], true)) json_response(['success' => false, 'message' => 'আবেদনটি পাওয়া যায়নি।']);
+        $note = mb_substr(trim((string)input_str('note', '')), 0, 300);
+        $this->db->SetCreatorStatus((int)$a->Id, $st, $note);
+        if ($st !== 'Pending') {
+            $ok = $st === 'Approved';
+            try { $this->db->CreateNotification((int)$a->UserId, $ok ? 'অভিনন্দন! আপনি এখন Content Creator' : 'Content Creator আবেদন গ্রহণ করা হয়নি',
+                $ok ? 'নিয়মিত মানসম্মত শিক্ষামূলক কনটেন্ট বানান — পুরস্কার আর বিশেষ সম্মানীর সুযোগ থাকছে।' . ($note !== '' ? ' ' . $note : '')
+                    : ($note !== '' ? $note : 'চাইলে আবার আবেদন করতে পারেন।'), $ok ? 'success' : 'warning', '/Creator', 'fa-photo-film'); } catch (Throwable $e) { }
+        }
+        json_response(['success' => true]);
+    }
+
     /** User Overview → নতুন ইউজার ফিল্টার: [from, to, role, mobileOnly] — ডিফল্ট গত ৭ দিন */
     private function newUserFilter(): array
     {
