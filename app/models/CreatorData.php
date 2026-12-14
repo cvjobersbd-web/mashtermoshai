@@ -3,8 +3,8 @@
  * Content Creator প্রোগ্রাম — সাবস্ক্রাইবাররা আবেদন করে, অ্যাডমিন দেখে Approve / Reject করে।
  * CreatorApplications: Status = Pending → Approved | Rejected  (টেবিল নিজে থেকেই তৈরি হয়, SQL import লাগে না)
  */
-const CREATOR_TYPES = ['video' => 'নিয়মিত ভিডিও পোস্ট', 'live' => 'লাইভ ক্লাস', 'recorded' => 'রেকর্ডেড ক্লাস', 'reels' => 'শিক্ষামূলক রিলস'];
-const CREATOR_FREQ = ['1-2' => 'সপ্তাহে ১–২টা', '3-4' => 'সপ্তাহে ৩–৪টা', '5+' => 'সপ্তাহে ৫টা বা বেশি'];
+const CREATOR_TYPES = ['video' => 'নিয়মিত ভিডিও পোস্ট', 'live' => 'লাইভ ক্লাস', 'recorded' => 'রেকর্ডেড ক্লাস', 'reels' => 'ডেইলি রিলস'];
+const CREATOR_FREQ = ['rule' => 'নিয়ম মানবে: প্রতিদিন ১ রিল · সপ্তাহে ৩ লাইভ · ৪ রেকর্ডেড', '1-2' => 'সপ্তাহে ১–২টা', '3-4' => 'সপ্তাহে ৩–৪টা', '5+' => 'সপ্তাহে ৫টা বা বেশি'];
 
 trait CreatorData
 {

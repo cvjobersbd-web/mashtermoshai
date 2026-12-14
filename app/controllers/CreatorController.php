@@ -34,14 +34,14 @@ class CreatorController extends Controller
             json_response(['success' => false, 'message' => $old->Status === 'Pending' ? 'আপনার আবেদন যাচাইয়ের অপেক্ষায় আছে।' : 'আপনি ইতিমধ্যে Content Creator।']);
 
         $subject = trim(preg_replace('/\s+/u', ' ', (string)input_str('subject', '')));
-        $types = array_values(array_intersect(array_keys(self::TYPES), (array)($_POST['types'] ?? [])));
-        $freq = (string)input_str('frequency', '');
+        $types = ['reels', 'live', 'recorded'];   // প্রোগ্রামের নিয়ম: প্রতিদিন রিল, সপ্তাহে ৩ লাইভ, ৪ রেকর্ডেড
+        $freq = 'rule';
+        $agree = (string)input_str('agree', '') === '1';
         $link = trim((string)input_str('link', ''));
         $about = trim((string)input_str('about', ''));
         $err = [];
         if (mb_strlen($subject) < 2 || mb_strlen($subject) > 150) $err[] = 'কোন বিষয়ে কনটেন্ট বানাবেন লিখুন।';
-        if (!$types) $err[] = 'কী ধরনের কনটেন্ট বানাবেন, অন্তত একটা বাছাই করুন।';
-        if (!isset(self::FREQ[$freq])) $err[] = 'সপ্তাহে কয়টা কনটেন্ট দিতে পারবেন বাছাই করুন।';
+        if (!$agree) $err[] = 'প্রতি সপ্তাহের কনটেন্টের নিয়ম মানতে পারবেন — এই ঘরে টিক দিন।';
         if ($link !== '' && (mb_strlen($link) > 300 || !preg_match('~^https?://\S+$~i', $link))) $err[] = 'নমুনা লিংকটা ঠিক নেই (https:// দিয়ে শুরু হবে)।';
         if (mb_strlen($about) < 20) $err[] = 'নিজের সম্পর্কে অন্তত এক-দুই লাইন লিখুন।';
         if (mb_strlen($about) > 1000) $err[] = 'নিজের সম্পর্কে ১০০০ অক্ষরের মধ্যে লিখুন।';

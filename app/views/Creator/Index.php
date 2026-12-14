@@ -1,11 +1,10 @@
 <?php
 /** Content Creator প্রোগ্রাম — অফার + আবেদন ফর্ম (শুধু সাবস্ক্রাইবাররা আবেদন করতে পারে) */
 $ViewData['Title'] = 'Content Creator';
-$ViewData['FullTitle'] = 'Become an Educational Content Creator — মাষ্টার মশাই';
-$ViewData['Description'] = 'মাষ্টার মশাইয়ের সাবস্ক্রাইবাররা যেকোনো বিষয়ে শিক্ষামূলক ভিডিও, লাইভ ক্লাস, রেকর্ডেড ক্লাস আর রিলস বানিয়ে পেতে পারেন সারপ্রাইজ গিফট আর ৳৩০,০০০ পর্যন্ত বিশেষ সম্মানী।';
+$ViewData['FullTitle'] = 'Mashter Moshai – Educational Content Creator Program';
+$ViewData['Description'] = 'Mashter Moshai subscribers can join the Educational Content Creator Program — daily reels, 3 live classes and 4 recorded classes a week — and earn surprise gifts and up to ৳30,000.';
 $app = $Model instanceof Obj ? $Model : null;
 $logged = (bool)$ViewBag->LoggedIn; $sub = (bool)$ViewBag->Subscriber;
-$types = CreatorController::TYPES; $freq = CreatorController::FREQ;
 $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
 ?>
 <style>
@@ -26,7 +25,8 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
     .cr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
     .cr-card { background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 6px 24px rgba(15,23,42,.06); border: 1px solid #EEF2F7; }
     .cr-card i.ic { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; color: #fff; margin-bottom: 12px; }
-    .cr-card h3 { margin: 0 0 6px; font-size: 18px; color: #08224A; } .cr-card p { margin: 0; color: #475569; line-height: 1.6; font-size: 15px; }
+    .cr-card h3 { margin: 0 0 6px; font-size: 18px; color: #08224A; }
+    .cr-ul { margin: 0; padding-left: 18px; color: #475569; line-height: 1.6; font-size: 15px; } .cr-ul li { margin: 2px 0; } .cr-card p { margin: 0; color: #475569; line-height: 1.6; font-size: 15px; }
     .cr-rew { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .cr-rew .cr-card { display: flex; gap: 16px; align-items: flex-start; } .cr-rew .cr-card i.ic { flex: none; margin: 0; }
     .cr-tag { text-align: center; margin: 40px 0 0; font-size: clamp(18px, 2.6vw, 24px); font-weight: 800; color: #0A5FA8; }
@@ -38,6 +38,8 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
     .cr-f textarea { min-height: 110px; resize: vertical; }
     .cr-chk { display: flex; flex-wrap: wrap; gap: 10px; } .cr-chk label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid #CBD5E1; border-radius: 12px; cursor: pointer; font-weight: 600; }
     .cr-chk label:has(input:checked) { border-color: #00B4E6; background: #E0F7FF; color: #0369A1; }
+    .cr-rule { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 12px; padding: 12px 14px; color: #0C4A6E; line-height: 1.6; font-size: 14.5px; }
+    .cr-agree { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-weight: 700; color: #0F172A; cursor: pointer; } .cr-agree input { width: 18px; height: 18px; }
     .cr-f .hint { font-size: 13px; color: #64748B; margin-top: 4px; }
     .cr-msg { padding: 12px 14px; border-radius: 12px; font-weight: 600; } .cr-msg.err { background: #FEE2E2; color: #991B1B; } .cr-msg.ok { background: #DCFCE7; color: #166534; }
     .cr-state { display: flex; gap: 16px; align-items: flex-start; } .cr-state i.ic { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 22px; color: #fff; flex: none; }
@@ -49,31 +51,30 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
 <div class="cr">
     <section class="cr-hero">
         <span class="cr-kick"><i class="fas fa-photo-film"></i> সাবস্ক্রাইবারদের জন্য বিশেষ সুযোগ</span>
-        <h1>Become an Educational Content Creator with Mashter Moshai!</h1>
-        <p>আপনার জ্ঞান, দক্ষতা ও অভিজ্ঞতা ছড়িয়ে দিন সবার মাঝে। যেকোনো বিষয়ে (Any Subject) আপনার Expertise অনুযায়ী নিয়মিত শিক্ষামূলক কনটেন্ট তৈরি ও প্রকাশ করুন।</p>
-        <div class="cr-money"><i class="fas fa-gift" style="font-size:26px"></i><div><b>৳৩০,০০০ পর্যন্ত</b><span>৬ মাসের কাজের ভিত্তিতে বিশেষ সম্মানী<br>+ নিয়মিত Surprise Gifts</span></div></div>
+        <h1>Mashter Moshai – Educational Content Creator Program</h1>
+        <p>Share your knowledge, showcase your expertise and inspire learners through Mashter Moshai! Subscribers from any academic or professional subject can participate in this program by creating regular educational content.</p>
+        <div class="cr-money"><i class="fas fa-gift" style="font-size:26px"></i><div><b>Up to ৳30,000</b><span>special payment after 6 months<br>+ Surprise Gifts</span></div></div>
         <div class="cr-cta">
             <a class="cr-btn pri" href="#apply"><i class="fas fa-pen-to-square"></i> আবেদন করুন</a>
             <?php if (!$sub): ?><a class="cr-btn gh" href="/Package"><i class="fas fa-tags"></i> প্যাকেজ দেখুন</a><?php endif; ?>
         </div>
     </section>
 
-    <h2>কী কী কনটেন্ট বানাবেন</h2>
+    <h2>Weekly Content Requirements</h2>
     <div class="cr-grid">
-        <div class="cr-card"><i class="ic fas fa-video" style="background:#00B4E6"></i><h3>Regular Video Posts</h3><p>নিজের দক্ষতা ও পছন্দের বিষয়ের ওপর নিয়মিত শিক্ষামূলক ভিডিও পোস্ট।</p></div>
-        <div class="cr-card"><i class="ic fas fa-tower-broadcast" style="background:#E5392B"></i><h3>Live Classes</h3><p>শিক্ষার্থীদের জন্য সরাসরি অনলাইন ক্লাস পরিচালনা।</p></div>
-        <div class="cr-card"><i class="ic fas fa-circle-play" style="background:#7C3AED"></i><h3>Recorded Classes</h3><p>যেকোনো বিষয়ের ওপর রেকর্ডেড ক্লাস তৈরি ও প্রকাশ।</p></div>
-        <div class="cr-card"><i class="ic fas fa-mobile-screen" style="background:#F59E0B"></i><h3>Educational Reels</h3><p>গুরুত্বপূর্ণ টপিক, টিপস ও শিক্ষামূলক বিষয় নিয়ে ছোট ভিডিও।</p></div>
+        <div class="cr-card"><i class="ic fas fa-mobile-screen" style="background:#F59E0B"></i><h3>1. Daily Reels</h3><ul class="cr-ul"><li>1 educational reel every day.</li><li>Any subject or study-related topic.</li><li>Short, informative and engaging content.</li></ul></div>
+        <div class="cr-card"><i class="ic fas fa-tower-broadcast" style="background:#E5392B"></i><h3>2. Live Classes</h3><ul class="cr-ul"><li>3 live classes per week.</li><li>Classes can be conducted on any subject according to your expertise.</li></ul></div>
+        <div class="cr-card"><i class="ic fas fa-circle-play" style="background:#7C3AED"></i><h3>3. Recorded Classes</h3><ul class="cr-ul"><li>4 recorded classes per week.</li><li>Any subject, academic topic or skill-based lesson.</li></ul></div>
     </div>
 
-    <h2>বিশেষ পুরস্কার ও সুবিধা</h2>
+    <h2>Special Rewards &amp; Benefits</h2>
     <div class="cr-rew">
-        <div class="cr-card"><i class="ic fas fa-gift" style="background:#16A34A"></i><div><h3>Surprise Gifts</h3><p>নিয়মিত ও মানসম্মত কনটেন্ট তৈরির জন্য থাকছে সারপ্রাইজ গিফট।</p></div></div>
-        <div class="cr-card"><i class="ic fas fa-sack-dollar" style="background:#0A5FA8"></i><div><h3>৳৩০,০০০ পর্যন্ত বিশেষ সম্মানী</h3><p>৬ মাসের ধারাবাহিক কার্যক্রম, কনটেন্টের মান ও পারফরম্যান্সের ভিত্তিতে Special Payment।</p></div></div>
+        <div class="cr-card"><i class="ic fas fa-gift" style="background:#16A34A"></i><div><h3>Surprise Gifts</h3><p>Surprise gifts for consistent and quality content contributions.</p></div></div>
+        <div class="cr-card"><i class="ic fas fa-sack-dollar" style="background:#0A5FA8"></i><div><h3>Up to ৳30,000</h3><p>After 6 months of successful participation, creators will be eligible for a special payment of <b>up to ৳30,000</b>.</p></div></div>
+        <div class="cr-card"><i class="ic fas fa-chart-line" style="background:#00B4E6"></i><div><h3>Performance Evaluation</h3><p>Performance will be evaluated based on consistency, content quality and audience engagement.</p></div></div>
     </div>
 
-    <p class="cr-tag">Teach Anything. Share Your Expertise. Inspire Everyone.<small>Grow with Mashter Moshai!</small></p>
-    <p class="cr-note">Note: Special rewards and payments are subject to content quality, consistency and performance evaluation.</p>
+    <p class="cr-tag">Your Knowledge. Your Expertise. Your Opportunity!<small>Join Mashter Moshai and Grow as an Educator!</small></p>
 
     <h2 id="apply">আবেদন করুন</h2>
     <div class="cr-box">
@@ -100,15 +101,13 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
                 <?= csrf_field() ?>
                 <div><label class="l" for="crSub">কোন বিষয়ে কনটেন্ট বানাবেন? *</label>
                     <input type="text" id="crSub" name="subject" maxlength="150" placeholder="যেমন: HSC Physics, Spoken English, Programming" required></div>
-                <div><span class="l" style="display:block;font-weight:700;margin-bottom:6px">কী ধরনের কনটেন্ট? *</span>
-                    <div class="cr-chk"><?php foreach ($types as $k => $v): ?><label><input type="checkbox" name="types[]" value="<?= e($k) ?>"> <?= e($v) ?></label><?php endforeach; ?></div></div>
-                <div><label class="l" for="crFreq">সপ্তাহে কয়টা কনটেন্ট দিতে পারবেন? *</label>
-                    <select id="crFreq" name="frequency"><option value="">বাছাই করুন</option><?php foreach ($freq as $k => $v): ?><option value="<?= e($k) ?>"><?= e($v) ?></option><?php endforeach; ?></select></div>
                 <div><label class="l" for="crLink">আগের কোনো কাজের লিংক (ঐচ্ছিক)</label>
                     <input type="url" id="crLink" name="link" maxlength="300" placeholder="https://youtube.com/…">
                     <div class="hint">YouTube, Facebook বা অন্য কোথাও আগে কনটেন্ট বানিয়ে থাকলে দিন।</div></div>
                 <div><label class="l" for="crAbout">নিজের সম্পর্কে লিখুন *</label>
                     <textarea id="crAbout" name="about" maxlength="1000" placeholder="আপনার পড়াশোনা, অভিজ্ঞতা আর কেন কনটেন্ট বানাতে চান — কয়েক লাইনে"></textarea></div>
+                <div class="cr-rule"><b>প্রতি সপ্তাহে যা দিতে হবে:</b> প্রতিদিন ১টা রিল · সপ্তাহে ৩টা লাইভ ক্লাস · সপ্তাহে ৪টা রেকর্ডেড ক্লাস
+                    <label class="cr-agree"><input type="checkbox" name="agree" value="1"> আমি এই নিয়ম মেনে নিয়মিত কনটেন্ট দিতে পারব</label></div>
                 <div id="crMsg" hidden></div>
                 <div><button type="submit" class="cr-btn blue" id="crBtn"><i class="fas fa-paper-plane"></i> আবেদন জমা দিন</button></div>
             </form>

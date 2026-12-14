@@ -351,9 +351,9 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     <div class="hcr-in">
         <div style="position:relative;z-index:1">
             <span class="hcr-k"><i class="fas fa-photo-film"></i> <?= t('সাবস্ক্রাইবারদের জন্য বিশেষ সুযোগ', 'Special opportunity for subscribers') ?></span>
-            <h2 id="hcrH">Become an Educational Content Creator!</h2>
-            <p><?= t('যেকোনো বিষয়ে আপনার দক্ষতা অনুযায়ী শিক্ষামূলক ভিডিও, লাইভ ক্লাস, রেকর্ডেড ক্লাস আর রিলস বানান — পান সারপ্রাইজ গিফট আর বিশেষ সম্মানী।', 'Create educational videos, live classes, recorded classes and reels in any subject you know — earn surprise gifts and a special payment.') ?></p>
-            <div class="hcr-ty"><span><i class="fas fa-video"></i> Video Posts</span><span><i class="fas fa-tower-broadcast"></i> Live Classes</span><span><i class="fas fa-circle-play"></i> Recorded Classes</span><span><i class="fas fa-mobile-screen"></i> Reels</span></div>
+            <h2 id="hcrH">Educational Content Creator Program</h2>
+            <p><?= t('আপনার জ্ঞান আর দক্ষতা দিয়ে শিক্ষার্থীদের অনুপ্রাণিত করুন — যেকোনো বিষয়ে নিয়মিত শিক্ষামূলক কনটেন্ট বানিয়ে পান সারপ্রাইজ গিফট আর বিশেষ সম্মানী।', 'Share your knowledge, showcase your expertise and inspire learners — create regular educational content in any subject and earn surprise gifts and a special payment.') ?></p>
+            <div class="hcr-ty"><span><i class="fas fa-mobile-screen"></i> Daily Reels</span><span><i class="fas fa-tower-broadcast"></i> 3 Live Classes / week</span><span><i class="fas fa-circle-play"></i> 4 Recorded Classes / week</span></div>
         </div>
         <div class="hcr-side">
             <div class="hcr-money"><b><?= t('৳৩০,০০০ পর্যন্ত', 'Up to ৳30,000') ?></b><small><?= t('৬ মাসের কাজের ভিত্তিতে বিশেষ সম্মানী', 'special payment based on 6 months of work') ?></small></div>
