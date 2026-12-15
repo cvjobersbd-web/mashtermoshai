@@ -277,6 +277,8 @@ class CourseController extends Controller
             $data['Thumbnail'] = save_upload($file, 'courses', 'c' . ($id ?: 'n') . '_' . ticks(), $ext);
             if ($c && $c->Thumbnail) delete_upload($c->Thumbnail);
         }
+        // লাইভ ক্লাসের আবেদন — জন প্রতি ফি অ্যাডমিনের দেখা দামেই থাকে (বদলাতে নতুন করে আবেদন)
+        if ($c && $c->AppStatus !== '' && !$this->isCourseAdmin()) { $data['Price'] = $c->Price; $data['RegularPrice'] = $c->RegularPrice; }
         $nid = $this->db->SaveCourse($id, $c ? (int)$c->TeacherId : $me, $data);
         json_response(['success' => true, 'id' => $nid, 'message' => $id ? 'সেভ হয়েছে।' : ($data['Kind'] === 'live' ? 'লাইভ ক্লাস তৈরি হয়েছে — এখন "লাইভ ক্লাস" যোগ করে তারিখ ও সময় দিন।' : 'কোর্স তৈরি হয়েছে — এখন ক্লাস যোগ করুন।'), 'redirect' => $id ? null : '/Course/Build/' . $nid]);
     }
@@ -287,6 +289,8 @@ class CourseController extends Controller
         $this->me(true);
         $c = $this->manageable((int)input_int('id', 0));
         $on = input_bool('on');
+        // লাইভ ক্লাসের আবেদন — অ্যাডমিন Approve করলেই প্রকাশ হয়, টিচার নিজে প্রকাশ করতে পারে না
+        if ($on && $c->AppStatus !== '' && $c->AppStatus !== 'Approved' && !$this->isCourseAdmin()) $this->fail('এই লাইভ ক্লাস অ্যাডমিন Approve করলেই কোর্স পেজে প্রকাশ হবে — "লাইভ ক্লাসের আবেদন" পেজে অবস্থা দেখুন।', ['redirect' => '/Course/LiveApply']);
         if ($on && !$this->db->GetLessons($c->Id)) $this->fail('প্রকাশ করার আগে অন্তত একটা ক্লাস যোগ করুন।');
         // প্রকাশ ফি — অ্যাডমিন দাম ঠিক না করা পর্যন্ত টিচার প্রকাশ করতে পারবে না; দাম দিলে আগে ফি দিতে হয় (একবারই)
         if ($on && !$c->PublishPaid && ($c->TeacherRole ?? '') !== 'Admin') {
@@ -302,6 +306,69 @@ class CourseController extends Controller
         }
         $this->db->SetCourseStatus($c->Id, $on ? 'published' : 'draft');
         json_response(['success' => true, 'message' => $on ? ($c->AdminHidden ? 'প্রকাশ করা হয়েছে — তবে অ্যাডমিন কোর্সটা লুকিয়ে রেখেছেন।' : 'কোর্স প্রকাশিত — এখন Course পেজে দেখাবে।') : 'কোর্স Draft এ নেওয়া হয়েছে — Course পেজে দেখাবে না।']);
+    }
+
+    // ================================================================ লাইভ ক্লাসের আবেদন (টিচার)
+    /** GET /Course/LiveApply?id= — আবেদন ফর্ম + আমার আবেদনগুলো (অবস্থা, প্লাটফর্ম ফি দেওয়া) */
+    public function LiveApply(): void
+    {
+        $me = $this->me();
+        if (current_role() !== 'Teacher') { tempdata_set('Error', 'লাইভ ক্লাসের আবেদন করতে পারেন শুধু টিচাররা — আগে টিচার হিসেবে যুক্ত হোন।'); redirect('/Teacher/RequestForm'); }
+        $id = (int)input_int('id', 0);
+        $edit = null;
+        if ($id) {
+            $edit = $this->db->GetCourse($id);
+            if (!$edit || (int)$edit->TeacherId !== $me || !in_array($edit->AppStatus, ['Pending', 'Rejected'], true)) redirect('/Course/LiveApply');
+            $edit->Lesson = $this->db->GetLiveAppLesson($edit->Id);
+        }
+        $apps = $this->db->GetMyLiveApps($me);
+        foreach ($apps as $a) $a->FeePending = (int)$this->db->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `CourseId` = :c AND `Audience` = 'Publish' AND `Status` = 'Pending'", ['c' => $a->Id]) > 0;
+        $this->view(null, $edit, ['Apps' => $apps, 'Cats' => $this->db->GetCourseCategories()]);
+    }
+
+    /** POST /Course/LiveApply (id, title, description, durationMin, maxStudents, price, promoUrl, startsAt, category) */
+    public function LiveApply_POST(): void
+    {
+        $me = $this->me(true);
+        if (current_role() !== 'Teacher') $this->fail('লাইভ ক্লাসের আবেদন করতে পারেন শুধু টিচাররা।');
+        $id = (int)input_int('id', 0);
+        $c = null;
+        if ($id) {
+            $c = $this->db->GetCourse($id);
+            if (!$c || (int)$c->TeacherId !== $me) $this->fail('আবেদনটি পাওয়া যায়নি।');
+            if (!in_array($c->AppStatus, ['Pending', 'Rejected'], true)) $this->fail('অ্যাডমিন ফি ঠিক করে দেওয়ার পর আবেদন বদলানো যায় না — দরকার হলে অ্যাডমিনকে চ্যাটে জানান।');
+        } elseif ((int)$this->db->scalar("SELECT COUNT(*) FROM `Courses` WHERE `TeacherId` = :t AND `AppStatus` IN ('Pending', 'FeeSent')", ['t' => $me]) >= 3) {
+            $this->fail('আপনার ৩টা আবেদন যাচাইয়ের অপেক্ষায় আছে — অ্যাডমিন দেখার পর নতুন আবেদন করুন।');
+        }
+        $clean = fn($k, $n) => mb_substr(trim(preg_replace('/[ \t]+/u', ' ', strip_tags((string)input_str($k, '')))), 0, $n);
+        $title = $clean('title', 150);
+        if (mb_strlen($title) < 5) $this->fail('কোন বিষয়ে লাইভ ক্লাস — টাইটেল দিন (অন্তত ৫ অক্ষর)।', ['field' => 'title']);
+        $desc = trim(preg_replace("/\n{3,}/", "\n\n", str_replace(["\r\n", "\r"], "\n", strip_tags((string)input_str('description', '')))));
+        if (mb_strlen($desc) < 20) $this->fail('লাইভ ক্লাসে কী কী শেখাবেন — একটু বিস্তারিত লিখুন (অন্তত ২০ অক্ষর)।', ['field' => 'description']);
+        if (mb_strlen($desc) > 4000) $this->fail('বিবরণ ৪০০০ অক্ষরের মধ্যে লিখুন।', ['field' => 'description']);
+        $dur = (int)input_int('durationMin', 0);
+        if ($dur < 15 || $dur > 300) $this->fail('ক্লাস কতক্ষণের হবে বাছাই করুন।', ['field' => 'durationMin']);
+        $max = (int)input_int('maxStudents', 0);
+        if ($max < 1 || $max > 500) $this->fail('কতজন শিক্ষার্থী নিয়ে ক্লাস করবেন — ১ থেকে ৫০০ এর মধ্যে দিন।', ['field' => 'maxStudents']);
+        $price = trim((string)input_str('price', ''));
+        if (!preg_match('/^\d{1,6}$/', $price)) $this->fail('জন প্রতি ফি দিন (শুধু সংখ্যা, টাকায়)।', ['field' => 'price']);
+        if ((int)$price < 10) $this->fail('জন প্রতি ফি অন্তত ৳১০ দিন।', ['field' => 'price']);
+        $promo = trim((string)input_str('promoUrl', ''));
+        if ($promo === '') $this->fail('প্রোমো ভিডিওর লিংক দিন (YouTube বা Facebook)।', ['field' => 'promoUrl']);
+        if (mb_strlen($promo) > 500 || !preg_match('~^https?://~i', $promo) || !filter_var($promo, FILTER_VALIDATE_URL)) $this->fail('প্রোমো ভিডিওর সঠিক লিংক দিন (https:// দিয়ে শুরু)।', ['field' => 'promoUrl']);
+        $host = strtolower((string)parse_url($promo, PHP_URL_HOST));
+        if (!preg_match('~(^|\.)(youtube\.com|youtu\.be|facebook\.com|fb\.watch|drive\.google\.com)$~', $host)) $this->fail('প্রোমো ভিডিও YouTube, Facebook বা Google Drive এর লিংক হতে হবে।', ['field' => 'promoUrl']);
+        $start = self::dt((string)input_str('startsAt', ''));
+        if ($start === null || $start === 'bad') $this->fail('লাইভ ক্লাস কবে, কয়টায় হবে — তারিখ আর সময় দিন।', ['field' => 'startsAt']);
+        if (strtotime($start) < time() + 3600 * 24) $this->fail('ক্লাসের সময় অন্তত ১ দিন পরের দিন — অ্যাডমিনের যাচাই আর শিক্ষার্থীদের ভর্তির সময় লাগে।', ['field' => 'startsAt']);
+        if (strtotime($start) > time() + 86400 * 180) $this->fail('৬ মাসের মধ্যের একটা তারিখ দিন।', ['field' => 'startsAt']);
+        $cat = $clean('category', 60);
+        $html = '<p>' . nl2br(e($desc), false) . '</p>';
+        $nid = $this->db->SaveLiveApp($id, $me, ['Title' => $title, 'Description' => $html, 'Price' => (int)$price, 'MaxStudents' => $max, 'PromoUrl' => $promo,
+            'StartsAt' => $start, 'DurationMin' => $dur, 'Category' => $cat !== '' ? $cat : null]);
+        $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
+        foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '📡 নতুন লাইভ ক্লাসের আবেদন', "$who “{$title}” লাইভ ক্লাসের আবেদন " . ($id ? 'আবার পাঠিয়েছেন' : 'করেছেন') . ' — দেখে প্লাটফর্ম ফি ঠিক করুন।', 'info', '/Admin/LiveApps', 'fa-tower-broadcast'); } catch (Throwable $e) { } }
+        json_response(['success' => true, 'id' => $nid, 'message' => 'আবেদন অ্যাডমিনের কাছে পাঠানো হয়েছে! অ্যাডমিন দেখে প্লাটফর্ম ফি ঠিক করে দিলে আপনি নোটিফিকেশন পাবেন।', 'redirect' => '/Course/LiveApply?sent=' . $nid]);
     }
 
     /** POST /Course/Delete (id) — কেউ না কিনলে */

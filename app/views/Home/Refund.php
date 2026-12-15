@@ -21,7 +21,7 @@ partial('Home/_PolicyStyles');
     <ul>
         <li>কোনো টিচারের যোগাযোগের তথ্য দেখা হয়েছে,</li>
         <li>কোনো Direct Request বা আবেদন (Apply) পাঠানো হয়েছে,</li>
-        <li>"টিচার লাগবে" বা টিউশন পোস্ট প্রকাশ করা হয়েছে,</li>
+        <li>"টিচার দরকার" বা টিউশন পোস্ট প্রকাশ করা হয়েছে,</li>
         <li>লাইভ ক্লাস শুরু করা হয়েছে বা তাতে যোগ দেওয়া হয়েছে,</li>
         <li>কোর্সের কোনো লেসন খোলা হয়েছে।</li>
     </ul>
@@ -66,7 +66,7 @@ partial('Home/_PolicyStyles');
     <ul>
         <li>a tutor's contact details were viewed,</li>
         <li>a Direct Request or application was sent,</li>
-        <li>a Teacher Wanted or tuition post was published,</li>
+        <li>a Student Wanted or tuition post was published,</li>
         <li>a live class was started or joined,</li>
         <li>a course lesson was opened.</li>
     </ul>

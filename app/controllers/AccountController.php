@@ -39,9 +39,9 @@ class AccountController extends Controller
         if ($user) {
             $this->db->UpdateLastLogin((int)$user->Id);
             login_session_set($user);
-            // "লগইন সেভ রাখুন" টিক দিলে ৩০ দিন লগইন থাকবে, না দিলে আগের মতো (ব্রাউজার বন্ধ করলে লগআউট)
+            // লগইন সবসময় সেভ থাকে — নিজে লগআউট না করা পর্যন্ত (অটো লগআউট হয় না)
             remember_forget();
-            if (input_bool('rememberMe')) remember_issue((int)$user->Id);
+            remember_issue((int)$user->Id);
 
             // শিক্ষার্থী / টিচার — রোল না বাছলে আগে বাছাই; বাছলে কিন্তু ফর্ম জমা না দিলে সেই ফর্মে (ড্যাশবোর্ড আসে Approve হলে)
             if ($user->Role === 'User' && account_track((int)$user->Id) === null) {

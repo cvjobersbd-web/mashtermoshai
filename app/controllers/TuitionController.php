@@ -43,22 +43,17 @@ class TuitionController extends Controller
     {
         $userId = current_user_id();
         if ($userId === null) $this->fail('পোস্ট করতে লগইন করুন।');
-        // টিউশন সার্কুলারে শুধু শিক্ষার্থী / ইউজার "টিচার লাগবে" পোস্ট করে — টিচার না
+        // টিউশন সার্কুলারে শুধু শিক্ষার্থী / ইউজার "টিচার দরকার" পোস্ট করে — টিচার না
         if (session_get('UserRole') === 'Teacher') $this->fail('টিচাররা টিউশন সার্কুলারে পোস্ট করতে পারবেন না — পোস্টগুলোতে Apply করুন, আর “পড়াতে চাই” পেইজে পোস্ট করুন।');
         $clean = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string)input_str($k, ''))), 0, $max);
         $title = $clean('title', 150);
         $content = trim(preg_replace("/\n{4,}/", "\n\n\n", str_replace("\r", '', (string)input_str('content', ''))));
-        if ($title === '' || $title === 'পড়াতে চাই পোস্ট') $title = 'টিচার লাগবে';   // শিরোনাম ঐচ্ছিক
+        if ($title === '' || $title === 'পড়াতে চাই পোস্ট') $title = 'টিচার দরকার';   // শিরোনাম ঐচ্ছিক
         if (mb_strlen($content) > 3000) $this->fail('বিস্তারিত সর্বোচ্চ ৩০০০ অক্ষর।');
         if ($this->db->CountRecentCircularPosts($userId, 60) >= 10) $this->fail('এক ঘণ্টায় অনেক পোস্ট করেছেন। কিছুক্ষণ পর চেষ্টা করুন।');
-        // Student Verification Approve না হলে টিউশন পোস্ট করা যাবে না
+        // Verification ছাড়াও পোস্ট করা যায় — শুধু ব্লু টিক থাকে না, নিজের পোস্টে "Verification করুন" নোট দেখেন
         if (session_get('UserRole') === 'User' && account_track($userId) === 'teacher') json_response(['success' => false, 'message' => ONE_ROLE_MSG_TEACHER]);
-        if (session_get('UserRole') === 'User') {
-            $ks = $this->db->KycStatus($userId, 'student');
-            if ($ks !== 'Approved') json_response(['success' => false, 'needPackage' => '/Kyc/Student?next=' . rawurlencode('/Tuition/Circular'), 'needKyc' => true,
-                'message' => $ks === 'Pending' ? 'আপনার Student Verification ফর্ম যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিউশন পোস্ট করতে পারবেন।' : 'টিউশন পোস্ট করার আগে Student Verification ফর্ম (নাম, বাবা-মা, ঠিকানা, ক্লাস, ID কার্ড) পূরণ করুন।']);
-        }
-        // পোস্ট করা ফ্রি (প্যাকেজ লাগে না) — শুধু Student Verification লাগে। টিচারের আবেদন দেখতে প্যাকেজ লাগে।
+        // পোস্ট করা ফ্রি (প্যাকেজ লাগে না)। টিচারের আবেদন দেখতে প্যাকেজ লাগে।
         $needCredit = false;
         // বাধ্যতামূলক: লোকেশন, ক্লাস, বিষয়, বাজেট, মিডিয়াম, টিউশনের ধরন — Special Request (content) ঐচ্ছিক
         foreach (['preferredArea' => 'লোকেশন দিন।', 'classLevel' => 'ক্লাস / লেভেল দিন।', 'subjects' => 'বিষয় দিন।'] as $k => $m) if ($clean($k, 2000) === '') $this->fail($m);

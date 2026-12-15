@@ -47,7 +47,10 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     <meta name="description" content="<?= e($__desc) ?>" />
     <link rel="canonical" href="<?= e($__canonical) ?>" />
     <?php $__gs = google_seo_settings(); if ($__gs['gsc_verify'] !== ''): ?><meta name="google-site-verification" content="<?= e($__gs['gsc_verify']) ?>" /><?php endif; ?>
-    <?php if ($__gs['ga_id'] !== '' && !is_admin()): /* Google Analytics (GA4) — অ্যাডমিন ট্র্যাক হয় না */ ?>
+    <?php if ($__gs['gtm_id'] !== '' && !is_admin()): /* Google Tag Manager — অ্যাডমিন ট্র্যাক হয় না */ ?>
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',<?= js($__gs['gtm_id']) ?>);</script>
+    <?php endif; ?>
+    <?php if ($__gs['ga_direct'] && !is_admin()): /* Google Analytics (GA4) সরাসরি — GA4 GTM এর ভেতরে থাকলে এটা বন্ধ থাকে */ ?>
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($__gs['ga_id']) ?>"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', <?= js($__gs['ga_id']) ?>);</script>
     <?php endif; ?>
@@ -1180,8 +1183,11 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     <style>:root { --mm-primary: <?= e($layoutSettings->PrimaryColor) ?>; --mm-cream: <?= e($layoutSettings->SecondaryColor) ?>; }
 <?= str_replace('</', '<\/', (string)file_get_contents($__twFile)) ?></style>
     <?php endif; ?>
+    <?php $__inApp = ($_COOKIE['mm_app'] ?? '') === '1'; /* মোবাইল অ্যাপের ভেতরে খোলা — অ্যাপের নিজের মেনু আছে, তাই সাইটের হেডার / ফুটার / নিচের বার / কবুতর লুকানো */ ?>
+    <?php if ($__inApp): ?><style>.in-app #siteHeader, .in-app footer, .in-app .chat-fab, .in-app #bNav, .in-app #pageProgress { display: none !important; } body.in-app { padding-bottom: env(safe-area-inset-bottom) !important; } .in-app .exp-bar { bottom: 0 !important; } .in-app .ch-box { height: 100vh !important; height: 100dvh !important; }</style><?php endif; ?>
 </head>
-<body>
+<body<?= $__inApp ? ' class="in-app"' : '' ?>>
+    <?php if ($__gs['gtm_id'] !== '' && !is_admin()): ?><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= e($__gs['gtm_id']) ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><?php endif; ?>
     <?php if (session_get('UserName') === null): ?><?= csrf_field() ?><?php endif; ?>
 
     <!-- Page transition loading bar -->
@@ -1217,40 +1223,36 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 <div class="hidden xl:flex items-center gap-1 2xl:gap-3" id="navLinks">
                     <span class="nav-ink" aria-hidden="true"></span>
                     <a href="/" class="nav-desktop-link<?= $navOn('/') ? ' active' : '' ?>"<?= $navOn('/') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-house"></i><?= t('হোম', 'Home') ?>
+                        <?= t('হোম', 'Home') ?>
                     </a>
                     <a href="/Feed" class="nav-desktop-link<?= $navOn('/Feed') ? ' active' : '' ?>"<?= $navOn('/Feed') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-graduation-cap"></i><?= t('এডু ফিড', 'Edu Feed') ?>
+                        <?= t('এডু ফিড', 'Edu Feed') ?>
                     </a>
-                    <?php $ftOn = $navOn('/FindTutor') || $navOn('/Tutors'); ?>
-                    <div class="nav-dd" id="navFt">
-                        <a href="/Tutors" class="nav-desktop-link<?= $ftOn ? ' active' : '' ?>" aria-haspopup="true"<?= $ftOn ? ' aria-current="page"' : '' ?>>
-                            <i class="fas fa-chalkboard-user"></i><?= t('টিউটর খুঁজুন', 'Find Tutor') ?><i class="fas fa-chevron-down nav-dd-caret"></i>
-                        </a>
-                        <div class="nav-dd-menu" role="menu">
-                            <a href="/Tutors" role="menuitem" class="<?= $navOn('/Tutors') ? 'on' : '' ?>"><i class="fas fa-users"></i><span><b><?= t('টিউটর তালিকা', 'Tutor List') ?></b><small><?= t('সব যাচাই করা টিউটর আর তাদের প্রোফাইল', 'All verified tutors and their profiles') ?></small></span></a>
-                            <a href="/FindTutor" role="menuitem" class="<?= $navOn('/FindTutor') ? 'on' : '' ?>"><i class="fas fa-pen-to-square"></i><span><b><?= t('পড়াতে চাই', 'Want to Teach') ?></b><small><?= t('টিচারদের "পড়াতে চাই" পোস্ট', 'Teachers\' "Want to Teach" posts') ?></small></span></a>
-                        </div>
-                    </div>
+                    <a href="/Tutors" class="nav-desktop-link<?= $navOn('/Tutors') ? ' active' : '' ?>"<?= $navOn('/Tutors') ? ' aria-current="page"' : '' ?>>
+                        <?= t('টিউটর খুঁজুন', 'Find Tutor') ?>
+                    </a>
                     <a href="/Categories" class="nav-desktop-link<?= $navOn('/Categories') ? ' active' : '' ?>"<?= $navOn('/Categories') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-layer-group"></i><?= t('ক্যাটাগরি', 'Categories') ?>
+                        <?= t('ক্যাটাগরি', 'Categories') ?>
+                    </a>
+                    <a href="/FindTutor" class="nav-desktop-link<?= $navOn('/FindTutor') ? ' active' : '' ?>"<?= $navOn('/FindTutor') ? ' aria-current="page"' : '' ?>>
+                        <?= t('পড়াতে চাই', 'Want to Teach') ?>
                     </a>
                     <a href="/Tuition/Circular" class="nav-desktop-link<?= $navOn('/Tuition') ? ' active' : '' ?>"<?= $navOn('/Tuition') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-clipboard-list"></i><?= t('টিউশন সার্কুলার', 'Tuition Circular') ?>
+                        <?= t('টিউশন সার্কুলার', 'Tuition Circular') ?>
                     </a>
                     <a href="/Course" class="nav-desktop-link<?= $navOn('/Course') ? ' active' : '' ?>"<?= $navOn('/Course') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-book-open-reader"></i><?= t('কোর্স', 'Course') ?>
+                        <?= t('কোর্স', 'Course') ?>
                     </a>
                     <?php if (games_enabled()): ?>
                     <a href="/Game" class="nav-desktop-link<?= $navOn('/Game') ? ' active' : '' ?>"<?= $navOn('/Game') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-gamepad"></i><?= t('গেম', 'Game') ?>
+                        <?= t('গেম', 'Game') ?>
                     </a>
                     <?php endif; ?>
                     <a href="/Helpdesk" class="nav-desktop-link<?= $navOn('/Helpdesk') ? ' active' : '' ?>"<?= $navOn('/Helpdesk') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-headset"></i><?= t('হেল্পডেস্ক', 'Helpdesk') ?>
+                        <?= t('হেল্পডেস্ক', 'Helpdesk') ?>
                     </a>
                     <a href="/Package" class="nav-desktop-link<?= $navOn('/Package') || $navOn('/Payment') ? ' active' : '' ?>"<?= $navOn('/Package') ? ' aria-current="page"' : '' ?>>
-                        <i class="fas fa-tags"></i><?= t('প্যাকেজ', 'Package') ?>
+                        <?= t('প্যাকেজ', 'Package') ?>
                     </a>
                 </div>
 
@@ -1490,12 +1492,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 <a href="/" class="<?= $mActive('/') ?>"><i class="fas fa-house"></i><span><?= t('হোম', 'Home') ?></span></a>
                 <a href="/Feed" class="<?= $mActive('/Feed') ?>"><i class="fas fa-graduation-cap"></i><span><?= t('এডু ফিড', 'Edu Feed') ?></span></a>
                 <a href="/Tutors" class="<?= $mActive('/Tutors') ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর তালিকা', 'Tutor List') ?></span></a>
-                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
                 <a href="/Categories" class="<?= $mActive('/Categories') ?>"><i class="fas fa-layer-group"></i><span><?= t('ক্যাটাগরি', 'Categories') ?></span></a>
+                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
                 <a href="/Tuition/Circular" class="<?= $mActive('/Tuition') ?>"><i class="fas fa-clipboard-list"></i><span><?= t('টিউশন সার্কুলার', 'Tuition Circular') ?></span></a>
                 <?php if (!$mLoggedIn): ?><a href="/Notice" class="<?= $mActive('/Notice') ?>"><i class="fas fa-bullhorn"></i><span><?= t('নোটিশ', 'Notice') ?></span></a><?php endif; ?>
                 <a href="/Course" class="<?= $mActive('/Course') ?>"><i class="fas fa-book-open-reader"></i><span><?= t('কোর্স', 'Course') ?></span></a>
                 <?php if (games_enabled()): ?>                <a href="/Game" class="<?= $mActive('/Game') ?>"><i class="fas fa-gamepad"></i><span><?= t('গেম', 'Game') ?></span></a><?php endif; ?>
+                <a href="/Creator" class="<?= $mActive('/Creator') ?>"><i class="fas fa-photo-film"></i><span><?= t('কনটেন্ট ক্রিয়েটর', 'Content Creator') ?></span></a>
                 <a href="/Helpdesk" class="<?= $mActive('/Helpdesk') ?>"><i class="fas fa-headset"></i><span><?= t('হেল্পডেস্ক', 'Helpdesk') ?></span></a>
                 <a href="/Package" class="<?= $mActive('/Package') ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>
             </nav>
@@ -1643,7 +1646,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                     $__footNav = [
                         t('টিউটর খুঁজুন', 'Find a Tutor') => [[t('টিউটর খুঁজুন', 'Find Tutors'), '/FindTutor'], [t('গণিতের টিউটর', 'Mathematics Tutors'), '/FindTutor?subject=mathematics'], [t('ইংরেজির টিউটর', 'English Tutors'), '/FindTutor?subject=english'],
                                            [t('SSC টিউটর', 'SSC Tutors'), '/FindTutor?class=ssc'], [t('HSC টিউটর', 'HSC Tutors'), '/FindTutor?class=hsc']],
-                        t('টিউশন', 'Tuition') => [[t('টিউশন সার্কুলার', 'Tuition Circular'), '/Tuition/Circular'], [t('টিউশন পোস্ট করুন', 'Post Tuition Requirement'), $__postReq], [t('টিউটর হোন', 'Become a Tutor'), '/Teacher/RequestForm'], [t('প্যাকেজ', 'Packages'), '/Package']],
+                        t('টিউশন', 'Tuition') => [[t('টিউশন সার্কুলার', 'Tuition Circular'), '/Tuition/Circular'], [t('টিউশন পোস্ট করুন', 'Post Tuition Requirement'), $__postReq], [t('টিউটর হোন', 'Become a Tutor'), '/Teacher/RequestForm'], [t('কনটেন্ট ক্রিয়েটর হোন', 'Become a Content Creator'), '/Creator'], [t('প্যাকেজ', 'Packages'), '/Package']],
                         t('সহায়তা', 'Support') => array_values(array_filter([[t('হেল্পডেস্ক', 'Helpdesk'), '/Helpdesk'], [t('যোগাযোগ', 'Contact'), '/Helpdesk/Contact'], (function_exists('home_faqs') && home_faqs()) ? [t('সাধারণ প্রশ্ন', 'FAQ'), '/#faq'] : null, [t('নোটিশ', 'Notice'), '/Notice'], [t('গোপনীয়তা নীতি', 'Privacy Policy'), '/Home/Privacy'], [t('শর্তাবলি', 'Terms of Service'), '/Home/Terms'], [t('রিফান্ড নীতি', 'Refund Policy'), '/Home/Refund']])),
                     ];
                 ?>
@@ -1681,13 +1684,13 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 </div>
             </div>
         </footer>
-        <?php if (isset($chatUnread) && stripos(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/chat') !== 0): ?>
+        <?php if (!$__inApp && isset($chatUnread) && stripos(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/chat') !== 0): ?>
         <a class="chat-fab" href="/Chat" title="Messages" aria-label="Messages"><img class="dv-wing" src="/uploads/chat/dove-wing.webp" alt="" width="116" height="92" /><img class="dv-body" src="/uploads/chat/dove-body.webp" alt="" width="116" height="92" /><span class="fab-badge<?= $chatUnread ? ' show' : '' ?>" id="chatFabBadge"><?= $chatUnread > 9 ? '9+' : (int)$chatUnread ?></span></a>
         <?php endif; ?>
         <?php
         // ===== মোবাইলের নিচের আইকন বার (Facebook এর মতো) — শুধু দরকারি আইকন; চ্যাট পেজ আর অ্যাডমিনে দেখায় না =====
         $bnPath = strtolower(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-        $bnShow = ($mRole ?? null) !== 'Admin' && strpos($bnPath, '/admin') !== 0 && strpos($bnPath, '/live') !== 0;
+        $bnShow = !$__inApp && ($mRole ?? null) !== 'Admin' && strpos($bnPath, '/admin') !== 0 && strpos($bnPath, '/live') !== 0;
         if ($bnShow):
             $bnOn = function (array $prefixes) use ($bnPath): string {
                 foreach ($prefixes as $px) { if ($px === '/' ? $bnPath === '/' || $bnPath === '/home' || $bnPath === '/home/index' : strpos($bnPath, strtolower($px)) === 0) return ' on'; }
@@ -2350,5 +2353,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
         box.classList.add('ink-ready');
     })();
 </script>
+<?php partial('Shared/_Push'); ?>
+<?php partial('Shared/_DayPopup'); ?>
 </body>
 </html>

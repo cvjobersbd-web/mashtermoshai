@@ -61,6 +61,76 @@ class HomeController extends Controller
             'HomeCategories' => $homeCats, 'HomeFeed' => $homeFeed, 'HomePackages' => $homePkgs, 'StudentFree' => $studentFree]);
     }
 
+    /** /Home/Counts — প্রোমো পেজের জন্য শুধু মোট সংখ্যা (হোম পেজের একই হিসাব), কারো ব্যক্তিগত তথ্য না */
+    public function Counts(): void
+    {
+        $n = ['all' => 0, 'tch' => 0, 'stu' => 0];
+        try {
+            foreach (db()->all("SELECT `Role`, COUNT(*) AS N FROM `Users` GROUP BY `Role`") as $r) {
+                $n['all'] += (int)$r->N;
+                if ($r->Role === 'Teacher') $n['tch'] += (int)$r->N;
+                elseif ($r->Role !== 'Admin') $n['stu'] += (int)$r->N;
+            }
+        } catch (Throwable $e) { error_log('[home counts] ' . $e->getMessage()); http_response_code(503); }
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Access-Control-Allow-Origin: *');
+            header('Cache-Control: public, max-age=300');
+            header('X-Robots-Tag: noindex');
+        }
+        echo json_encode($n);
+        exit;
+    }
+
+    /** /Home/Packages — প্রোমো পেজের জন্য প্যাকেজের দাম, সুবিধা আর স্পেশাল অফার (Package পেজের একই হিসাব; কুপন কোড দেওয়া হয় না) */
+    public function Packages(): void
+    {
+        $out = ['studentFree' => false, 'teacher' => [], 'student' => [], 'applyT' => null, 'applyS' => null];
+        try {
+            $db = db();
+            $out['studentFree'] = (bool)($db->PaymentRules()['studentFree'] ?? false);
+            $map = function (Obj $p) use ($db, $out): array {
+                $free = $out['studentFree'] && $p->Audience === 'Student';
+                $cpo = $free ? null : $db->CouponOfferFor($p);
+                return [
+                    'id' => (int)$p->Id, 'name' => (string)$p->Name, 'dur' => (string)$p->DurationLabel,
+                    'price' => (int)$p->Price, 'regular' => $p->RegularPrice ? (int)$p->RegularPrice : null,
+                    'perMonth' => $p->PerMonth ? (int)$p->PerMonth : null,
+                    'perPost' => ($p->PostLimit > 1 && $p->Price > 0) ? (int)round($p->Price / $p->PostLimit) : null,
+                    'badge' => $cpo ? 'স্পেশাল প্যাকেজ' : (string)$p->Badge, 'featured' => (bool)$p->IsFeatured,
+                    'features' => array_values(array_map('strval', (array)$p->FeatureList)),
+                    'offer' => $cpo ? ['price' => (int)$cpo->Price, 'ends' => $cpo->EndsAt ? strtotime((string)$cpo->EndsAt) * 1000 : null] : null,
+                ];
+            };
+            foreach ($db->GetPackages('Teacher', true) as $p) if (empty($p->IsLive)) $out['teacher'][] = $map($p);
+            foreach ($db->GetPackages('Student', true) as $p) $out['student'][] = $map($p);
+            foreach (['applyT' => 'TApply', 'applyS' => 'SApply'] as $k => $a) {
+                $p = $db->GetApplyPackage($a);
+                if ($p) $out[$k] = ['id' => (int)$p->Id, 'name' => (string)$p->Name, 'price' => (int)$p->Price];
+            }
+        } catch (Throwable $e) { error_log('[home packages] ' . $e->getMessage()); http_response_code(503); }
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Access-Control-Allow-Origin: *');
+            header('Cache-Control: public, max-age=300');
+            header('X-Robots-Tag: noindex');
+        }
+        echo json_encode($out, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** /Home/DayPopupImg — বিশেষ দিনের পপআপ ছবি (app/data/popup থেকে; app ফোল্ডার deploy করলেই চলে) */
+    public function DayPopupImg(): void
+    {
+        $f = APP_ROOT . '/app/data/popup/victory-day-2026.webp';
+        if (!is_file($f)) { http_response_code(404); exit; }
+        header('Content-Type: image/webp');
+        header('Content-Length: ' . filesize($f));
+        header('Cache-Control: public, max-age=86400');
+        readfile($f);
+        exit;
+    }
+
     public function Privacy(): void { $this->view(); }
 
     /** শর্তাবলি (Terms of Service) */

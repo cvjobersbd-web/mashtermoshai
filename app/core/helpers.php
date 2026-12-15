@@ -384,7 +384,7 @@ function session_clear(): void
 // "লগইন সেভ রাখুন" — ৩০ দিন, ব্রাউজার বন্ধ করলেও লগইন থাকে
 // ------------------------------------------------------------
 const REMEMBER_COOKIE = 'mm_rem';
-const REMEMBER_DAYS = 30;
+const REMEMBER_DAYS = 365;   // নিজে লগআউট না করলে লগইন থাকে (ব্যবহার করলে মেয়াদ বাড়তে থাকে)
 
 function remember_cookie_set(string $value, int $expires): void
 {
@@ -407,6 +407,18 @@ function remember_forget(): void
     if (is_string($c) && $c !== '') { try { db()->DeleteRememberToken($c); } catch (Throwable $e) { } }
     unset($_COOKIE[REMEMBER_COOKIE]);
     remember_cookie_set('', time() - 3600);
+}
+
+/** "লগইন সেভ" এর মেয়াদ আবার ৩৬৫ দিন — দিনে একবার (ব্যবহার করতে থাকলে কখনো লগআউট হয় না) */
+function remember_extend(): void
+{
+    if (($_SESSION['_rem_ext'] ?? '') === date('Y-m-d')) return;
+    $_SESSION['_rem_ext'] = date('Y-m-d');
+    $c = $_COOKIE[REMEMBER_COOKIE] ?? '';
+    // আগে "লগইন সেভ" ছাড়া লগইন করা ইউজার — এখন থেকে সেভ (অটো লগআউট হবে না)
+    if ((!is_string($c) || $c === '') && ($uid = current_user_id()) !== null && empty($GLOBALS['__app'])) { remember_issue($uid); return; }
+    if (!is_string($c) || $c === '') return;
+    try { if (db()->ExtendRememberToken($c, REMEMBER_DAYS)) remember_cookie_set($c, time() + REMEMBER_DAYS * 86400); } catch (Throwable $e) { }
 }
 
 /** লগইন করা ইউজারের তথ্য সেশনে রাখা (লগইন ফর্ম আর "লগইন সেভ" — দুই জায়গাতেই) */
@@ -441,6 +453,7 @@ function remember_restore(): void
         if (!$ok) { remember_forget(); return; }
         $db->UpdateLastLogin((int)$user->Id);
         login_session_set($user);
+        remember_extend();
     } catch (Throwable $e) { error_log('[remember restore] ' . $e->getMessage()); }
 }
 
@@ -469,9 +482,19 @@ function tempdata_set(string $key, $value): void
 // ------------------------------------------------------------
 // CSRF (ASP.NET AntiForgeryToken এর মতো)
 // ------------------------------------------------------------
+const CSRF_COOKIE = 'mm_csrf';
+/** সেশন মুছে গেলেও (সার্ভার পুরোনো সেশন ফেলে দেয়) খোলা পেজের ফর্ম যেন কাজ করে — টোকেন কুকিতেও রাখা */
 function csrf_token(): string
 {
-    if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+    if (empty($_SESSION['_csrf'])) {
+        $ck = $_COOKIE[CSRF_COOKIE] ?? '';
+        $_SESSION['_csrf'] = is_string($ck) && preg_match('/^[a-f0-9]{64}$/', $ck) ? $ck : bin2hex(random_bytes(32));
+    }
+    if (($_COOKIE[CSRF_COOKIE] ?? '') !== $_SESSION['_csrf'] && !headers_sent()) {
+        setcookie(CSRF_COOKIE, $_SESSION['_csrf'], ['expires' => time() + 365 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+        $_COOKIE[CSRF_COOKIE] = $_SESSION['_csrf'];
+    }
     return $_SESSION['_csrf'];
 }
 function csrf_field(): string
@@ -483,7 +506,12 @@ function csrf_valid(): bool
     $sent = $_POST['__RequestVerificationToken']
         ?? ($_SERVER['HTTP_REQUESTVERIFICATIONTOKEN'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_SERVER['HTTP_X_XSRF_TOKEN'] ?? null)));
     if (is_array($sent)) $sent = reset($sent);
-    return !empty($_SESSION['_csrf']) && is_string($sent) && hash_equals($_SESSION['_csrf'], $sent);
+    if (!is_string($sent) || $sent === '') return false;
+    if (!empty($_SESSION['_csrf']) && hash_equals($_SESSION['_csrf'], $sent)) return true;
+    // সেশন নতুন হয়ে গেছে (অনেকক্ষণ পর) — কুকির টোকেন মিললে চলবে
+    $ck = $_COOKIE[CSRF_COOKIE] ?? '';
+    if (is_string($ck) && preg_match('/^[a-f0-9]{64}$/', $ck) && hash_equals($ck, $sent)) { $_SESSION['_csrf'] = $ck; return true; }
+    return false;
 }
 
 // ------------------------------------------------------------
@@ -1491,7 +1519,7 @@ function package_benefits_defaults(): array
     return [
         'Teacher' => [
             ['i' => 'fa-arrow-trend-up', 't' => 'Find Tutor-এ আগে দেখাবে', 'd' => 'Subscription থাকা শিক্ষকরা টিউটর তালিকার উপরের দিকে দেখান, তাই বেশি শিক্ষার্থী আপনাকে খুঁজে পাবে।'],
-            ['i' => 'fa-bullhorn', 't' => 'Teacher Wanted পোস্ট', 'd' => 'নিজের বিষয়, এলাকা আর বেতন জানিয়ে “পড়াতে চাই” পোস্ট করতে পারবেন।'],
+            ['i' => 'fa-bullhorn', 't' => 'Student Wanted পোস্ট', 'd' => 'নিজের বিষয়, এলাকা আর বেতন জানিয়ে “পড়াতে চাই” পোস্ট করতে পারবেন।'],
             ['i' => 'fa-clipboard-list', 't' => 'Tuition Circular-এ Apply', 'd' => 'শিক্ষার্থীদের Tuition পোস্ট দেখে সরাসরি Apply ও যোগাযোগ করতে পারবেন।'],
             ['i' => 'fa-users', 't' => 'স্টুডেন্ট ও ক্লাস ম্যানেজমেন্ট', 'd' => 'নিজের স্টুডেন্ট, ক্লাসের সময় আর মাসিক পেমেন্টের হিসাব এক জায়গায় রাখুন।'],
             ['i' => 'fa-headset', 't' => 'অগ্রাধিকার সাপোর্ট', 'd' => 'কোনো সমস্যা হলে Helpdesk-এ আপনার প্রশ্ন আগে দেখা হবে।'],
@@ -1981,14 +2009,14 @@ function admin_action_rule(string $action): string
     if ($map === null) {
         $map = ['Dashboard' => 'always', 'ChangeMyPassword' => 'always'];
         $groups = [
-            'users' => ['TeacherOverview', 'UserOverview', 'NewUsersExcel', 'StudentOverview', 'UserDetails', 'SuspendUser', 'UnsuspendUser', 'ToggleUserStatus', 'UpdatePassword', 'Devices', 'ApproveDevice', 'RejectDevice', 'RevokeDevice', 'SaveDeviceLock', 'SaveDeviceAuto', 'SaveDeviceMax', 'ChatFree', 'ChatFreeFind', 'ChatFreeAdd', 'ChatFreeRemove'],
-            'teachers' => ['Kyc', 'KycDecide', 'TeacherRequests', 'ProcessTeacherRequest', 'DeleteTeacherAccount', 'GetTeacherRequestDetails'],
+            'users' => ['TeacherOverview', 'UserOverview', 'NewUsersExcel', 'StudentOverview', 'StudentDistricts', 'Creators', 'CreatorStatus', 'UserDetails', 'SuspendUser', 'UnsuspendUser', 'ToggleUserStatus', 'UpdatePassword', 'Devices', 'ApproveDevice', 'RejectDevice', 'RevokeDevice', 'SaveDeviceLock', 'SaveDeviceAuto', 'SaveDeviceMax', 'ChatFree', 'ChatFreeFind', 'ChatFreeAdd', 'ChatFreeRemove'],
+            'teachers' => ['Kyc', 'KycDecide', 'KycUpdateDecide', 'TeacherRequests', 'ProcessTeacherRequest', 'DeleteTeacherAccount', 'GetTeacherRequestDetails'],
             'tuition' => ['PublicPosts', 'DeletePublicPost', 'TuitionPosts', 'QuickTuitionPost', 'AddTuitionPost', 'EditTuitionPost', 'ToggleTuitionStatus', 'ToggleShowOnHome', 'DeleteTuitionPost', 'TuitionApplications',
                 'UpdateApplicationStatus', 'DeleteTuitionApplication', 'TutorRequests', 'UpdateTutorRequestStatus', 'DeleteTutorRequest'],
             'notices' => ['ManageNotices', 'AddNotice', 'EditNotice', 'DeleteNotice', 'UploadNoticeImage'],
             'edufeed' => ['EduFeed', 'EduFeedStatus', 'ProfilePosts', 'DeleteProfilePost'],
             'reviews' => ['Reviews', 'UpdateReviewStatus', 'DeleteReview'],
-            'payments' => ['Payments', 'Refunds', 'DecideRefund', 'DeletePayments', 'TeacherPayments', 'StudentPayments', 'CoursePayments', 'ApprovePayment', 'RejectPayment', 'DeletePayment', 'Subscriptions', 'SubscriptionsCsv', 'SaveSubAlertDays', 'Referrals', 'NoBonusReferralsExcel', 'SocialReferralsExcel', 'RefLinkCheck', 'RefKindReport', 'ReferralUser', 'RefUserSearch', 'SetRefNoBonus', 'SaveReferralSettings', 'Withdrawals', 'Courses', 'LiveClasses', 'LivePayments', 'ToggleCourse', 'CourseView', 'BlockCourse', 'AddCoursePayout', 'SaveCourseSettings', 'SavePublishFee', 'ProcessWithdrawal', 'SetReferralStatus',
+            'payments' => ['Payments', 'PaymentActivity', 'Refunds', 'DecideRefund', 'DeletePayments', 'TeacherPayments', 'StudentPayments', 'CoursePayments', 'ApprovePayment', 'RejectPayment', 'DeletePayment', 'Subscriptions', 'SubscriptionsCsv', 'SaveSubAlertDays', 'Referrals', 'NoBonusReferralsExcel', 'SocialReferralsExcel', 'RefLinkCheck', 'RefKindReport', 'ReferralUser', 'RefUserSearch', 'SetRefNoBonus', 'SaveReferralSettings', 'Withdrawals', 'Courses', 'LiveClasses', 'LiveApps', 'LiveAppFee', 'LiveAppDecide', 'LiveAppPrice', 'LiveAccess', 'LiveAccessFee', 'LiveAccessReject', 'LivePayments', 'ToggleCourse', 'CourseView', 'BlockCourse', 'AddCoursePayout', 'SaveCourseSettings', 'SavePublishFee', 'ProcessWithdrawal', 'SetReferralStatus',
                 'References', 'SaveReferenceOptions', 'Partners', 'Partner', 'SavePartner', 'TogglePartner', 'DeletePartner', 'PartnerCsv', 'ResetPartnerToken'],
             'categories' => ['Categories', 'EditCategory', 'SaveCategory', 'DeleteCategory', 'ToggleCategory', 'ReorderCategories', 'SaveCategoryGroup',
                 'DeleteCategoryGroup', 'ReorderCategoryGroups', 'UploadCategoryImage', 'CategoryDefaultText'],
@@ -2077,8 +2105,13 @@ function google_seo_settings(): array
 {
     static $c = null;
     if ($c !== null) return $c;
-    try { $c = db()->GetSiteContent(['ga_id' => '', 'gsc_verify' => '']); } catch (Throwable $e) { $c = ['ga_id' => '', 'gsc_verify' => '']; }
+    // Google Tag Manager — মাষ্টার মশাইয়ের কন্টেইনার (অ্যাডমিন → Meta Pixel পেজ থেকে বদলানো / বন্ধ করা যায়)
+    $d = ['ga_id' => '', 'gsc_verify' => '', 'gtm_id' => 'GTM-MVQW65SL', 'ga_in_gtm' => '0'];
+    try { $c = db()->GetSiteContent($d); } catch (Throwable $e) { $c = $d; }
     $c['ga_id'] = preg_match('/^G-[A-Z0-9]{4,20}$/', (string)$c['ga_id']) ? (string)$c['ga_id'] : '';
+    $c['gtm_id'] = preg_match('/^GTM-[A-Z0-9]{4,12}$/', (string)$c['gtm_id']) ? (string)$c['gtm_id'] : '';
+    // GA4 ট্যাগ GTM এর ভেতরে বসানো থাকলে সাইট আলাদা করে GA4 পাঠায় না — ডুপ্লিকেট এড়াতে
+    $c['ga_direct'] = $c['ga_id'] !== '' && !($c['gtm_id'] !== '' && (string)$c['ga_in_gtm'] === '1');
     $c['gsc_verify'] = preg_match('/^[A-Za-z0-9_\-]{10,100}$/', (string)$c['gsc_verify']) ? (string)$c['gsc_verify'] : '';
     return $c;
 }
@@ -2775,3 +2808,55 @@ function seo_private_page(string $controller, string $action): bool
 
 // পড়াতে চাই / টিউশন সার্কুলার পোস্টে যোগাযোগের তথ্য ঠেকানো
 require_once __DIR__ . '/contact_guard.php';
+
+/**
+ * ইউজারের ধরন (শিক্ষক / শিক্ষার্থী) — Helpdesk এ নামের পাশে দেখাতে।
+ * ['key' => teacher|student|new|admin, 'label' => লেখা, 'pending' => যাচাই বাকি কিনা]
+ */
+function user_role_info(int $userId, ?string $role = null): array
+{
+    static $c = [];
+    $k = $userId . '|' . (string)$role;
+    if (isset($c[$k])) return $c[$k];
+    $role = $role ?? (string)(db()->GetUserById($userId)->Role ?? 'User');
+    if ($role === 'Admin') return $c[$k] = ['key' => 'admin', 'label' => t('অ্যাডমিন', 'Admin'), 'pending' => false];
+    if ($role === 'Teacher') return $c[$k] = ['key' => 'teacher', 'label' => t('শিক্ষক', 'Teacher'), 'pending' => false];
+    if ($role === 'Student') return $c[$k] = ['key' => 'student', 'label' => t('শিক্ষার্থী', 'Student'), 'pending' => false];
+    if (!db()->GetUserById($userId)) return $c[$k] = ['key' => 'none', 'label' => '', 'pending' => false];   // মুছে ফেলা অ্যাকাউন্ট
+    // User — কোন দিকে যাচ্ছে (আবেদন / Verification / সাইন আপের সময় যা বেছেছে)
+    $tr = account_track($userId);
+    if (!$tr) { try { $tr = db()->GetIntendedRole($userId); } catch (Throwable $e) { $tr = null; } }
+    if ($tr === 'teacher') return $c[$k] = ['key' => 'teacher', 'label' => t('শিক্ষক · যাচাই বাকি', 'Teacher · unverified'), 'pending' => true];
+    if ($tr === 'student') {
+        $ok = false; try { $ok = db()->KycStatus($userId, 'student') === 'Approved'; } catch (Throwable $e) { }
+        return $c[$k] = $ok ? ['key' => 'student', 'label' => t('শিক্ষার্থী', 'Student'), 'pending' => false]
+            : ['key' => 'student', 'label' => t('শিক্ষার্থী · যাচাই বাকি', 'Student · unverified'), 'pending' => true];
+    }
+    return $c[$k] = ['key' => 'new', 'label' => t('নতুন ইউজার', 'New user'), 'pending' => true];
+}
+
+/** নামের পাশের ছোট ব্যাজ (HTML) */
+function user_role_badge(int $userId, ?string $role = null): string
+{
+    $r = user_role_info($userId, $role);
+    if ($r['key'] === 'admin' || $r['key'] === 'none') return '';
+    $ic = ['teacher' => 'fa-chalkboard-user', 'student' => 'fa-user-graduate', 'new' => 'fa-user'][$r['key']];
+    return '<span class="role-badge rb-' . $r['key'] . ($r['pending'] ? ' rb-pend' : '') . '"><i class="fas ' . $ic . '"></i> ' . e($r['label']) . '</span>';
+}
+
+/** প্রোমো ভিডিওর লিংক → পেজে চালানোর লিংক: [src, চওড়া কিনা] — YouTube / Facebook; অন্য কিছু হলে null */
+function promo_embed_url(string $u): ?array
+{
+    $u = trim($u);
+    if (preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/))([\w-]{11})~', $u, $m))
+        return ['https://www.youtube.com/embed/' . $m[1] . '?rel=0', !str_contains($u, '/shorts/')];
+    $h = strtolower((string)parse_url($u, PHP_URL_HOST));
+    if (preg_match('~(^|\.)(facebook\.com|fb\.watch)$~', $h))
+        return ['https://www.facebook.com/plugins/video.php?href=' . rawurlencode($u) . '&show_text=false', !preg_match('~/(reel|share/r)/~', $u)];
+    return null;
+}
+
+// ✅ মোবাইল অ্যাপ — টোকেন থাকলে কুকি ছাড়া আলাদা সেশন। শুধু app ফোল্ডার deploy করলেও কাজ করে
+//    (index.php পুরনো হলেও চলবে; নতুন index.php একই কাজ আবার করলেও সমস্যা নেই)
+require_once __DIR__ . '/app_api.php';
+if (session_status() === PHP_SESSION_NONE && ($__mmAppTok = app_header_token()) !== '') app_session_begin($__mmAppTok);

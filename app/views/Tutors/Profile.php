@@ -236,7 +236,7 @@ if (!$full) $ViewData['Description'] = $t->FullName . ' — Tutor। ' . ($subje
             <div class="tp-sub">Undergraduate Info :</div>
             <div class="tp-tblw"><table class="tp-tbl">
                 <tr><th>Exam Title</th><th>Institute</th><th>Board</th><th>Group</th><th>Year</th><th>GPA</th></tr>
-                <?php foreach (['ssc' => 'SSC / O Level / Dakhil', 'hsc' => 'HSC / A Level / Alim'] as $k => $lbl): ?>
+                <?php foreach (['ssc' => 'SSC / O Level / Dakhil', 'hsc' => 'HSC / A Level / Alim / Diploma'] as $k => $lbl): ?>
                     <tr><td><b><?= e($d[$k . 'Title'] !== '' ? $d[$k . 'Title'] : $lbl) ?></b></td><td><?= $val($d[$k . 'Institute']) ?></td><td><?= $val($d[$k . 'Board']) ?></td><td><?= $val($d[$k . 'Group']) ?></td><td><?= $val($d[$k . 'Year']) ?></td><td><?= $val($d[$k . 'Result']) ?></td></tr>
                 <?php endforeach; ?>
             </table></div>

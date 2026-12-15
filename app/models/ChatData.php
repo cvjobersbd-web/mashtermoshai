@@ -461,6 +461,13 @@ trait ChatData
         return (int)$this->scalar('SELECT COUNT(*) FROM `ChatMessages` WHERE `Kind` = :k AND `AppId` = :a AND `SenderId` = :s AND `ReadAt` IS NULL', ['k' => $t->Kind, 'a' => $t->RefId, 's' => $senderId]) > 1;
     }
 
+    /** এই চ্যাটে একজন মোট কয়টা মেসেজ পাঠিয়েছে (ক্লাসের কার্ড বাদে) */
+    public function CountChatMessagesBy(Obj $t, int $senderId): int
+    {
+        return (int)$this->scalar('SELECT COUNT(*) FROM `ChatMessages` WHERE `Kind` = :k AND `AppId` = :a AND `SenderId` = :s AND `ClassId` IS NULL',
+            ['k' => $t->Kind, 'a' => $t->RefId, 's' => $senderId]);
+    }
+
     public function CountRecentChatMessages(int $senderId, int $seconds): int
     {
         return (int)$this->scalar('SELECT COUNT(*) FROM `ChatMessages` WHERE `SenderId` = :s AND `CreatedAt` >= :t', ['s' => $senderId, 't' => date('Y-m-d H:i:s', time() - $seconds)]);

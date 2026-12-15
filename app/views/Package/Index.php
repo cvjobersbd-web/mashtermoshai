@@ -9,7 +9,8 @@ $ViewData['Description'] = t('শিক্ষক ও শিক্ষার্থ
 $teacherPkAll = $ViewBag->TeacherPackages ?? [];
 // নরমাল আর Premium (লাইভ ক্লাস সহ) আলাদা দেখানো
 $teacherPk = array_values(array_filter($teacherPkAll, fn($p) => empty($p->IsLive)));
-$premiumPk = array_values(array_filter($teacherPkAll, fn($p) => !empty($p->IsLive)));
+// Premium (লাইভ ক্লাস) প্যাকেজ আর বিক্রি হয় না — লাইভ ক্লাস এখন টিচার ড্যাশবোর্ডের "লাইভ ক্লাসের আবেদন" দিয়ে
+$premiumPk = [];
 // Premium (লাইভ ক্লাস সহ) কার্ডগুলো একই সারিতে — Special Package (কুপন অফারের প্যাকেজ) এর ঠিক পাশে; না থাকলে শেষে
 $teacherCards = [];
 $premPlaced = false;

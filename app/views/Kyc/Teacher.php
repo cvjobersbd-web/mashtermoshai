@@ -5,6 +5,12 @@ $ViewData['Title'] = 'টিচারের Teacher Verification';
 $ViewData['Robots'] = 'noindex, nofollow';
 $D = $k ? $k->D : [];
 $showForm = $st === 'None' || $st === 'Rejected' || $st === 'Pending';  // যাচাই বাকি থাকলেও ছবি / তথ্য বদলানো যায়
+// Approve এর পরে বদল — পরিবর্তনের অনুরোধ (অ্যাডমিন দেখার আগ পর্যন্ত আগের তথ্য আর ব্লু টিক চালু)
+$upd = $ViewBag->Upd ?? null;
+$updPending = $st === 'Approved' && $upd && $upd->Status === 'Pending';
+$updRejected = $st === 'Approved' && $upd && $upd->Status === 'Rejected';
+$editApproved = $st === 'Approved' && !empty($ViewBag->Edit);
+if ($editApproved) { $showForm = true; if ($updPending) { $k = $upd; $D = $upd->D; } }
 ?>
 <?php partial('Kyc/_Styles'); ?>
 <?= csrf_field() ?>
@@ -13,10 +19,19 @@ $showForm = $st === 'None' || $st === 'Rejected' || $st === 'Pending';  // য�
         <h1 class="ky-h1"><i class="fas fa-id-card" style="color:#0EA5E9;"></i> টিচারের পরিচয় যাচাই (Teacher Verification)</h1>
         <p class="ky-sub">শিক্ষার্থী ও অভিভাবকদের নিরাপত্তার জন্য টিচারের শিক্ষা প্রতিষ্ঠানের (বিশ্ববিদ্যালয় / কলেজ / স্কুল) Academic ID Card, NID কার্ড আর যোগাযোগের নম্বর যাচাই করা হয়।</p>
         <?php if ($st === 'Pending'): ?>
-            <div class="ky-state p"><i class="fas fa-hourglass-half"></i><div><b>তথ্য যাচাই হচ্ছে</b><p>অ্যাডমিন দেখে Approve করলে নোটিফিকেশন পাবেন। ভুল ছবি দিয়ে থাকলে (যেমন Academic ID Card এর জায়গায় NID) — Approve হওয়ার আগে নিচে ছবিতে চাপ দিয়ে বদলে "আপডেট করুন" চাপুন।</p></div></div>
+            <div class="ky-state p"><i class="fas fa-hourglass-half"></i><div><b>তথ্য যাচাই হচ্ছে</b><p>অ্যাডমিন দেখে Approve করলে নোটিফিকেশন পাবেন। ভুল ছবি দিয়ে থাকলে (যেমন Academic ID Card এর জায়গায় NID) — Approve হওয়ার আগে নিচে ছবিতে চাপ দিয়ে বদলে "আপডেট করুন" চাপুন।<?php if (in_array(db()->GetUserTeacherRequestStatus((int)current_user_id()), ['Pending', 'AwaitingPayment'], true)): ?><br><a href="/Teacher/RequestForm?edit=1" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 14px;border-radius:9px;background:#1A6FD8;color:#fff;font-weight:700;text-decoration:none;"><i class="fas fa-pen-to-square"></i> পুরো ফর্ম এডিট করুন (Become a Tutor)</a><?php endif; ?></p></div></div>
         <?php elseif ($st === 'Approved'): ?>
             <div class="ky-state ok"><i class="fas fa-circle-check"></i><div><b>আপনার Teacher Verification Approve হয়েছে</b><p>ধন্যবাদ! আপনার পরিচয় যাচাই করা হয়েছে।</p></div></div>
-        <?php elseif ($st === 'Rejected'): ?>
+        <?php endif; ?>
+        <?php if ($updPending): ?>
+            <div class="ky-state p"><i class="fas fa-hourglass-half"></i><div><b>আপনার পরিবর্তন অ্যাডমিন দেখছেন</b><p>অ্যাডমিন Approve করলে নতুন তথ্য চালু হবে। ততক্ষণ আগের Approve করা তথ্য, ব্লু টিক আর সব সুবিধা আগের মতোই থাকবে।</p></div></div>
+        <?php elseif ($updRejected): ?>
+            <div class="ky-state no"><i class="fas fa-circle-xmark"></i><div><b>আপনার শেষ পরিবর্তন গ্রহণ করা হয়নি</b><p><?= !is_blank($upd->AdminNote) ? 'কারণ: ' . e($upd->AdminNote) . '<br>' : '' ?>আগের Approve করা তথ্যই চালু আছে। চাইলে ঠিক করে আবার পাঠাতে পারেন।</p></div></div>
+        <?php endif; ?>
+        <?php if ($editApproved): ?>
+            <div class="ky-state p" style="background:#EFF7FF;border-color:#CFE4FB;color:#24476E;"><i class="fas fa-pen-to-square" style="color:#1A6FD8;"></i><div><b>Approve করা তথ্য বদলাচ্ছেন</b><p>যেটা বদলাতে চান শুধু সেটা ঠিক করে "অ্যাডমিনের কাছে পাঠান" চাপুন। ছবি না বদলালে আগের ছবিই থাকবে। অ্যাডমিন Approve করলে নতুন তথ্য চালু হবে। <a href="/Kyc/Teacher" style="font-weight:800;color:inherit;">বাতিল</a><?php if (current_role() === 'Teacher'): ?><br>পড়ানোর ডিটেলস (বিষয়, এলাকা, বেতন…) বদলাতে: <a href="/Teacher/EditDetails" style="font-weight:800;color:inherit;">Tutor Details এডিট</a><?php endif; ?></p></div></div>
+        <?php endif; ?>
+        <?php if ($st === 'Rejected'): ?>
             <div class="ky-state no"><i class="fas fa-circle-xmark"></i><div><b>তথ্য গ্রহণ করা হয়নি</b><p><?= !is_blank($k->AdminNote) ? 'কারণ: ' . e($k->AdminNote) . '<br>' : '' ?>নিচে ঠিক করে আবার জমা দিন।</p></div></div>
         <?php endif; ?>
 
@@ -24,6 +39,7 @@ $showForm = $st === 'None' || $st === 'Rejected' || $st === 'Pending';  // য�
             $imgs = $isUni ? ['front' => 'Academic ID · সামনে', 'back' => 'Academic ID · পেছনে'] + (!empty($D['nidFront']) ? ['nidfront' => $isBirth ? 'জন্ম নিবন্ধন সনদ' : 'NID · সামনে'] : []) + (!empty($D['nidBack']) ? ['nidback' => $isBirth ? 'জন্ম নিবন্ধন · ২য় পাতা' : 'NID · পেছনে'] : []) : ['front' => 'NID · সামনে', 'back' => 'NID · পেছনে']; ?>
         <?php if (!$showForm): ?>
             <div class="ky-card">
+                <?php if ($st === 'Approved'): ?><div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><a href="/Kyc/Teacher?edit=1" class="ky-btn" style="padding:8px 16px;font-size:14px;text-decoration:none;"><i class="fas fa-pen-to-square"></i> তথ্য বদলান</a></div><?php endif; ?>
                 <div class="ky-sum">
                     <div><small>মোবাইল</small><b><?= e($D['mobile'] ?? '') ?></b></div>
                     <div><small>WhatsApp</small><b><?= e($D['whatsapp'] ?? '') ?></b></div>
@@ -59,7 +75,7 @@ $showForm = $st === 'None' || $st === 'Rejected' || $st === 'Pending';  // য�
             </div>
             <div class="ky-f" data-f="kycNid" style="max-width:300px;"><label class="l" for="kycNid">NID নম্বর <small>(ঐচ্ছিক)</small></label><input type="text" id="kycNid" name="kycNid" maxlength="20" inputmode="numeric" value="<?= e((string)($D['nid'] ?? '')) ?>" /></div>
             <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-                <button type="submit" class="ky-btn" id="kyBtn"><?= $st === 'Pending' ? '<i class="fas fa-rotate"></i> আপডেট করুন' : '<i class="fas fa-paper-plane"></i> জমা দিন' ?></button>
+                <button type="submit" class="ky-btn" id="kyBtn"><?= $editApproved ? '<i class="fas fa-paper-plane"></i> অ্যাডমিনের কাছে পাঠান' : ($st === 'Pending' ? '<i class="fas fa-rotate"></i> আপডেট করুন' : '<i class="fas fa-paper-plane"></i> জমা দিন') ?></button>
                 <span class="ky-msg" id="kyMsg"></span>
             </div>
         </form>

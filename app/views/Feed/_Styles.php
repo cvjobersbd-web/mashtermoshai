@@ -66,7 +66,9 @@
     .ef-fb-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #1877F2; text-decoration: none; padding: 6px 16px 0; }
     .ef-fb-link:hover { text-decoration: underline; }
 
-    .ef-counts { display: flex; justify-content: space-between; padding: 9px 16px; font-size: 13px; color: #64748B; }
+    .ef-counts { display: flex; align-items: center; gap: 14px; padding: 9px 16px; font-size: 13px; color: #64748B; }
+    .ef-counts > [data-likes] { margin-right: auto; }
+    .ef-views { display: inline-flex; align-items: center; gap: 5px; color: #475569; font-weight: 600; }
     .ef-counts button { border: none; background: none; color: inherit; cursor: pointer; padding: 0; font-family: inherit; font-size: 13px; }
     .ef-counts button:hover { text-decoration: underline; }
     .ef-acts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #EEF2F7; padding: 4px 8px; }

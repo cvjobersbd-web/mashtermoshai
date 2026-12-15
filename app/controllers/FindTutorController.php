@@ -50,8 +50,12 @@ class FindTutorController extends Controller
                 'GithubProfile', 'PortfolioLink', 'LinkedInProfile', 'ProfileImageLink']
             : ['Id', 'FullName', 'Gender', 'AgeRange', 'EducationLevel', 'ExamDegreeTitle',
                 'InstitutionName', 'PassingYear', 'Country', 'YearsOfExperience', 'ProfileImageLink'];
+        // Teacher Verification Approve না হলে অন্যরা শুধু নাম আর ছবি পান — ফর্মের ডিটেলস না
+        $verified = has_blue_tick((int)$user->Id);
+        if (!$full && !$verified) $keys = ['Id', 'FullName', 'ProfileImageLink'];
         $out = [];
         foreach ($keys as $k) $out[$k] = $user->$k;
+        $out['IsVerified'] = $verified;
         // প্যাকেজ ছাড়া দর্শক টিচারের আসল ছবি পান না — ছোট থাম্বনেইল
         if (!$full && !viewer_sees_teacher_photos() && !empty($out['ProfileImageLink'])) $out['ProfileImageLink'] = teacher_thumb_url((int)$user->Id, $out['ProfileImageLink']) ?: null;
         $out['IsSaved'] = $me !== null && $user->Role === 'Teacher' ? $this->db->IsSaved($me, 'tutor', (int)$user->Id) : false;
@@ -64,6 +68,17 @@ class FindTutorController extends Controller
     {
         try {
             // নির্দিষ্ট টিচারকে Direct Request — প্যাকেজ নেওয়া শিক্ষার্থী, অথবা ৳২০ এর "১টা Apply" থাকলে (একটা খরচ হয়)
+            // নির্দিষ্ট টিচারকে রিকোয়েস্ট: ক্রম — লগইন → Student Verification Approve → প্যাকেজ (বা ১টা Apply)
+            if (!is_blank(input_str('tutorId')) && current_user_id() !== null && current_role() === 'User') {
+                $ks = $this->db->KycStatus((int)current_user_id(), 'student');
+                $back = (string)(parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH) ?? '');   // ফর্ম জমার পর এই পেজে ফেরে
+                if (!is_local_url($back)) $back = '/Tutors';
+                if ($ks !== 'Approved') json_response(['success' => false, 'needKyc' => true, 'linkText' => 'ভেরিফিকেশন করুন →',
+                    'needPackage' => '/Kyc/Student?next=' . rawurlencode($back),
+                    'message' => $ks === 'Pending'
+                        ? 'আপনার Student Verification যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিচারকে রিকোয়েস্ট পাঠাতে পারবেন।'
+                        : 'টিচারকে সরাসরি রিকোয়েস্ট পাঠাতে আগে Student Verification করুন, তারপর প্যাকেজ নিন।']);
+            }
             $useApply = false;
             if (!is_blank(input_str('tutorId')) && !viewer_can_contact_teachers()
                 && current_user_id() !== null && current_role() === 'User' && $this->db->GetApplyCredits((int)current_user_id(), 'SApply') > 0) $useApply = true;
@@ -214,7 +229,7 @@ class FindTutorController extends Controller
         if ($this->db->CreateTeachWantedPost($post, $err)) {
             pixel_track('PostRequest', ['content_name' => 'Teach Post (পড়াতে চাই)', 'post_type' => 'teacher']);
             tg_notify_post('🧑‍🏫 "পড়াতে চাই" তে নতুন পোস্ট', tg_who() . ' (টিচার) পোস্ট করেছেন' . ($content !== '' ? ":\n" . $content : ($videoUrl ? ' — ভিডিও' : ' — ছবি')), '/FindTutor');
-            json_response(['success' => true, 'id' => $post->Id]);
+            json_response(['success' => true, 'id' => $post->Id, 'verifyNote' => !has_blue_tick($userId)]);
         }
         if ($imageUrl) $this->deleteTeachImage($imageUrl);
         if ($videoUrl) delete_upload($videoUrl);

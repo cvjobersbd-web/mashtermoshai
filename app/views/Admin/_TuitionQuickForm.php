@@ -59,7 +59,7 @@ $errs = $GLOBALS['__ModelErrors'] ?? [];
 
             <label class="tq-lbl" for="Title">শিরোনাম <span class="req">*</span></label>
             <input type="text" name="Title" id="Title" class="tq-in" value="<?= e($Model->Title) ?>" maxlength="300" required
-                   placeholder="যেমন: টিচার লাগবে — কোতোয়ালী, চট্টগ্রাম (ক্লাস ৬-৮)" />
+                   placeholder="যেমন: টিচার দরকার — কোতোয়ালী, চট্টগ্রাম (ক্লাস ৬-৮)" />
             <?php if (isset($errs['Title'])): ?><div class="tq-err"><?= e($errs['Title']) ?></div><?php endif; ?>
             <div class="tq-tip">ছোট করে — কোন এলাকা, কোন ক্লাস।</div>
 

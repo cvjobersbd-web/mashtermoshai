@@ -15,6 +15,8 @@ class PaymentController extends Controller
     {
         $role = (string)session_get('UserRole');
         if ($role === 'Admin') return 'অ্যাডমিন অ্যাকাউন্ট দিয়ে প্যাকেজ কেনা যায় না।';
+        // Premium (লাইভ ক্লাস) প্যাকেজ আর বিক্রি হয় না — লাইভ ক্লাস এখন আলাদা আবেদনে (আগে যারা কিনেছে তাদের মেয়াদ পর্যন্ত চালু)
+        if (!empty($pkg->IsLive)) return 'লাইভ ক্লাসের প্যাকেজ এখন আর কেনা যায় না — টিচার ড্যাশবোর্ড থেকে "লাইভ ক্লাসের আবেদন" করুন।';
         $track = account_track((int)current_user_id());
         // ৳২০ এর "১টা Apply" — শিক্ষার্থী (SApply) আর টিচার (TApply)
         if ($pkg->Audience === 'SApply') {
@@ -82,12 +84,34 @@ class PaymentController extends Controller
             'DurationLabel' => 'আজীবন অ্যাক্সেস · ' . ($c->TeacherName ?: 'মাষ্টার মশাই'), 'DurationMonths' => 0, 'PostLimit' => 0]);
     }
 
+    /** চ্যাট থেকে লাইভ ক্লাসের অনুমতির প্লাটফর্ম ফি (অ্যাডমিন ঠিক করে পাঠিয়েছেন) — প্যাকেজের মতো অবজেক্ট */
+    private function liveReqPkg(int $id): ?Obj
+    {
+        $r = $id ? $this->db->GetLiveReq($id) : null;
+        if (!$r || $r->TeacherId !== (int)current_user_id() || $r->Status !== 'FeeSent' || !$r->Fee) return null;
+        return obj(['Id' => 0, 'LiveReqId' => $r->Id, 'Name' => 'লাইভ ক্লাসের প্লাটফর্ম ফি — ' . bn_num($r->Hours) . ' ঘণ্টা', 'Price' => (int)$r->Fee, 'Audience' => 'LiveAccess', 'IsActive' => true,
+            'RegularPrice' => null, 'Discount' => 0, 'DurationLabel' => 'একবারই — পেমেন্ট সফল হলে চ্যাট থেকে ' . bn_num($r->Hours) . ' ঘণ্টা লাইভ ক্লাস নিতে পারবেন', 'DurationMonths' => 0, 'PostLimit' => 0, 'IsApply' => true]);
+    }
+
+    private function liveReqBlockReason(Obj $pkg): ?string
+    {
+        if ((int)$this->db->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `LiveReqId` = :r AND `Status` = 'Pending'", ['r' => $pkg->LiveReqId]) > 0)
+            return 'এই ফি এর পেমেন্ট যাচাইয়ের অপেক্ষায় আছে — Accept হলেই লাইভ ক্লাস চালু হবে।';
+        return null;
+    }
+
     /** টিচারের নিজের কোর্স / লাইভ ক্লাস প্রকাশ ফি — প্যাকেজের মতো অবজেক্ট */
     private function publishPkg(int $courseId): ?Obj
     {
         $c = $courseId ? $this->db->GetCourse($courseId) : null;
         $me = (int)current_user_id();
         if (!$c || (int)$c->TeacherId !== $me || $c->PublishPaid || $c->AdminBlocked) return null;
+        // লাইভ ক্লাসের আবেদন — অ্যাডমিন এই ক্লাসের জন্য যে প্লাটফর্ম ফি ঠিক করে দিয়েছেন
+        if ($c->AppStatus !== '') {
+            if ($c->AppStatus !== 'FeeSent' || !$c->PlatformFee) return null;
+            return obj(['Id' => 0, 'CourseId' => $c->Id, 'Course' => $c, 'Name' => 'লাইভ ক্লাস প্লাটফর্ম ফি — ' . $c->Title, 'Price' => (int)$c->PlatformFee, 'Audience' => 'Publish', 'IsActive' => true,
+                'RegularPrice' => null, 'Discount' => 0, 'DurationLabel' => 'একবারই — পেমেন্টের পর অ্যাডমিন Approve করলে লাইভ ক্লাস কোর্স পেজে প্রকাশ হবে', 'DurationMonths' => 0, 'PostLimit' => 0, 'IsPublishFee' => true]);
+        }
         $fee = course_publish_fee($c->Kind);
         if (!$fee) return null;
         $kl = $c->Kind === 'live' ? 'লাইভ ক্লাস' : 'কোর্স';
@@ -110,6 +134,13 @@ class PaymentController extends Controller
         if ($this->db->IsEnrolled($pkg->CourseId, $uid)) return 'আপনি এই কোর্সে আগেই ভর্তি আছেন।';
         if ((int)$this->db->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `UserId` = :u AND `CourseId` = :c AND `Status` = 'Pending'", ['u' => $uid, 'c' => $pkg->CourseId]) > 0)
             return 'এই কোর্সের একটা পেমেন্ট যাচাইয়ের অপেক্ষায় আছে — অ্যাডমিন Approve করলেই কোর্স খুলে যাবে।';
+        // লাইভ ক্লাস — সিট পূর্ণ বা ক্লাসের সময় পার হয়ে গেলে আর কেনা যায় না
+        $c = $pkg->Course;
+        if ($c->Kind === 'live' && $c->AppStatus !== '') {
+            if ($c->MaxStudents > 0 && $this->db->CountSeatsTaken($c->Id) >= $c->MaxStudents) return 'দুঃখিত, এই লাইভ ক্লাসের সব সিট পূর্ণ হয়ে গেছে।';
+            $l = $this->db->GetLiveAppLesson($c->Id);
+            if ($l && $l->StartsAt && strtotime((string)$l->StartsAt) + 60 * (int)$l->DurationMin < time()) return 'এই লাইভ ক্লাসের সময় শেষ হয়ে গেছে।';
+        }
         return null;
     }
 
@@ -118,8 +149,15 @@ class PaymentController extends Controller
         $id = (int)input_int('id', 0);
         $courseId = (int)input_int('course', 0);
         $pubId = (int)input_int('publish', 0);
+        $lrId = (int)input_int('liveaccess', 0);
         if (current_user_id() === null) $this->redirectToAction('Login', 'Account', ['returnUrl' => $courseId ? '/Payment/Checkout?course=' . $courseId : '/Payment/Checkout/' . $id]);
         $uid = (int)current_user_id();
+        if ($lrId) {
+            $pkg = $this->liveReqPkg($lrId);
+            if (!$pkg) redirect('/Chat');
+            $this->view(null, $pkg, ['Methods' => $this->db->GetPaymentMethods(true), 'BlockReason' => $this->liveReqBlockReason($pkg),
+                'PendingCount' => $this->db->CountUserPendingPayments($uid), 'RefOptions' => [], 'RefSel' => ['', '']]);
+        }
         if ($pubId) {
             $pkg = $this->publishPkg($pubId);
             if (!$pkg) redirect('/Course/Manage');
@@ -151,7 +189,12 @@ class PaymentController extends Controller
     {
         $courseId = (int)input_int('courseId', 0);
         $pubId = (int)input_int('publishId', 0);
-        if ($pubId) {
+        $lrId = (int)input_int('liveReqId', 0);
+        if ($lrId) {
+            $pkg = $this->liveReqPkg($lrId);
+            if (!$pkg) $this->fail('এই ফি এর দরকার নেই বা রিকোয়েস্ট পাওয়া যায়নি।');
+            if ($why = $this->liveReqBlockReason($pkg)) $this->fail($why);
+        } elseif ($pubId) {
             $pkg = $this->publishPkg($pubId);
             if (!$pkg) $this->fail('এই প্রকাশ ফি দেওয়ার দরকার নেই বা কোর্স পাওয়া যায়নি।');
             if ($why = $this->publishBlockReason($pkg)) $this->fail($why);
@@ -167,7 +210,7 @@ class PaymentController extends Controller
         }
         // কুপন কোড (স্পেশাল অফার) — ঠিক থাকলে প্যাকেজের দাম কুপনের দামে নামে
         $couponCode = strtoupper(preg_replace('/\s+/', '', (string)input_str('couponCode', '')));
-        if ($couponCode !== '' && !$courseId) {
+        if ($couponCode !== '' && !$courseId && empty($pkg->LiveReqId)) {
             $cerr = null;
             $cp = $this->db->CheckCoupon($couponCode, $pkg, $uid, $cerr);
             if ($cp === null) $this->fail($cerr . ' (কুপন না থাকলে ঘরটা ফাঁকা রাখুন)', ['field' => 'couponCode']);
@@ -292,8 +335,9 @@ class PaymentController extends Controller
         $url = $full ? '' : save_upload($file, 'payments', 'rcpt_' . $uid . '_' . bin2hex(random_bytes(12)), $ext);
         try {
             if ($courseId) $this->db->EnsureCourseTables();
-            $id = $this->db->CreatePaymentRequest(($courseId ? ['CourseId' => $courseId] : []) + [
-                'UserId' => $uid, 'PackageId' => $courseId ? null : $pkg->Id, 'PackageName' => $courseId ? mb_substr((!empty($pkg->IsPublishFee) ? '' : 'কোর্স: ') . $pkg->Name, 0, 80) : $pkg->Name, 'Audience' => $pkg->Audience, 'Amount' => $payable,
+            if (!empty($pkg->LiveReqId)) $this->db->EnsureLiveAccessTable();
+            $id = $this->db->CreatePaymentRequest(($courseId ? ['CourseId' => $courseId] : []) + (!empty($pkg->LiveReqId) ? ['LiveReqId' => (int)$pkg->LiveReqId] : []) + [
+                'UserId' => $uid, 'PackageId' => ($courseId || !empty($pkg->LiveReqId)) ? null : $pkg->Id, 'PackageName' => $courseId ? mb_substr((!empty($pkg->IsPublishFee) ? '' : 'কোর্স: ') . $pkg->Name, 0, 80) : $pkg->Name, 'Audience' => $pkg->Audience, 'Amount' => $payable,
                 'DurationMonths' => $pkg->DurationMonths, 'PostLimit' => $pkg->PostLimit, 'MethodId' => $full ? null : $method->Id, 'MethodName' => $full ? 'রেফারেল ব্যালেন্স' : $method->Name,
                 'AccountId' => $full ? null : $acc->Id, 'AccountInfo' => mb_substr($info, 0, 200), 'TxnId' => $txn !== '' ? $txn : null, 'PayDate' => $date,
                 'ReceiptUrl' => $url, 'Note' => $note !== '' ? $note : null,
@@ -338,7 +382,7 @@ class PaymentController extends Controller
         // পরে (EPS থেকে ফিরে) পেমেন্ট রিকোয়েস্ট বানাতে যা লাগবে — দাম এখনকার, পরে প্যাকেজের দাম বদলালেও ইউজার যা দিয়েছে সেটাই থাকে
         $order = [
             'pkg' => ['Id' => (int)$pkg->Id, 'Name' => (string)$pkg->Name, 'Audience' => (string)$pkg->Audience, 'Price' => (int)$pkg->Price,
-                'DurationMonths' => (int)$pkg->DurationMonths, 'PostLimit' => (int)$pkg->PostLimit, 'IsPublishFee' => !empty($pkg->IsPublishFee), 'IsApply' => !empty($pkg->IsApply)],
+                'DurationMonths' => (int)$pkg->DurationMonths, 'PostLimit' => (int)$pkg->PostLimit, 'IsPublishFee' => !empty($pkg->IsPublishFee), 'IsApply' => !empty($pkg->IsApply), 'LiveReqId' => (int)($pkg->LiveReqId ?? 0)],
             'courseId' => (int)$o['courseId'], 'couponCode' => $o['couponCode'], 'disc' => (int)$o['disc'], 'payable' => (int)$o['payable'],
             'ref' => $o['ref'], 'refCode' => $o['refCode'], 'note' => $note,
         ];
@@ -346,7 +390,7 @@ class PaymentController extends Controller
         catch (Throwable $e) { error_log('[eps create] ' . $e->getMessage()); $this->fail('পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন।'); }
         $u = $this->db->GetUserById((int)$uid);
         $ret = $this->epsReturnBase() . '/Payment/EpsReturn/' . $row->Id;
-        $kind = in_array($pkg->Audience, ['Course', 'Publish'], true) ? ($pkg->Audience === 'Publish' ? 'Publish fee' : 'Course') : $pkg->Audience . ' package';
+        $kind = $pkg->Audience === 'LiveAccess' ? 'Live class fee' : (in_array($pkg->Audience, ['Course', 'Publish'], true) ? ($pkg->Audience === 'Publish' ? 'Publish fee' : 'Course') : $pkg->Audience . ' package');
         try {
             $r = Eps::initialize([
                 'merchantTxnId' => $row->MerchantTxnId, 'orderId' => 'MM' . $row->Id . '-' . $row->MerchantTxnId, 'amount' => (int)$o['payable'], 'ip' => client_ip(),
@@ -401,8 +445,9 @@ class PaymentController extends Controller
         $note = 'EPS-এ পরিশোধিত' . ($fe !== '' ? ' (' . $fe . ')' : '') . ' · Ref ' . $row->MerchantTxnId . ($row->Mode === 'sandbox' ? ' · SANDBOX টেস্ট' : '') . ((string)($d['note'] ?? '') !== '' ? ' · ' . $d['note'] : '');
         try {
             if ($courseId) $this->db->EnsureCourseTables();
-            $id = $this->db->CreatePaymentRequest(($courseId ? ['CourseId' => $courseId] : []) + [
-                'UserId' => $row->UserId, 'PackageId' => $courseId ? null : (int)$pkg->Id,
+            if (!empty($pkg->LiveReqId)) $this->db->EnsureLiveAccessTable();
+            $id = $this->db->CreatePaymentRequest(($courseId ? ['CourseId' => $courseId] : []) + (!empty($pkg->LiveReqId) ? ['LiveReqId' => (int)$pkg->LiveReqId] : []) + [
+                'UserId' => $row->UserId, 'PackageId' => ($courseId || !empty($pkg->LiveReqId)) ? null : (int)$pkg->Id,
                 'PackageName' => $courseId ? mb_substr((!empty($pkg->IsPublishFee) ? '' : 'কোর্স: ') . $pkg->Name, 0, 80) : mb_substr((string)$pkg->Name, 0, 80),
                 'Audience' => $pkg->Audience, 'Amount' => (int)$d['payable'], 'DurationMonths' => (int)$pkg->DurationMonths, 'PostLimit' => (int)$pkg->PostLimit,
                 'MethodId' => null, 'MethodName' => 'EPS', 'AccountId' => null, 'AccountInfo' => mb_substr('EPS অনলাইন পেমেন্ট' . ($fe !== '' ? ' · ' . $fe : ''), 0, 200),

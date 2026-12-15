@@ -8,7 +8,31 @@ $D = $k ? $k->D : [];
 $u = db()->GetUserById((int)current_user_id());
 $v = fn($key, $def = '') => (string)($D[$key] ?? $def);
 $teacherAcc = !empty($ViewBag->TeacherAcc);
-$showForm = ($st === 'None' || $st === 'Rejected') && !$teacherAcc;
+// যাচাই বাকি (Pending) থাকলে ?edit=1 দিয়ে একই ফর্ম এডিট করা যায়
+$editing = $st === 'Pending' && !empty($ViewBag->Edit) && !$teacherAcc && empty($D['adminGranted']);
+// Approve এর পরে বদল — পরিবর্তনের অনুরোধ (অ্যাডমিন দেখার আগ পর্যন্ত আগের তথ্যই চালু)
+$upd = $ViewBag->Upd ?? null;
+$updPending = $st === 'Approved' && $upd && $upd->Status === 'Pending';
+$updRejected = $st === 'Approved' && $upd && $upd->Status === 'Rejected';
+$editApproved = $st === 'Approved' && !empty($ViewBag->Edit) && !$teacherAcc;
+if ($editApproved) {
+    $editing = true;
+    if ($updPending) { $k = $upd; $D = $upd->D; }   // আগের পাঠানো (যাচাই বাকি) পরিবর্তন থেকে শুরু
+}
+$showForm = (($st === 'None' || $st === 'Rejected') && !$teacherAcc) || $editing;
+// অর্ধেক পূরণ করে চলে গেলে — আগের খসড়া ফর্মে বসানো (ফর্ম দেখানোর সময়ই)
+$draft = $ViewBag->Draft ?? null;
+$draftAt = null;
+if ($showForm && $draft && $draft['data'] !== '') {
+    $dA = []; parse_str($draft['data'], $dA);
+    foreach (['fullName', 'mobile', 'whatsapp', 'fatherName', 'fatherMobile', 'motherName', 'motherMobile', 'permanentAddress', 'presentAddress', 'district', 'classLevel', 'group', 'institution'] as $f)
+        if (isset($dA[$f]) && is_string($dA[$f])) $D[$f] = $dA[$f];
+    foreach (['ssc', 'hsc'] as $ex) if (isset($dA[$ex . 'Status'])) $D[$ex] = ['status' => (string)$dA[$ex . 'Status'], 'year' => (string)($dA[$ex . 'Year'] ?? ''), 'gpa' => (string)($dA[$ex . 'Gpa'] ?? ''), 'board' => (string)($dA[$ex . 'Board'] ?? '')];
+    $draftAt = $draft['at'];
+}
+if ($showForm && $draft && $draft['files']) $draftAt = $draftAt ?? $draft['at'];
+// $D বদলেছে (পরিবর্তনের অনুরোধ / খসড়া) — তাই নতুন করে
+$v = fn($key, $def = '') => (string)($D[$key] ?? $def);
 $next = (string)($ViewBag->Next ?? '');
 $groups = ['প্রাক-প্রাথমিক' => ['play', 'nursery', 'kg'], 'প্রাথমিক (Class 1–5)' => ['c1', 'c2', 'c3', 'c4', 'c5'], 'মাধ্যমিক (Class 6–10)' => ['c6', 'c7', 'c8', 'c9', 'c10'],
     'উচ্চ মাধ্যমিক' => ['c11', 'c12'], 'ডিপ্লোমা / বিশ্ববিদ্যালয়' => ['diploma', 'uni1', 'uni2', 'uni3', 'uni4', 'masters']];
@@ -29,13 +53,23 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
             <div class="ky-state p"><i class="fas fa-hourglass-half"></i><div><b>ফর্ম যাচাই হচ্ছে</b><p>আপনার তথ্য অ্যাডমিনের কাছে আছে। এর মধ্যেই শিক্ষার্থী প্যাকেজ কিনে পেমেন্ট করতে পারবেন — অ্যাডমিন ফর্ম Approve করে পেমেন্ট Accept করবেন। Approve হলে আপনার অ্যাকাউন্ট <b>User</b> থেকে <b>Student</b> হয়ে যাবে।<?php if ($next !== ''): ?> <a href="<?= e($next) ?>" style="font-weight:800;color:inherit;">চালিয়ে যান →</a><?php else: ?> <a href="/Package?for=student" style="font-weight:800;color:inherit;">প্যাকেজ দেখুন →</a><?php endif; ?></p></div></div>
         <?php elseif ($st === 'Approved'): ?>
             <div class="ky-state ok"><i class="fas fa-circle-check"></i><div><b>আপনার Student Verification Approve হয়েছে</b><p>এখন প্যাকেজ কিনতে ও সব সুবিধা ব্যবহার করতে পারবেন।<?php if ($next !== ''): ?> <a href="<?= e($next) ?>" style="font-weight:800;color:inherit;">চালিয়ে যান →</a><?php endif; ?></p></div></div>
-        <?php elseif ($st === 'Rejected'): ?>
+        <?php endif; ?>
+        <?php if ($updPending): ?>
+            <div class="ky-state p"><i class="fas fa-hourglass-half"></i><div><b>আপনার পরিবর্তন অ্যাডমিন দেখছেন</b><p>অ্যাডমিন Approve করলে নতুন তথ্য চালু হবে। ততক্ষণ আগের Approve করা তথ্য, ব্লু টিক আর সব সুবিধা আগের মতোই থাকবে।</p></div></div>
+        <?php elseif ($updRejected): ?>
+            <div class="ky-state no"><i class="fas fa-circle-xmark"></i><div><b>আপনার শেষ পরিবর্তন গ্রহণ করা হয়নি</b><p><?= !is_blank($upd->AdminNote) ? 'কারণ: ' . e($upd->AdminNote) . '<br>' : '' ?>আগের Approve করা তথ্যই চালু আছে। চাইলে ঠিক করে আবার পাঠাতে পারেন।</p></div></div>
+        <?php endif; ?>
+        <?php if ($st === 'Rejected' && !$teacherAcc): ?>
             <div class="ky-state no"><i class="fas fa-circle-xmark"></i><div><b>ফর্মটা গ্রহণ করা হয়নি</b><p><?= !is_blank($k->AdminNote) ? 'কারণ: ' . e($k->AdminNote) . '<br>' : '' ?>নিচে তথ্য ঠিক করে আবার জমা দিন।</p></div></div>
         <?php endif; ?>
 
+        <?php if ($editing): ?>
+            <div class="ky-state p" style="background:#EFF7FF;border-color:#CFE4FB;color:#24476E;"><i class="fas fa-pen-to-square" style="color:#1A6FD8;"></i><div><b><?= $editApproved ? 'Approve করা তথ্য বদলাচ্ছেন' : 'জমা দেওয়া ফর্ম এডিট করছেন' ?></b><p>যেটা বদলাতে চান শুধু সেটা ঠিক করে নিচে "<?= $editApproved ? 'অ্যাডমিনের কাছে পাঠান' : 'আপডেট করুন' ?>" চাপুন। ছবি না বদলালে আগের ছবিই থাকবে।<?= $editApproved ? ' অ্যাডমিন দেখে Approve করলে নতুন তথ্য চালু হবে — ততক্ষণ আগের তথ্য আর ব্লু টিক থাকবে।' : '' ?> <a href="/Kyc/Student" style="font-weight:800;color:inherit;">বাতিল</a></p></div></div>
+        <?php endif; ?>
         <?php if (!$showForm && !($teacherAcc && ($st === 'None' || $st === 'Rejected')) && empty($D['adminGranted'])): ?>
             <div class="ky-card">
-                <h3><i class="fas fa-user-graduate" style="color:#0EA5E9;"></i> জমা দেওয়া তথ্য</h3>
+                <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span><i class="fas fa-user-graduate" style="color:#0EA5E9;"></i> জমা দেওয়া তথ্য</span>
+                    <?php if (($st === 'Pending' || $st === 'Approved') && !$teacherAcc): ?><a href="/Kyc/Student?edit=1<?= $next !== '' ? '&amp;next=' . e(rawurlencode($next)) : '' ?>" class="ky-btn" style="margin-left:auto;padding:8px 16px;font-size:14px;text-decoration:none;"><i class="fas fa-pen-to-square"></i> <?= $st === 'Approved' ? 'তথ্য বদলান' : 'ফর্ম এডিট করুন' ?></a><?php endif; ?></h3>
                 <div class="ky-sum">
                     <div><small>নাম</small><b><?= e($v('fullName')) ?></b></div>
                     <div><small>ক্লাস</small><b><?= e($cls[$v('classLevel')] ?? '') ?><?= $v('group') !== '' ? ' · ' . e($v('group')) : '' ?></b></div>
@@ -52,6 +86,7 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
                 <div class="ky-ids"><img src="/Kyc/File/<?= (int)$k->Id ?>?side=front" alt="ID কার্ড — সামনে" /><img src="/Kyc/File/<?= (int)$k->Id ?>?side=back" alt="ID কার্ড — পেছনে" /></div>
             </div>
         <?php elseif ($showForm): ?>
+        <?php partial('Kyc/_Autosave', ['form' => 'student', 'formId' => 'kyForm', 'files' => ['fileFront' => 'stuFront', 'fileBack' => 'stuBack'], 'draftAt' => $draftAt]); ?>
         <form id="kyForm" autocomplete="off" novalidate>
             <div class="ky-card">
                 <h3><span class="n">১</span> শিক্ষার্থীর তথ্য</h3>
@@ -113,10 +148,11 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
                 <h3><span class="n">৫</span> স্টুডেন্ট ID কার্ডের ছবি</h3>
                 <div class="ky-lock"><i class="fas fa-lock"></i> ছবি শুধু অ্যাডমিন যাচাইয়ের জন্য দেখবেন — সাইটে কোথাও দেখানো হবে না। ID কার্ড না থাকলে (ছোটদের ক্ষেত্রে) জন্ম নিবন্ধন সনদের ছবি দিন।</div>
                 <div class="ky-g2">
-                    <?php foreach (['Front' => 'সামনের দিক', 'Back' => 'পেছনের দিক'] as $side => $lbl): $has = $k && kyc_file_path($k->{'File' . $side}); ?>
+                    <?php foreach (['Front' => 'সামনের দিক', 'Back' => 'পেছনের দিক'] as $side => $lbl): $dn = KycController::draftName((int)current_user_id(), 'stu' . $side);
+                        $src = $dn ? '/Kyc/Draft?f=stu' . $side . '&v=' . substr(md5($dn), 0, 8) : ($k && kyc_file_path($k->{'File' . $side}) ? '/Kyc/File/' . (int)$k->Id . '?side=' . strtolower($side) : null); $has = (bool)$src; ?>
                         <div class="ky-f" data-f="file<?= $side ?>"><label class="l">ID কার্ড — <?= $lbl ?> <span class="r">*</span></label>
                             <label class="ky-drop" id="kyDrop<?= $side ?>" for="file<?= $side ?>">
-                                <img alt="<?= e('ID কার্ড — ' . $lbl) ?>"<?= $has ? ' src="/Kyc/File/' . (int)$k->Id . '?side=' . strtolower($side) . '"' : ' hidden' ?> />
+                                <img alt="<?= e('ID কার্ড — ' . $lbl) ?>"<?= $has ? ' src="' . e($src) . '"' : ' hidden' ?> />
                                 <span<?= $has ? ' hidden' : '' ?>><i class="fas fa-camera"></i><b>ছবি বাছাই করুন</b><small>JPG / PNG · ৬ MB এর মধ্যে · চার কোণা যেন দেখা যায়</small></span>
                             </label>
                             <input type="file" id="file<?= $side ?>" name="file<?= $side ?>" accept="image/jpeg,image/png,image/webp" data-file="kyDrop<?= $side ?>" hidden />
@@ -127,7 +163,7 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
             </div>
             <?php if ($next !== ''): ?><input type="hidden" name="next" value="<?= e($next) ?>" /><?php endif; ?>
             <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-                <button type="submit" class="ky-btn" id="kyBtn"><i class="fas fa-paper-plane"></i> অ্যাডমিনের কাছে জমা দিন</button>
+                <button type="submit" class="ky-btn" id="kyBtn"><?php if ($editApproved): ?><i class="fas fa-paper-plane"></i> অ্যাডমিনের কাছে পাঠান<?php elseif ($editing): ?><i class="fas fa-floppy-disk"></i> আপডেট করুন<?php else: ?><i class="fas fa-paper-plane"></i> অ্যাডমিনের কাছে জমা দিন<?php endif; ?></button>
                 <span class="ky-msg" id="kyMsg"></span>
             </div>
         </form>

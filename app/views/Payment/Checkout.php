@@ -184,6 +184,7 @@ $jsMethods = array_map(function ($m) {
 
 <div class="co-wrap">
     <?php if ($pkg->Audience === 'Publish'): ?><a class="co-back" href="/Course/Build/<?= (int)$pkg->CourseId ?>"><i class="fas fa-arrow-left"></i> ফিরে যান</a>
+    <?php elseif ($pkg->Audience === 'LiveAccess'): ?><a class="co-back" href="/Chat"><i class="fas fa-arrow-left"></i> চ্যাটে ফিরে যান</a>
     <?php elseif ($pkg->Audience === 'Course'): ?><a class="co-back" href="/Course/Details/<?= (int)$pkg->CourseId ?>"><i class="fas fa-arrow-left"></i> কোর্সে ফিরে যান</a>
     <?php else: ?><a class="co-back" href="/Package?for=<?= in_array($pkg->Audience, ['Student', 'SApply'], true) ? 'student' : 'teacher' ?>"><i class="fas fa-arrow-left"></i> সব প্যাকেজ</a><?php endif; ?>
     <h1 class="co-h1">পেমেন্ট করুন</h1>
@@ -207,6 +208,7 @@ $jsMethods = array_map(function ($m) {
                 <input type="hidden" name="packageId" value="<?= (int)$pkg->Id ?>" />
                 <?php if ($pkg->Audience === 'Course'): ?><input type="hidden" name="courseId" value="<?= (int)$pkg->CourseId ?>" /><?php endif; ?>
                 <?php if ($pkg->Audience === 'Publish'): ?><input type="hidden" name="publishId" value="<?= (int)$pkg->CourseId ?>" /><?php endif; ?>
+                <?php if ($pkg->Audience === 'LiveAccess'): ?><input type="hidden" name="liveReqId" value="<?= (int)$pkg->LiveReqId ?>" /><?php endif; ?>
                 <input type="hidden" name="methodId" id="coMethodId" />
                 <input type="hidden" name="accountId" id="coAccountId" />
                 <input type="hidden" name="useBalance" id="coUseBalance" value="0" />
@@ -332,7 +334,7 @@ $jsMethods = array_map(function ($m) {
         <aside class="co-card co-sum">
             <h3>অর্ডার সারাংশ</h3>
             <div class="co-pkg">
-                <div class="aud"><?= $pkg->Audience === 'Publish' ? 'প্রকাশ ফি' : ($pkg->Audience === 'Course' ? ((db()->CourseKindMap()[(int)($pkg->CourseId ?? 0)] ?? '') === 'live' ? 'লাইভ ক্লাস' : 'কোর্স') : ($pkg->Audience === 'TApply' ? 'টিচার — ১টা Apply' : ($pkg->Audience === 'SApply' ? 'শিক্ষার্থী — ১টা Apply' : ($pkg->Audience === 'Teacher' ? 'শিক্ষক Subscription' : 'শিক্ষার্থী প্যাকেজ')))) ?></div>
+                <div class="aud"><?= $pkg->Audience === 'LiveAccess' ? 'লাইভ ক্লাস' : ($pkg->Audience === 'Publish' ? (!empty($pkg->Course) && $pkg->Course->AppStatus !== '' ? 'প্লাটফর্ম ফি' : 'প্রকাশ ফি') : ($pkg->Audience === 'Course' ? ((db()->CourseKindMap()[(int)($pkg->CourseId ?? 0)] ?? '') === 'live' ? 'লাইভ ক্লাস' : 'কোর্স') : ($pkg->Audience === 'TApply' ? 'টিচার — ১টা Apply' : ($pkg->Audience === 'SApply' ? 'শিক্ষার্থী — ১টা Apply' : ($pkg->Audience === 'Teacher' ? 'শিক্ষক Subscription' : 'শিক্ষার্থী প্যাকেজ'))))) ?></div>
                 <div class="nm"><?= e($pkg->Name) ?></div>
                 <div class="du"><i class="far fa-clock"></i> <?= e($pkg->DurationLabel) ?></div>
             </div>

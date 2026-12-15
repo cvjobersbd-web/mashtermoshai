@@ -28,6 +28,9 @@ require_once __DIR__ . '/UserPurgeData.php';
 require_once __DIR__ . '/CourseData.php';
 require_once __DIR__ . '/KycData.php';
 require_once __DIR__ . '/GameData.php';
+require_once __DIR__ . '/LiveAccessData.php';
+require_once __DIR__ . '/PushData.php';
+require_once __DIR__ . '/CreatorData.php';
 
 class Db
 {
@@ -52,6 +55,9 @@ class Db
     use CourseData;
     use KycData;
     use GameData;
+    use LiveAccessData;
+    use PushData;
+    use CreatorData;
 
     private PDO $pdo;
 
@@ -396,6 +402,14 @@ class Db
             return null;
         }
         return (int)$r->UserId;
+    }
+
+    /** "লগইন সেভ" এর মেয়াদ বাড়ানো (টোকেন ঠিক থাকলে) */
+    public function ExtendRememberToken(string $cookie, int $days): bool
+    {
+        if (!$this->CheckRememberToken($cookie)) return false;
+        $this->exec('UPDATE `RememberTokens` SET `ExpiresAt` = :x WHERE `Selector` = :s', ['x' => date('Y-m-d H:i:s', time() + $days * 86400), 's' => substr($cookie, 0, 24)]);
+        return true;
     }
 
     public function DeleteRememberToken(string $cookie): void

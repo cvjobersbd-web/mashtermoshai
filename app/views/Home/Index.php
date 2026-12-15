@@ -108,47 +108,84 @@ $homeTuitions = is_array($ViewBag->HomeTuitions) ? $ViewBag->HomeTuitions : [];
 </style>
 <?php $hx = hero_texts(); $hxTitle = trim(html_entity_decode(strip_tags(str_replace('<br>', ' ', $hx['hx_title_html'])), ENT_QUOTES, 'UTF-8')); ?>
 <?php
-// ✅ হিরো: দুটো ব্যানার ছবি — ৫ সেকেন্ড পরপর বদলায় (uploads/hero)
-$hbLogged = session_get('UserName') !== null;
-$hbTeachHref = !$hbLogged ? '/Account/Register' : (session_get('UserRole') === 'Teacher' ? '/Teacher/TeacherDashboard' : '/Teacher/RequestForm');
+// ✅ হিরো: দুটো ব্যানার ছবি (লেখা ছাড়া) — বাঁ পাশে আসল লেখা + বাটন, ৫ সেকেন্ড পরপর বদলায় (uploads/hero)
+// [ছবি, বাঁ কিনারার রঙ (উপর→নিচ), শিরোনাম লাইন ১, শিরোনাম লাইন ২ (বড়, গ্রেডিয়েন্ট), ছোট লেখা, ছবির বর্ণনা, বাটনের লেখা, লিংক, আইকন]
+// বাংলা লেখায় UN Bangla ফন্ট — uploads/fonts/ এ ফাইল থাকলে তবেই (না থাকলে সাইটের আগের বাংলা ফন্ট)
+$hbFontDir = '/uploads/fonts/';
+$hbUnReg = is_file(APP_ROOT . $hbFontDir . 'UNBangla-Regular.ttf'); $hbUnBold = is_file(APP_ROOT . $hbFontDir . 'UNBangla-Bold.ttf');
 $hbSlides = [
-    // শেষের দুটো সংখ্যা: বাটনের জায়গা (ছবির 1600×710 মাপে বাঁ / উপর থেকে px)
-    ['/uploads/hero/hero-student', '/Tutors', 138, 530, '#e7f6fc,#d7f6fe,#daf7fd,#cff4fe,#cbf4fd', t('আপনার পছন্দের টিউটর, আপনার শর্তে — বিষয়, ক্লাস, এলাকা আর বাজেট দিয়ে খুঁজে নিন যাচাই করা টিউটর।', 'Your preferred tutor, on your terms — find verified tutors by subject, class, area and budget.')],
-    ['/uploads/hero/hero-teacher', $hbTeachHref, 178, 498, '#e9f8ff,#e0f5fe,#d9f5fe,#d6f4ff,#d7f5ff', t('পড়াতে চান? আপনার প্রোফাইল তৈরি করুন — টিউশনের সুযোগ পান, নিজের শিক্ষার্থী, ক্লাস ও পেমেন্ট ম্যানেজ করুন।', 'Want to teach? Create your profile — get tuition opportunities and manage your students, classes and payments.')],
+    ['/uploads/hero/hb-teacher', '#e7f7fd,#dff5fd,#d7f4fd,#d5f4fd,#d6f5fd',
+        '', t('পড়াতে চান?', 'Want to teach?'),
+        t('আপনার প্রোফাইল তৈরি করুন', 'Create your profile'),
+        t('টিউশনের সুযোগ পান, নিজের শিক্ষার্থী, ক্লাস ও পেমেন্ট ম্যানেজ করুন।', 'Get tuition opportunities and manage your own students, classes and payments.'),
+        t('শিক্ষক ক্লাসরুমে হাসিমুখে দাঁড়িয়ে আছেন', 'A smiling teacher in a bright classroom'),
+        'Find Tuition', '/Tuition/Circular', 'fa-briefcase'],
+    ['/uploads/hero/hb-student', '#e6f7fd,#d7f4fb,#dbf6fd,#cdf4fd,#c9f5fe',
+        t('আপনার পছন্দের টিউটর,', 'Your preferred tutor,'), t('আপনার শর্তে', 'on your terms'),
+        '',
+        t('বিষয়, ক্লাস, এলাকা আর বাজেট দিয়ে খুঁজে নিন যাচাই করা টিউটর।', 'Find verified tutors by subject, class, area and budget.'),
+        t('লাইব্রেরিতে বই হাতে হাসিমুখে শিক্ষার্থী', 'A smiling student holding books in a library'),
+        'Find a Tutor', '/FindTutor', 'fa-magnifying-glass'],
 ];
 ?>
 <style>
-    /* ব্যানার পুরো চওড়া জুড়ে, উচ্চতা সর্বোচ্চ ৬৬০px; ছবি কখনো কাটে না — পুরোটা ডান দিকে বসে,
-       বাঁয়ের বাড়তি জায়গা ছবির বাঁ কিনারার রঙেই ভরা থাকে (তাই ফাঁকা লাগে না, জোড়াও বোঝা যায় না) */
+    /* ব্যানার পুরো চওড়া, উচ্চতা সর্বোচ্চ ৬৬০px; ছবি কখনো কাটে না — ডানে বসে, বাঁয়ের বাড়তি জায়গা ছবির কিনারার রঙে ভরা।
+       লেখা আর বাটন আসল HTML (ছবির অংশ না) — তাই সব স্ক্রিনে পরিষ্কার, Google ও পড়তে পারে */
     .hb { position: relative; width: 100%; background: #EAF6FC; overflow: hidden; }
-    .hb-track { position: relative; width: 100%; aspect-ratio: 1600 / 710; max-height: min(660px, 74vh); container-type: size; }
-    .hb-slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
+    .hb-track { position: relative; width: 100%; aspect-ratio: 1828 / 860; max-height: min(660px, 74vh); container-type: size; }
+    .hb-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
     .hb-slide.on { opacity: 1; visibility: visible; transition: opacity .8s ease, visibility 0s; }
-    .hb-slide .hb-img { position: absolute; inset: 0; display: block; }
     .hb-slide img { width: 100%; height: 100%; object-fit: contain; object-position: right center; display: block; }
-    /* ছবির লেখার নিচে "Find a Tutor" বাটন — জায়গা ছবির মাপের % এ, তাই সব স্ক্রিনে একই জায়গায় থাকে */
-    .hb-cta { position: absolute; z-index: 1; left: calc(100cqw - 225.352cqh * (1 - var(--bx))); top: calc(var(--by) * 100cqh); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
-        padding: .75em 1.5em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(9px, 2.82cqh, 21px); text-decoration: none;
-        box-shadow: 0 6px 16px rgba(8,34,74,.16); transition: background .2s ease, box-shadow .2s ease; }
+    /* ছবির বাঁয়ের ফাঁকা অংশ (~৩৬%) + বাড়তি জায়গা = লেখার এলাকা; তার মাঝখানে লেখা */
+    .hb-txt { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100cqw - 212.56cqh * .64); display: flex; align-items: center; justify-content: center; padding: 0 3cqh 0 4cqh; }
+    .hb-txt > div { max-width: 560px; text-align: center; }
+    .hb-l1 { display: block; font-family: var(--font-heading); font-weight: 600; color: #0B1F44; font-size: clamp(20px, 6.2cqh, 46px); line-height: 1.2; }
+    .hb-t { margin: 0; font-family: var(--font-heading); font-weight: 800; color: #0A5EA8; font-size: clamp(28px, 9.4cqh, 70px); line-height: 1.1; letter-spacing: -.01em; }
+    /* বড় শিরোনামে গ্রেডিয়েন্ট (গাঢ় নীল → সাইটের সায়ান) */
+    .hb-g { display: inline-block; padding: .04em .02em .14em; background: linear-gradient(100deg, #0B3F86 0%, #0A6BC2 45%, #00B4E6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    .hb-sub { margin: 8px 0 0; font-weight: 600; color: #0B1F44; font-size: clamp(16px, 4.4cqh, 32px); line-height: 1.3; }
+    .hb-p { margin: clamp(10px, 3.2cqh, 22px) auto 0; color: #334155; font-size: clamp(13.5px, 2.9cqh, 20px); line-height: 1.6; max-width: 30em; }
+    .hb-cta { margin-top: clamp(14px, 4cqh, 28px); display: inline-flex; align-items: center; gap: .5em; white-space: nowrap;
+        padding: .8em 1.6em; border-radius: 999px; background: #00CFFF; color: #08224A !important; font-weight: 800; font-size: clamp(13.5px, 2.7cqh, 19px); text-decoration: none;
+        box-shadow: 0 6px 16px rgba(8,34,74,.14); transition: background .2s ease, box-shadow .2s ease; }
     .hb-cta:hover { background: #00B5E0; box-shadow: 0 8px 20px rgba(8,34,74,.2); }
-    .hb-dots { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
+    .hb-cta .hb-arr { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+    .hb-cta:hover .hb-arr { transform: translateX(4px); }
+    .hb-dots { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 2; }
     .hb-dots button { width: 28px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .hb-dots button::before { content: ''; width: 10px; height: 10px; border-radius: 5px; background: rgba(8,34,74,.28); transition: width .3s ease, background .3s ease; }
     .hb-dots button.on::before { width: 26px; background: #08224A; }
-    /* মোবাইলে ছবির বাঁ দিক (লেখার অংশ) বড় করে দেখায়, যাতে লেখা পড়া যায় */
-    @media (max-width: 640px) { .hb-dots { bottom: 2px; } .hb-dots button { width: 22px; height: 22px; } .hb-dots button::before { width: 7px; height: 7px; } .hb-dots button.on::before { width: 18px; } .hb-cta { padding: .6em 1.1em; box-shadow: 0 3px 8px rgba(8,34,74,.16); } }
+    /* মোবাইল: আগের মতো — পুরো ছবি, তার বাঁ পাশে ছোট করে লেখা আর বাটন (ব্যানারের মাপ অনুযায়ী ছোট হয়) */
+    @media (max-width: 640px) {
+        .hb-txt { padding: 0 1.5cqh 0 2.5cqh; }
+        .hb-l1 { font-size: 6.4cqh; } .hb-t { font-size: 10cqh; } .hb-sub { font-size: 4.8cqh; margin-top: 1cqh; }
+        .hb-p { font-size: 3.6cqh; margin-top: 2cqh; line-height: 1.45; }
+        .hb-cta { margin-top: 3cqh; font-size: max(9px, 4cqh); padding: .55em 1.05em; box-shadow: 0 3px 8px rgba(8,34,74,.14); }
+        .hb-dots { bottom: 0; } .hb-dots button { width: 20px; height: 20px; } .hb-dots button::before { width: 6px; height: 6px; } .hb-dots button.on::before { width: 16px; }
+    }
     @media (prefers-reduced-motion: reduce) { .hb-slide, .hb-slide.on { transition: none; } }
 </style>
+<?php if ($hbUnReg || $hbUnBold): ?>
+<style>
+    <?php if ($hbUnReg): ?>@font-face { font-family: 'UN Bangla'; font-weight: 400 600; font-display: swap; src: url('<?= $hbFontDir ?>UNBangla-Regular.ttf') format('truetype'); unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }<?php endif; ?>
+    <?php if ($hbUnBold): ?>@font-face { font-family: 'UN Bangla'; font-weight: 700 900; font-display: swap; src: url('<?= $hbFontDir ?>UNBangla-Bold.ttf') format('truetype'); unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }<?php endif; ?>
+    /* বাংলা অক্ষরে UN Bangla, ইংরেজি অক্ষরে আগের ফন্ট (unicode-range দিয়ে) */
+    .hb-txt, .hb-txt .hb-t, .hb-txt .hb-l1 { font-family: 'UN Bangla', var(--font-heading), 'Hind Siliguri', sans-serif; }
+    .hb-txt .hb-sub, .hb-txt .hb-p { font-family: 'UN Bangla', Poppins, 'Hind Siliguri', sans-serif; }
+</style>
+<?php endif; ?>
 <section class="hb" aria-roledescription="carousel" aria-label="<?= e($hxTitle) ?>">
     <h1 class="sr-only"><?= e($hxTitle) ?></h1>
     <div class="hb-track">
-        <?php foreach ($hbSlides as $i => [$img, $href, $bx, $by, $edge, $alt]): ?>
-            <div class="hb-slide<?= $i === 0 ? ' on' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= ($i + 1) . ' / ' . count($hbSlides) ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?>
-                style="--bx:<?= round($bx / 1600, 4) ?>;--by:<?= round($by / 710, 4) ?>;background:linear-gradient(180deg,<?= e($edge) ?>);">
-                <a class="hb-img" href="<?= e($href) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>>
-                    <img src="<?= $img ?>.webp" srcset="<?= $img ?>-900.webp 900w, <?= $img ?>.webp 1600w" sizes="100vw" width="1600" height="710" alt="<?= e($alt) ?>"<?= $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> />
-                </a>
-                <a class="hb-cta" href="/FindTutor"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find a Tutor</a>
+        <?php foreach ($hbSlides as $i => [$img, $edge, $l1, $title, $sub, $desc, $alt, $btn, $btnHref, $btnIcon]): ?>
+            <div class="hb-slide<?= $i === 0 ? ' on' : '' ?>" role="group" aria-roledescription="slide" aria-label="<?= ($i + 1) . ' / ' . count($hbSlides) ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?> style="background:linear-gradient(180deg,<?= e($edge) ?>);">
+                <img src="<?= $img ?>.webp" srcset="<?= $img ?>-960.webp 960w, <?= $img ?>.webp 1828w" sizes="100vw" width="1828" height="860" alt="<?= e($alt) ?>"<?= $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?> />
+                <div class="hb-txt"><div>
+                    <h2 class="hb-t"><?php if ($l1 !== ''): ?><span class="hb-l1"><?= e($l1) ?></span><?php endif; ?><span class="hb-g"><?= e($title) ?></span></h2>
+                    <?php if ($sub !== ''): ?><p class="hb-sub"><?= e($sub) ?></p><?php endif; ?>
+                    <p class="hb-p"><?= e($desc) ?></p>
+                    <a class="hb-cta" href="<?= e($btnHref) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><?= e($btn) ?> <i class="fas fa-arrow-right hb-arr" aria-hidden="true"></i></a>
+                </div></div>
             </div>
         <?php endforeach; ?>
     </div>
@@ -201,11 +238,12 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc { padding: 56px 0 60px; }
     .hc-in { max-width: 980px; margin: 0 auto; padding: 0 20px; text-align: center; }
     .hc-h { margin: 0 0 34px; font-family: var(--font-heading); font-weight: 700; color: #08224A; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; }
-    .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .hc-item { padding: 6px 18px; display: flex; flex-direction: column; align-items: center; }
-    .hc-item + .hc-item { border-left: 1px solid #DCE7F2; }
-    .hc-item i { width: 34px; height: 34px; color: var(--c); }
-    .hc-item i svg { width: 100%; height: 100%; display: block; }
+    /* বক্স: সাদা ভরাট, বাইরের বর্ডার নেই */
+    .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 14px; background: #fff; }
+    .hc-item { padding: 30px 18px 28px; display: flex; flex-direction: column; align-items: center; }
+    .hc-item + .hc-item { border-left: 1px solid #021D4C; }
+    .hc-item i { width: 72px; height: 72px; display: block; }
+    .hc-item i img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .hc-item b { margin-top: 10px; font-size: clamp(40px, 5vw, 64px); font-weight: 800; line-height: 1; color: #0B1F44; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     .hc-item .ln { margin-top: 12px; width: 56px; height: 4px; border-radius: 2px; background: var(--c); transform-origin: center; }
     .hc-item > span { margin-top: 10px; font-size: 16px; color: #475569; }
@@ -214,9 +252,10 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc.js .hc-item { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .7s cubic-bezier(.22,1,.36,1); }
     .hc.js.in .hc-item { opacity: 1; transform: none; }
     .hc.js.in .hc-item.t { transition-delay: .1s; } .hc.js.in .hc-item.s { transition-delay: .2s; }
-    .hc.js .hc-item i svg * { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1) .15s; }
-    .hc.js.in .hc-item i svg * { stroke-dashoffset: 0; }
-    .hc.js.in .hc-item.t i svg * { transition-delay: .3s; } .hc.js.in .hc-item.s i svg * { transition-delay: .45s; }
+    /* আইকন হালকা বাউন্স করে ফুটে ওঠে */
+    .hc.js .hc-item i img { transform: scale(.4); opacity: 0; transition: transform .7s cubic-bezier(.34,1.56,.64,1) .15s, opacity .4s ease .15s; }
+    .hc.js.in .hc-item i img { transform: none; opacity: 1; }
+    .hc.js.in .hc-item.t i img { transition-delay: .3s; } .hc.js.in .hc-item.s i img { transition-delay: .45s; }
     .od { display: inline-flex; align-items: flex-start; }
     .od .dg { display: inline-block; height: 1.12em; overflow: hidden; }
     .od .col { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.8s cubic-bezier(.16,1,.3,1); }
@@ -226,21 +265,30 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .hc.js.in .hc-item .ln { transform: scaleX(1); }
     .hc.js.in .hc-item.t .ln { transition-delay: 1.05s; } .hc.js.in .hc-item.s .ln { transition-delay: 1.2s; }
     /* হাত/মাউস রাখলে আইকন একটু নড়ে ওঠে */
-    .hc-item:hover i { animation: hcNod .6s ease; }
-    @keyframes hcNod { 30% { transform: translateY(-4px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
-    @media (prefers-reduced-motion: reduce) { .hc-item:hover i { animation: none; } }
+    /* আইকন সারাক্ষণ আলতো ভাসে (একেকটা একেক সময়ে), নিচে ছায়া ছোট-বড় হয়; মাউস রাখলে লাফিয়ে দুলে ওঠে */
+    .hc-item i { position: relative; isolation: isolate; }
+    .hc-item i::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: -8px; height: 6px; border-radius: 50%; background: rgba(2,29,76,.16); filter: blur(2px); z-index: -1; }
+    .hc.in .hc-item i img { animation: hcFloat 3.4s ease-in-out 1.2s infinite; }
+    .hc.in .hc-item i::after { animation: hcShadow 3.4s ease-in-out 1.2s infinite; }
+    .hc.in .hc-item.t i img, .hc.in .hc-item.t i::after { animation-delay: 1.75s; }
+    .hc.in .hc-item.s i img, .hc.in .hc-item.s i::after { animation-delay: 2.3s; }
+    .hc.in .hc-item:hover i { animation: hcJump .8s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes hcFloat { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-6px) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(0); } 75% { transform: translateY(-5px) rotate(2deg); } }
+    @keyframes hcShadow { 0%,100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.7); opacity: .55; } }
+    @keyframes hcJump { 0% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 55% { transform: translateY(0) rotate(5deg); } 75% { transform: translateY(-4px) rotate(-2deg); } 100% { transform: translateY(0) rotate(0); } }
+    @media (prefers-reduced-motion: reduce) { .hc .hc-item i, .hc .hc-item i img, .hc .hc-item i::after { animation: none !important; } }
     @media (max-width: 560px) {
         .hc { padding: 40px 0 44px; } .hc-h { margin-bottom: 24px; }
-        .hc-item { padding: 4px 6px; } .hc-item i { width: 26px; height: 26px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
+        .hc-grid { border-radius: 12px; } .hc-item { padding: 18px 4px 16px; min-width: 0; } .hc-item b { font-size: min(8vw, 40px); letter-spacing: 0; } .hc-item i { width: 52px; height: 52px; } .hc-item .ln { width: 36px; height: 3px; } .hc-item > span { font-size: 13.5px; }
     }
 </style>
 <section class="hc" id="site-count" style="background-color:<?= e($settings->SecondaryColor) ?>;" aria-labelledby="hcH">
     <div class="hc-in">
         <h2 class="hc-h" id="hcH"><?= t('মাষ্টার মশাই পরিবারে এখন', 'The Mashter Moshai family today') ?></h2>
         <div class="hc-grid">
-            <div class="hc-item u"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle pathLength="1" cx="9" cy="8" r="3.5"/><path pathLength="1" d="M2.5 20c.6-3.6 3.3-5.8 6.5-5.8s5.9 2.2 6.5 5.8"/><circle pathLength="1" cx="17" cy="9" r="2.6"/><path pathLength="1" d="M16.5 14.4c2.8.2 4.6 2.2 5 5.1"/></svg></i><b data-n="<?= (int)$hcN['all'] ?>"><?= $hcNum($hcN['all']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('মোট ইউজার', 'Total users') ?></span></div>
-            <div class="hc-item t"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect pathLength="1" x="9" y="3" width="12.5" height="9" rx="1.5"/><path pathLength="1" d="M12 15.5 17 12"/><circle pathLength="1" cx="6" cy="8" r="2.8"/><path pathLength="1" d="M1.8 21c.4-3.6 2-6 4.2-6s3 1.2 4.2 2.4L13 15"/></svg></i><b data-n="<?= (int)$hcN['tch'] ?>"><?= $hcNum($hcN['tch']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('টিচার', 'Teachers') ?></span></div>
-            <div class="hc-item s"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M12 4 1.8 9 12 14l10.2-5L12 4Z"/><path pathLength="1" d="M5.6 11v4.6c0 1.6 2.9 3.4 6.4 3.4s6.4-1.8 6.4-3.4V11"/><path pathLength="1" d="M22.2 9v5.5"/></svg></i><b data-n="<?= (int)$hcN['stu'] ?>"><?= $hcNum($hcN['stu']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('শিক্ষার্থী', 'Students') ?></span></div>
+            <div class="hc-item u"><i aria-hidden="true"><img src="/uploads/stats/users.webp" width="80" height="80" alt="" loading="lazy" decoding="async"></i><b data-n="<?= (int)$hcN['all'] ?>"><?= $hcNum($hcN['all']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('মোট ইউজার', 'Total users') ?></span></div>
+            <div class="hc-item t"><i aria-hidden="true"><img src="/uploads/stats/teachers.webp" width="80" height="80" alt="" loading="lazy" decoding="async"></i><b data-n="<?= (int)$hcN['tch'] ?>"><?= $hcNum($hcN['tch']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('টিচার', 'Teachers') ?></span></div>
+            <div class="hc-item s"><i aria-hidden="true"><img src="/uploads/stats/students.webp" width="80" height="80" alt="" loading="lazy" decoding="async"></i><b data-n="<?= (int)$hcN['stu'] ?>"><?= $hcNum($hcN['stu']) ?></b><em class="ln" aria-hidden="true"></em><span><?= t('শিক্ষার্থী', 'Students') ?></span></div>
         </div>
     </div>
 </section>
@@ -280,6 +328,40 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
 })();
 </script>
 <?php endif; /* home_section: how */ ?>
+<?php /* Content Creator প্রোগ্রামের ছোট সেকশন → /Creator */ ?>
+<style>
+    .hcr { padding: 46px 20px; }
+    .hcr-in { max-width: 1100px; margin: 0 auto; position: relative; overflow: hidden; border-radius: 24px; padding: clamp(24px, 4vw, 40px);
+        display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; color: #fff;
+        background: radial-gradient(120% 140% at 100% 0%, #00B4E6 0%, #0A5FA8 45%, #08224A 100%); box-shadow: 0 20px 50px -26px rgba(8,34,74,.7); }
+    .hcr-in::after { content: ""; position: absolute; right: -70px; bottom: -90px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255,216,74,.14); pointer-events: none; }
+    .hcr-k { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .hcr h2 { margin: 12px 0 8px; font-family: var(--font-heading); font-weight: 800; font-size: clamp(22px, 3vw, 32px); line-height: 1.2; color: #fff; }
+    .hcr p { margin: 0; font-size: 16px; line-height: 1.65; opacity: .95; max-width: 640px; }
+    .hcr-ty { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .hcr-ty span { font-size: 13px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    .hcr-side { position: relative; z-index: 1; display: grid; gap: 12px; justify-items: center; text-align: center; }
+    .hcr-money { background: #FFD84A; color: #3D2A00; border-radius: 18px; padding: 14px 20px; box-shadow: 0 8px 0 -3px rgba(0,0,0,.18); }
+    .hcr-money b { display: block; font-size: clamp(24px, 3vw, 32px); line-height: 1.1; } .hcr-money small { display: block; font-weight: 600; font-size: 13px; margin-top: 4px; }
+    .hcr-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #08224A; font-weight: 800; padding: 12px 22px; border-radius: 14px; text-decoration: none; }
+    .hcr-btn:hover { background: #E0F7FF; color: #08224A; }
+    @media (max-width: 760px) { .hcr { padding: 30px 14px; } .hcr-in { grid-template-columns: 1fr; } .hcr-side { justify-items: start; text-align: left; } }
+</style>
+<section class="hcr" aria-labelledby="hcrH">
+    <div class="hcr-in">
+        <div style="position:relative;z-index:1">
+            <span class="hcr-k"><i class="fas fa-photo-film"></i> <?= t('সাবস্ক্রাইবারদের জন্য বিশেষ সুযোগ', 'Special opportunity for subscribers') ?></span>
+            <h2 id="hcrH">Educational Content Creator Program</h2>
+            <p><?= t('আপনার জ্ঞান আর দক্ষতা দিয়ে শিক্ষার্থীদের অনুপ্রাণিত করুন — যেকোনো বিষয়ে নিয়মিত শিক্ষামূলক কনটেন্ট বানিয়ে পান সারপ্রাইজ গিফট আর বিশেষ সম্মানী।', 'Share your knowledge, showcase your expertise and inspire learners — create regular educational content in any subject and earn surprise gifts and a special payment.') ?></p>
+            <div class="hcr-ty"><span><i class="fas fa-mobile-screen"></i> Daily Reels</span><span><i class="fas fa-tower-broadcast"></i> 3 Live Classes / week</span><span><i class="fas fa-circle-play"></i> 4 Recorded Classes / week</span></div>
+        </div>
+        <div class="hcr-side">
+            <div class="hcr-money"><b><?= t('৳৩০,০০০ পর্যন্ত', 'Up to ৳30,000') ?></b><small><?= t('৬ মাসের কাজের ভিত্তিতে বিশেষ সম্মানী', 'special payment based on 6 months of work') ?></small></div>
+            <a class="hcr-btn" href="/Creator"><?= t('বিস্তারিত ও আবেদন', 'Details & Apply') ?> <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
 
 <!-- ========================================= -->
 <!-- ✅ CATEGORIES (Admin → Categories থেকে) -->
@@ -571,8 +653,9 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
     .bt-btn:active { transform: scale(.97); }
     .bt-btn.pending { background: #FFF7E0; color: #8a5a00; box-shadow: none; border: 1px solid #FFB300; }
     .bt-btn.pending:hover { background: #FFEBB8; color: #8a5a00; }
+    .bt-btn.teacher, .bt-btn.teacher * { color: #fff; }
     .bt-btn.teacher { background: #134856; box-shadow: 0 10px 24px rgba(19,72,86,0.3); }
-    .bt-btn.teacher:hover { background: #08224A; }
+    .bt-btn.teacher:hover { background: #08224A; color: #fff; }
     .bt-note { margin: 10px 0 0; font-size: 12.5px; color: #5E6B7D; }
     .bt-note a { color: #03758A; font-weight: 600; text-decoration: none; }
     .bt-note a:hover { text-decoration: underline; }

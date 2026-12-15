@@ -46,6 +46,13 @@ if ($isTeacher) {
     foreach ($about['links'][3] as &$__r) $__r[3] = true;
     unset($__r);
 }
+// যাচাই (Verification Approve) না হলে অন্যরা শুধু নাম / ইউজারনেম / অ্যাকাউন্টের ধরন দেখেন — বাকি ডিটেলস না
+$__verified = $isTeacher ? has_blue_tick((int)$u->Id) : isset(verified_student_ids()[(int)$u->Id]);
+$__hideDetails = !$isOwner && !is_admin() && !$__verified;
+if ($__hideDetails) {
+    $about = ['basic' => $about['basic']];
+    $ti = null;
+}
 $brands = ['fa-github', 'fa-linkedin'];
 
 // ===== মালিকের জন্য এখানেই এডিট ফর্ম (আলাদা পেজে যেতে হয় না) =====
@@ -100,6 +107,13 @@ $forms = !$isOwner ? [] : [
     </nav>
 
     <div class="ab-sections">
+        <?php if ($__hideDetails): ?>
+            <div class="ab-card" style="display:flex;gap:12px;align-items:flex-start;background:#F5FBFF;border-color:#DCECF5;">
+                <i class="fas fa-circle-info" style="color:#1A6FD8;font-size:20px;margin-top:3px;"></i>
+                <div><strong style="color:#08224A;"><?= $isTeacher ? 'Teacher' : 'Student' ?> Verification এখনো হয়নি</strong>
+                <p style="margin:4px 0 0;color:#64748B;">যাচাই শেষ হলে এই প্রোফাইলের সম্পূর্ণ ডিটেলস আর ব্লু টিক দেখা যাবে।</p></div>
+            </div>
+        <?php endif; ?>
         <?php foreach ($about as $k => [$title, $icon, $done, $rows]):
             $visible = array_filter($rows, fn($r) => $r[2] !== '' || $isOwner);
         ?>
@@ -157,7 +171,10 @@ $forms = !$isOwner ? [] : [
                     <h3><i class="fas fa-chalkboard-teacher"></i> <?= $isTeacher ? 'Teaching' : 'Become a Tutor' ?></h3>
                 </div>
                 <?php if ($isTeacher): ?>
-                    <div class="ab-tutor"><i class="fas fa-circle-check" style="color:#2ecc71;"></i><div><strong>Verified Teacher</strong><p>অ্যাডমিন যাচাই করে টিচার হিসেবে অনুমোদন দিয়েছেন।</p></div></div>
+                    <?php if ($__verified): ?><div class="ab-tutor"><i class="fas fa-circle-check" style="color:#2ecc71;"></i><div><strong>Verified Teacher</strong><p>অ্যাডমিন যাচাই করে টিচার হিসেবে অনুমোদন দিয়েছেন।</p></div></div>
+                    <?php if ($isOwner): ?><a href="/Kyc/Teacher?edit=1" class="ps-btn" style="margin:10px 6px 0 0;background:#fff;border:1.5px solid #DCECF5;color:#1A6FD8;"><i class="fas fa-pen-to-square"></i> Verification তথ্য বদলান</a><?php endif; ?>
+                    <?php else: ?><div class="ab-tutor"><i class="fas fa-hourglass-half" style="color:#f39c12;"></i><div><strong>Teacher Verification বাকি</strong><p><?= $isOwner ? 'সম্পূর্ণ ডিটেলস আর ব্লু টিক পেতে Teacher Verification করুন।' : 'যাচাই শেষ হলে ব্লু টিক দেখা যাবে।' ?></p></div></div>
+                    <?php if ($isOwner): ?><a href="/Kyc/Teacher" class="ps-btn primary" style="margin-top:10px;"><i class="fas fa-id-card"></i> Teacher Verification করুন</a><?php endif; ?><?php endif; ?>
                     <a href="/Package?for=teacher" class="ps-btn" style="margin-top:10px;background:#fff;border:1.5px solid #DCECF5;color:#1A6FD8;"><i class="fas fa-tags"></i> Subscription প্যাকেজ</a>
                     <?php if ($ti): ?>
                         <div class="ab-rows">
@@ -180,9 +197,11 @@ $forms = !$isOwner ? [] : [
                         <div class="ab-tutor"><i class="fas fa-credit-card" style="color:#f39c12;"></i><div><strong>ফর্ম জমা হয়েছে — যাচাই চলছে</strong><p>অ্যাডমিন আপনার Teacher Verification Approve করলেই আপনি টিচার (Tutor List এ আসবেন)। টিচার প্যাকেজ কিনলে আপনার ছবি, সম্পূর্ণ তথ্য আর শিক্ষার্থীদের যোগাযোগের সুযোগ খুলবে।</p></div></div>
                         <a href="/Package?for=teacher&amp;apply=1" class="ps-btn primary"><i class="fas fa-tags"></i> টিচার প্যাকেজ বেছে নিন</a>
                         <?php if (db()->KycStatus((int)$u->Id, 'teacher') === 'Pending'): ?><a href="/Kyc/Teacher" class="ps-btn" style="margin:6px 0 0 6px;background:#fff;border:1.5px solid #DCECF5;color:#1A6FD8;"><i class="fas fa-pen"></i> ID কার্ডের ছবি / তথ্য এডিট করুন</a><?php endif; ?>
+                        <a href="/Teacher/RequestForm?edit=1" class="ps-btn" style="margin:6px 0 0 6px;background:#fff;border:1.5px solid #DCECF5;color:#1A6FD8;"><i class="fas fa-pen-to-square"></i> ফর্ম এডিট করুন</a>
                     <?php elseif ($st === 'Pending'): ?>
                         <div class="ab-tutor"><i class="fas fa-hourglass-half" style="color:#f39c12;"></i><div><strong>আবেদন যাচাই হচ্ছে</strong><p>আপনার ফর্ম অ্যাডমিন যাচাই করছেন — Teacher Verification Approve করলে আপনি টিচার হয়ে যাবেন এবং নোটিফিকেশন পাবেন। ভুল ছবি দিয়ে থাকলে Approve এর আগে বদলাতে পারবেন।</p></div></div>
                         <?php if (db()->KycStatus((int)$u->Id, 'teacher') === 'Pending'): ?><a href="/Kyc/Teacher" class="ps-btn" style="margin:6px 0 0 6px;background:#fff;border:1.5px solid #DCECF5;color:#1A6FD8;"><i class="fas fa-pen"></i> ID কার্ডের ছবি / তথ্য এডিট করুন</a><?php endif; ?>
+                        <a href="/Teacher/RequestForm?edit=1" class="ps-btn" style="margin:6px 0 0 6px;background:#fff;border:1.5px solid #DCECF5;color:#1A6FD8;"><i class="fas fa-pen-to-square"></i> ফর্ম এডিট করুন</a>
                     <?php elseif ($st === 'Rejected'): ?>
                         <div class="ab-tutor"><i class="fas fa-circle-xmark" style="color:#e74c3c;"></i><div><strong>আগের আবেদন গ্রহণ হয়নি</strong><p>তথ্য ঠিক করে আবার আবেদন করতে পারেন।</p></div></div>
                         <a href="/Teacher/RequestForm" class="ps-btn primary"><i class="fas fa-paper-plane"></i> আবার আবেদন করুন</a>

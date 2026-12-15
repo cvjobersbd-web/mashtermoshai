@@ -15,7 +15,7 @@ trait PackageData
     public const APPLY_AUDIENCES = ['SApply' => 'Student', 'TApply' => 'Teacher'];
     private const TEACHER_FEATURES_V1 = "প্রোফাইল সক্রিয় থাকবে — Find Tutor এ দেখাবে\nশিক্ষার্থীদের Tuition পোস্ট দেখতে ও যোগাযোগ করতে পারবেন\nTeacher Wanted পোস্ট করতে পারবেন\nনিজের স্টুডেন্ট, ক্লাস ও পেমেন্ট ম্যানেজ করতে পারবেন";
     private const STUDENT_FEATURES_V2 = "টিচারদের প্রোফাইল ছবি, মোবাইল নম্বর ও ইমেইল দেখতে পারবেন\nপছন্দের টিচারকে সরাসরি Direct Request পাঠাতে পারবেন\nTuition Circular এ যত খুশি টিউশন পোস্ট করতে পারবেন\nআগ্রহী টিচারদের আবেদন দেখে পছন্দের টিচার বাছাই করতে পারবেন";
-    private const TEACHER_FEATURES_V2 = "Find Tutor তালিকায় উপরের দিকে দেখাবে\nপ্রোফাইল সক্রিয় থাকবে — Find Tutor এ দেখাবে\nশিক্ষার্থীদের Tuition পোস্ট দেখতে ও যোগাযোগ করতে পারবেন\nTeacher Wanted পোস্ট করতে পারবেন\nনিজের স্টুডেন্ট, ক্লাস ও পেমেন্ট ম্যানেজ করতে পারবেন";
+    private const TEACHER_FEATURES_V2 = "Find Tutor তালিকায় উপরের দিকে দেখাবে\nপ্রোফাইল সক্রিয় থাকবে — Find Tutor এ দেখাবে\nশিক্ষার্থীদের Tuition পোস্ট দেখতে ও যোগাযোগ করতে পারবেন\nStudent Wanted পোস্ট করতে পারবেন\nনিজের স্টুডেন্ট, ক্লাস ও পেমেন্ট ম্যানেজ করতে পারবেন";
 
     public function EnsurePackageTable(): void
     {
@@ -48,6 +48,15 @@ trait PackageData
                 // আগের ডিফল্ট সুবিধার তালিকায় নীল টিক যোগ (অ্যাডমিন নিজে বদলে থাকলে হাত দেয় না)
                 $this->exec("UPDATE `Packages` SET `Features` = :n WHERE `Audience` = 'Teacher' AND `Features` = :o", ['n' => self::TEACHER_FEATURES_V2, 'o' => self::TEACHER_FEATURES_V1]);
                 $this->SaveSiteContent(['pkg_feat_v2' => '1']);
+            }
+            if (($this->GetSiteContent(['pkg_student_wanted_v1' => ''])['pkg_student_wanted_v1'] ?? '') === '') {
+                // "পড়াতে চাই (Teacher Wanted)" এর নাম এখন "Student Wanted" — প্যাকেজের লেখাতেও বদল
+                $this->exec("UPDATE `Packages` SET `Features` = REPLACE(`Features`, 'Teacher Wanted', 'Student Wanted') WHERE `Features` LIKE '%Teacher Wanted%'");
+                foreach (['pkg_benefits_teacher', 'pkg_benefits_student'] as $bk) {
+                    $bv = (string)($this->GetSiteContent([$bk => ''])[$bk] ?? '');
+                    if (str_contains($bv, 'Teacher Wanted')) $this->SaveSiteContent([$bk => str_replace('Teacher Wanted', 'Student Wanted', $bv)]);
+                }
+                $this->SaveSiteContent(['pkg_student_wanted_v1' => '1']);
             }
             if (($this->GetSiteContent(['pkg_no_tick_v1' => ''])['pkg_no_tick_v1'] ?? '') === '') {
                 // নীল টিক আর প্যাকেজের সুবিধা না (Become a Tutor Approve হলে আসে) — প্যাকেজের লেখা আর সুবিধার তালিকা থেকে সরানো

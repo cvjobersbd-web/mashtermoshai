@@ -5,7 +5,7 @@ $ViewData['Title'] = 'Payment';
 $o = $row->OrderData;
 $name = (string)($o['pkg']['Name'] ?? '');
 $st = (string)$row->Status;
-$back = !empty($o['courseId']) ? (($o['pkg']['Audience'] ?? '') === 'Publish' ? '/Payment/Checkout?publish=' . (int)$o['courseId'] : '/Payment/Checkout?course=' . (int)$o['courseId']) : '/Payment/Checkout/' . (int)($o['pkg']['Id'] ?? 0);
+$back = !empty($o['pkg']['LiveReqId']) ? '/Chat' : (!empty($o['courseId']) ? (($o['pkg']['Audience'] ?? '') === 'Publish' ? '/Payment/Checkout?publish=' . (int)$o['courseId'] : '/Payment/Checkout?course=' . (int)$o['courseId']) : '/Payment/Checkout/' . (int)($o['pkg']['Id'] ?? 0));
 $v = [
     'Paid' => ['ok', 'fa-circle-check', 'পেমেন্ট সফল হয়েছে!', 'আপনার টাকা EPS-এ পরিশোধ হয়ে গেছে আর প্যাকেজ চালু হয়ে গেছে। নতুন করে রিসিট দিতে হবে না।'],
     'Finalizing' => ['ok', 'fa-circle-check', 'পেমেন্ট সফল হয়েছে!', 'পেমেন্টটা সেভ হচ্ছে — কিছুক্ষণ পর “আমার পেমেন্ট” পেজে দেখতে পাবেন।'],

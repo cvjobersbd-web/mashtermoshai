@@ -105,8 +105,14 @@ $mode = $ViewBag->HasToken ? 'Browser + Server (CAPI)' : 'Browser only';
 
     <?php $__g = google_seo_settings(); ?>
     <div class="mp-card">
-        <h3>Google Analytics &amp; Search Console <span style="font-weight:500;color:#94A3B8;font-size:13px;">(SEO)</span></h3>
+        <h3>Google Tag Manager, Analytics &amp; Search Console <span style="font-weight:500;color:#94A3B8;font-size:13px;">(SEO)</span></h3>
         <div class="mp-grid">
+            <div class="mp-f">
+                <label for="mpGtm">Google Tag Manager ID</label>
+                <input type="text" id="mpGtm" name="gtmId" value="<?= e($__g['gtm_id']) ?>" placeholder="GTM-XXXXXXX" autocomplete="off" />
+                <div class="h">tagmanager.google.com → কন্টেইনারের উপরে <b>GTM-</b> দিয়ে শুরু ID। সাইটের সব পেজে বসানো থাকে (অ্যাডমিন বাদে)। খালি রাখলে বন্ধ।</div>
+                <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:600;"><input type="checkbox" name="gaInGtm" value="1"<?= (string)$__g['ga_in_gtm'] === '1' ? ' checked' : '' ?> style="width:auto;height:auto;margin-top:3px;" /> <span>GA4 ট্যাগ GTM এর ভেতরে বসানো আছে<span style="display:block;font-weight:400;color:#64748B;font-size:12.5px;">টিক দিলে সাইট নিজে আলাদা করে GA4 পাঠাবে না — ডুপ্লিকেট হবে না</span></span></label>
+            </div>
             <div class="mp-f">
                 <label for="mpGa">Google Analytics (GA4) Measurement ID</label>
                 <input type="text" id="mpGa" name="gaId" value="<?= e($__g['ga_id']) ?>" placeholder="G-AB12CD34EF" autocomplete="off" />

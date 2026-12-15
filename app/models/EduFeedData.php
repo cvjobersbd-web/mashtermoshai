@@ -31,14 +31,36 @@ trait EduFeedData
                 `Content` TEXT NOT NULL, `CreatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (`Id`), KEY `IX_EduC_Post` (`PostId`))
                 ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         }
+        // পোস্টের ভিউ — একজন দর্শক (লগইন ইউজার, না হলে ডিভাইস) একটা পোস্টে একবারই গোনা হয়
+        if ($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            $this->pdo->exec('CREATE TABLE IF NOT EXISTS "EduPostViews" ("PostId" INTEGER NOT NULL, "ViewerKey" TEXT NOT NULL, "CreatedAt" TEXT NOT NULL, PRIMARY KEY ("PostId", "ViewerKey"))');
+        } else {
+            $this->pdo->exec("CREATE TABLE IF NOT EXISTS `EduPostViews` (`PostId` INT NOT NULL, `ViewerKey` VARCHAR(48) NOT NULL, `CreatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`PostId`, `ViewerKey`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        }
         $this->eduReady = true;
+    }
+
+    /** পোস্টগুলো দেখা হয়েছে — নতুন দর্শক হলে ভিউ +১ (নিজের পোস্ট গোনা হয় না) */
+    public function AddEduViews(array $ids, string $viewerKey, ?int $viewer): void
+    {
+        $this->EnsureEduFeedTables();
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), fn($i) => $i > 0))), 0, 30);
+        if (!$ids || $viewerKey === '') return;
+        $in = implode(',', $ids);
+        $ok = $this->all("SELECT `Id` FROM `EduPosts` WHERE `Status` = 'Approved' AND `Id` IN ($in)" . ($viewer ? ' AND `UserId` <> ' . (int)$viewer : ''));
+        $ins = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
+        foreach ($ok as $r) {
+            try { $this->exec("$ins INTO `EduPostViews` (`PostId`, `ViewerKey`, `CreatedAt`) VALUES (:p, :k, :c)", ['p' => (int)$r->Id, 'k' => $viewerKey, 'c' => now()]); } catch (Throwable $e) { }
+        }
     }
 
     private function eduSelect(): string
     {
         return 'SELECT p.*, u.`FullName` AS AuthorName, u.`UserName` AS AuthorUser, u.`ProfileImageLink` AS AuthorPhoto, u.`Role` AS AuthorRole,
         (SELECT COUNT(*) FROM `EduPostLikes` l WHERE l.`PostId` = p.`Id`) AS LikeCount,
-        (SELECT COUNT(*) FROM `EduPostComments` c WHERE c.`PostId` = p.`Id`) AS CommentCount
+        (SELECT COUNT(*) FROM `EduPostComments` c WHERE c.`PostId` = p.`Id`) AS CommentCount,
+        (SELECT COUNT(*) FROM `EduPostViews` v WHERE v.`PostId` = p.`Id`) AS ViewCount
         FROM `EduPosts` p LEFT JOIN `Users` u ON u.`Id` = p.`UserId`';
     }
 
@@ -52,7 +74,7 @@ trait EduFeedData
         }
         foreach ($rows as $r) {
             $r->Id = (int)$r->Id; $r->UserId = (int)$r->UserId;
-            $r->LikeCount = (int)$r->LikeCount; $r->CommentCount = (int)$r->CommentCount;
+            $r->LikeCount = (int)$r->LikeCount; $r->CommentCount = (int)$r->CommentCount; $r->ViewCount = (int)($r->ViewCount ?? 0);
             $r->Liked = isset($liked[$r->Id]);
             $m = json_decode((string)($r->Media ?? ''), true);
             $r->Images = is_array($m['images'] ?? null) ? array_values(array_filter($m['images'], 'is_string')) : [];

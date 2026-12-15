@@ -64,6 +64,17 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
     .kc-act input { height: 40px; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 0 12px; font-size: 14px; font-family: inherit; flex: 1 1 260px; min-width: 0; outline: none; }
     .kc-btn { height: 40px; padding: 0 16px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
     .kc-btn.ok { background: #16A34A; color: #fff; } .kc-btn.no { background: #FEE2E2; color: #B91C1C; }
+    .kc-upd { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 18px; padding: 16px; margin-bottom: 18px; }
+    .kc-upd h3 { font-size: 17px; color: #1E3A8A; margin: 0 0 12px; } .kc-upd h3 small { font-weight: 500; color: #475569; font-size: 13px; }
+    .kc-diff { display: grid; gap: 0; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; margin-top: 10px; font-size: 14px; }
+    .kc-diff > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid #E2E8F0; }
+    .kc-diff > div:first-child { border-top: 0; } .kc-diff span { padding: 8px 12px; word-break: break-word; }
+    .kc-diff .h { background: #F8FAFC; font-weight: 700; color: #475569; font-size: 12.5px; }
+    .kc-diff .o { background: #FEF2F2; color: #991B1B; text-decoration: line-through; text-decoration-color: rgba(153,27,27,.35); } .kc-diff .n { background: #F0FDF4; color: #166534; font-weight: 700; }
+    .kc-dpics { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; } .kc-dpics small { display: block; color: #475569; font-weight: 700; margin-bottom: 4px; }
+    .kc-dpics .pr { display: flex; align-items: center; gap: 8px; } .kc-dpics img { width: 150px; height: 100px; object-fit: cover; border-radius: 10px; border: 1px solid #E2E8F0; }
+    .kc-dpics .na { width: 150px; height: 100px; display: grid; place-items: center; border: 1px dashed #CBD5E1; border-radius: 10px; color: #94A3B8; font-size: 13px; }
+    .kc-same { color: #64748B; font-size: 14px; margin: 8px 0 0; }
     .kc-empty { text-align: center; color: #94A3B8; padding: 40px 10px; background: #fff; border-radius: 16px; }
     .kc-empty i { font-size: 34px; display: block; margin-bottom: 8px; color: #CBD5E1; }
     .kc-lb { position: fixed; inset: 0; background: rgba(2,6,23,.88); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
@@ -81,7 +92,7 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
 
     <div class="kc-kinds">
         <?php foreach (['teacher' => ['t', 'fa-chalkboard-user', 'Teacher Verification', 'Academic ID Card, মোবাইল, WhatsApp + আবেদনের ফর্ম'], 'student' => ['s', 'fa-user-graduate', 'Student Verification', 'বাবা-মা, ঠিকানা, ক্লাস, রেজাল্ট, ID কার্ড']] as $kk => [$cls, $ic, $lbl, $hint]): $pc = (int)$C[$kk]['Pending']; ?>
-            <a class="kc-kind <?= $cls ?><?= $kind === $kk ? ' on' : '' ?>" href="/Admin/Kyc?k=<?= $kk ?>"><span class="ic"><i class="fas <?= $ic ?>"></i></span><span><b><?= $lbl ?></b><small><?= $hint ?> · মোট <?= array_sum($C[$kk]) ?></small></span><?php if ($pc): ?><span class="pend"><?= $pc ?> যাচাই বাকি</span><?php endif; ?></a>
+            <a class="kc-kind <?= $cls ?><?= $kind === $kk ? ' on' : '' ?>" href="/Admin/Kyc?k=<?= $kk ?>"><span class="ic"><i class="fas <?= $ic ?>"></i></span><span><b><?= $lbl ?></b><small><?= $hint ?> · মোট <?= array_sum($C[$kk]) ?></small></span><?php if ($pc): ?><span class="pend"><?= $pc ?> যাচাই বাকি</span><?php endif; ?><?php if (!empty(($ViewBag->UpdCounts ?? [])[$kk])): ?><span class="pend" style="background:#DBEAFE;color:#1E3A8A;"><?= (int)$ViewBag->UpdCounts[$kk] ?> পরিবর্তন</span><?php endif; ?></a>
         <?php endforeach; ?>
     </div>
     <div class="kc-bar">
@@ -99,6 +110,54 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
         </form>
     </div>
     <?php if ($Q !== ''): ?><div class="kc-found">"<b><?= e($Q) ?></b>" — <?= count($list) ?> জন পাওয়া গেছে<?= $S !== 'all' ? ' (' . e(['Pending' => 'যাচাই বাকি', 'Approved' => 'Approved', 'Rejected' => 'Rejected'][$S] ?? $S) . ' এর মধ্যে — সবার মধ্যে খুঁজতে "সব" চাপুন)' : '' ?></div><?php endif; ?>
+
+    <?php
+    // ===== Approve এর পরে তথ্য বদলের অনুরোধ — কী বদলেছে (আগে → নতুন)
+    $updates = $ViewBag->Updates ?? [];
+    $uLbl = ['fullName' => 'নাম', 'mobile' => 'মোবাইল', 'whatsapp' => 'WhatsApp', 'fatherName' => 'বাবার নাম', 'fatherMobile' => 'বাবার মোবাইল',
+        'motherName' => 'মায়ের নাম', 'motherMobile' => 'মায়ের মোবাইল', 'permanentAddress' => 'গ্রামের বাড়ি', 'presentAddress' => 'বর্তমান ঠিকানা', 'district' => 'জেলা',
+        'classLevel' => 'ক্লাস', 'group' => 'গ্রুপ', 'institution' => 'প্রতিষ্ঠান', 'ssc' => 'SSC', 'hsc' => 'HSC', 'university' => 'শিক্ষা প্রতিষ্ঠান', 'nid' => 'NID / জন্ম নিবন্ধন নম্বর', 'idType' => 'ID এর ধরন'];
+    $uVal = function ($key, $v) use ($classes, $exTxt) {
+        if (is_array($v)) return (string)($exTxt($v, strtoupper($key)) ?? '—');
+        if ($key === 'classLevel') return (string)($classes[$v] ?? $v);
+        if ($key === 'idType') return $v === 'birth' ? 'জন্ম নিবন্ধন সনদ' : 'NID কার্ড';
+        return trim((string)$v) === '' ? '—' : (string)$v;
+    };
+    $skip = ['baseId', 'uniCard', 'nidFront', 'nidBack', 'adminGranted'];
+    ?>
+    <?php if ($updates): ?>
+        <div class="kc-upd">
+            <h3><i class="fas fa-pen-to-square"></i> তথ্য বদলের অনুরোধ (<?= count($updates) ?>) <small>— Approve হওয়া ইউজার তথ্য বদলাতে চান। Approve করলে নতুন তথ্য চালু হবে, Reject করলে আগেরটাই থাকবে। ততক্ষণ তার ব্লু টিক আর সুবিধা আগের মতোই।</small></h3>
+            <?php foreach ($updates as ['upd' => $uq, 'base' => $bq]): $ND = $uq->D; $OD = $bq ? $bq->D : []; $nm = (string)($uq->UFullName ?: $uq->UUserName ?: 'User');
+                $keys = array_values(array_diff(array_unique(array_merge(array_keys($OD), array_keys($ND))), $skip));
+                $rows = []; foreach ($keys as $kk) { $a = $uVal($kk, $OD[$kk] ?? ''); $b = $uVal($kk, $ND[$kk] ?? ''); if ($a !== $b) $rows[] = [$uLbl[$kk] ?? $kk, $a, $b]; }
+                // ছবি: আগের আর নতুন ফাইল আলাদা হলে দুটোই
+                $pics = [];
+                foreach (['front' => ['FileFront', null, $kind === 'teacher' ? 'Academic ID · সামনে' : 'ID কার্ড · সামনে'], 'back' => ['FileBack', null, $kind === 'teacher' ? 'Academic ID · পেছনে' : 'ID কার্ড · পেছনে'],
+                          'nidfront' => [null, 'nidFront', 'NID / জন্ম নিবন্ধন · সামনে'], 'nidback' => [null, 'nidBack', 'NID · পেছনে']] as $sd => [$prop, $dk, $pl]) {
+                    $o = $bq ? ($prop ? $bq->$prop : ($OD[$dk] ?? null)) : null; $n = $prop ? $uq->$prop : ($ND[$dk] ?? null);
+                    if ((string)$o !== (string)$n && ($o || $n)) $pics[] = [$pl, $o && $bq ? '/Kyc/File/' . (int)$bq->Id . '?side=' . $sd : null, $n ? '/Kyc/File/' . (int)$uq->Id . '?side=' . $sd : null];
+                } ?>
+                <div class="kc-c Pending" id="kycu-<?= (int)$uq->Id ?>">
+                    <div class="kc-top"><div><a class="nm" href="/Profile/Show/<?= (int)$uq->UserId ?>" target="_blank"><?= e($nm) ?></a>
+                        <small>@<?= e((string)$uq->UUserName) ?> · পাঠিয়েছেন: <?= e($fmt($uq->CreatedAt)) ?></small></div></div>
+                    <?php if (!$rows && !$pics): ?><p class="kc-same">কোনো তথ্য বদলায়নি — আগের মতোই পাঠিয়েছেন।</p><?php endif; ?>
+                    <?php if ($rows): ?>
+                        <div class="kc-diff"><div class="h"><span>ঘর</span><span>আগে (চালু আছে)</span><span>নতুন</span></div>
+                            <?php foreach ($rows as [$l, $a, $b]): ?><div><span><?= e($l) ?></span><span class="o"><?= e($a) ?></span><span class="n"><?= e($b) ?></span></div><?php endforeach; ?></div>
+                    <?php endif; ?>
+                    <?php if ($pics): ?>
+                        <div class="kc-dpics"><?php foreach ($pics as [$pl, $ou, $nu]): ?><div><small><?= e($pl) ?></small><div class="pr">
+                            <?= $ou ? '<a href="' . e($ou) . '" data-lb><img src="' . e($ou) . '" alt="আগের ছবি"></a>' : '<span class="na">আগে ছিল না</span>' ?><i class="fas fa-arrow-right"></i>
+                            <?= $nu ? '<a href="' . e($nu) . '" data-lb><img src="' . e($nu) . '" alt="নতুন ছবি"></a>' : '<span class="na">সরানো</span>' ?></div></div><?php endforeach; ?></div>
+                    <?php endif; ?>
+                    <div class="kc-act"><input id="kycuNote<?= (int)$uq->Id ?>" maxlength="300" placeholder="বাতিলের কারণ (ঐচ্ছিক) — ইউজার দেখতে পাবে" />
+                        <button type="button" class="kc-btn ok" data-kycu="<?= (int)$uq->Id ?>" data-act="Approve"><i class="fas fa-check"></i> পরিবর্তন Approve</button>
+                        <button type="button" class="kc-btn no" data-kycu="<?= (int)$uq->Id ?>" data-act="Reject"><i class="fas fa-xmark"></i> Reject (আগেরটা থাকবে)</button></div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 
     <?php if (!$list): ?><div class="kc-empty"><i class="fas fa-id-card"></i>এখানে কিছু নেই।</div><?php endif; ?>
 
@@ -206,6 +265,18 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
         var a = e.target.closest('[data-lb]');
         if (a) { e.preventDefault(); lb.querySelector('img').src = a.getAttribute('href'); lb.classList.add('open'); return; }
         if (e.target.closest('#kcLb')) { lb.classList.remove('open'); return; }
+        var ub = e.target.closest('[data-kycu]');
+        if (ub) {
+            var uid = ub.dataset.kycu, uact = ub.dataset.act, unote = (document.getElementById('kycuNote' + uid) || {}).value || '';
+            if (!confirm(uact === 'Approve' ? 'নতুন তথ্য চালু করবেন?' : 'পরিবর্তন বাতিল করবেন? আগের তথ্যই থাকবে।')) return;
+            ub.disabled = true;
+            var ufd = new FormData(); ufd.append('id', uid); ufd.append('action', uact); ufd.append('note', unote);
+            ufd.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            var ud; try { ud = await (await fetch('/Admin/KycUpdateDecide', { method: 'POST', body: ufd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); } catch (x) { ud = { success: false, message: 'সার্ভারে সমস্যা' }; }
+            toast(ud.message || ''); ub.disabled = false;
+            if (ud.success) setTimeout(function () { location.reload(); }, 1200);
+            return;
+        }
         var b = e.target.closest('[data-kyc]'); if (!b) return;
         var id = b.dataset.kyc, act = b.dataset.act, note = (document.getElementById('kycNote' + id) || {}).value || '';
         if (act === 'Reject' && !confirm(note.trim() ? 'Reject করবেন?' : 'কারণ না লিখেই Reject করবেন?')) return;
