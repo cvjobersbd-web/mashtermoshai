@@ -1063,7 +1063,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
             <div class="tcm-err" id="tcmErr"></div>
             <div class="tcm-f"><label>শিরোনাম</label>
                 <div class="tcm-seg"><label><input type="radio" name="title" value="টিচার দরকার" id="tcmTitle" /><span><i class="fas fa-chalkboard-user"></i> টিচার দরকার</span></label></div></div>
-            <div class="tcm-f"><label for="tcmContent">Special Request <small>(কোনো বিশেষ অনুরোধ থাকলে)</small></label>
+            <div class="tcm-f" hidden><!-- Special Request ঘর লুকানো (দরকার নেই) — ফর্মের কোড ঠিক রাখতে ঘরটা আছে --><label for="tcmContent">Special Request <small>(কোনো বিশেষ অনুরোধ থাকলে)</small></label>
                 <textarea id="tcmContent" name="content" maxlength="3000" style="min-height:90px;" placeholder="যেমন: মহিলা শিক্ষক হলে ভালো, সন্ধ্যার পরে পড়াতে হবে, সপ্তাহে ৩ দিন..."></textarea></div>
             <div class="tcm-2">
                 <div class="tcm-f"><label for="tcmLoc"><i class="fas fa-location-dot" style="color:#8B5CF6;"></i> লোকেশন <b>*</b></label>
