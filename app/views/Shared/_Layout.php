@@ -1234,7 +1234,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                     <a href="/Categories" class="nav-desktop-link<?= $navOn('/Categories') ? ' active' : '' ?>"<?= $navOn('/Categories') ? ' aria-current="page"' : '' ?>>
                         <?= t('ক্যাটাগরি', 'Categories') ?>
                     </a>
-                    <a href="/FindTutor" class="nav-desktop-link<?= $navOn('/FindTutor') ? ' active' : '' ?>"<?= $navOn('/FindTutor') ? ' aria-current="page"' : '' ?>>
+                    <a href="/WanttoTeach" class="nav-desktop-link<?= $navOn('/WanttoTeach') || $navOn('/FindTutor') ? ' active' : '' ?>"<?= $navOn('/WanttoTeach') || $navOn('/FindTutor') ? ' aria-current="page"' : '' ?>>
                         <?= t('পড়াতে চাই', 'Want to Teach') ?>
                     </a>
                     <a href="/Tuition/Circular" class="nav-desktop-link<?= $navOn('/Tuition') ? ' active' : '' ?>"<?= $navOn('/Tuition') ? ' aria-current="page"' : '' ?>>
@@ -1493,7 +1493,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
                 <a href="/Feed" class="<?= $mActive('/Feed') ?>"><i class="fas fa-graduation-cap"></i><span><?= t('এডু ফিড', 'Edu Feed') ?></span></a>
                 <a href="/Tutors" class="<?= $mActive('/Tutors') ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর তালিকা', 'Tutor List') ?></span></a>
                 <a href="/Categories" class="<?= $mActive('/Categories') ?>"><i class="fas fa-layer-group"></i><span><?= t('ক্যাটাগরি', 'Categories') ?></span></a>
-                <a href="/FindTutor" class="<?= $mActive('/FindTutor') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
+                <a href="/WanttoTeach" class="<?= $mActive('/WanttoTeach') ?>"><i class="fas fa-pen-to-square"></i><span><?= t('পড়াতে চাই', 'Want to Teach') ?></span></a>
                 <a href="/Tuition/Circular" class="<?= $mActive('/Tuition') ?>"><i class="fas fa-clipboard-list"></i><span><?= t('টিউশন সার্কুলার', 'Tuition Circular') ?></span></a>
                 <?php if (!$mLoggedIn): ?><a href="/Notice" class="<?= $mActive('/Notice') ?>"><i class="fas fa-bullhorn"></i><span><?= t('নোটিশ', 'Notice') ?></span></a><?php endif; ?>
                 <a href="/Course" class="<?= $mActive('/Course') ?>"><i class="fas fa-book-open-reader"></i><span><?= t('কোর্স', 'Course') ?></span></a>
@@ -1701,7 +1701,7 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
         <nav class="bnav" id="bNav" aria-label="<?= t('প্রধান মেনু', 'Main menu') ?>">
             <span class="bn-pill" id="bnPill" aria-hidden="true"></span><span class="bn-drop" id="bnDrop" aria-hidden="true"></span>
             <a href="/" class="<?= $bnOn(['/']) ?>"><i class="fas fa-house"></i><span><?= t('হোম', 'Home') ?></span></a>
-            <a href="/Tutors" class="<?= $bnOn(['/Tutors', '/FindTutor']) ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর', 'Tutors') ?></span></a>
+            <a href="/Tutors" class="<?= $bnOn(['/Tutors', '/FindTutor', '/WanttoTeach']) ?>"><i class="fas fa-chalkboard-user"></i><span><?= t('টিউটর', 'Tutors') ?></span></a>
             <a href="/Tuition/Circular" class="<?= $bnOn(['/Tuition']) ?>"><i class="fas fa-clipboard-list"></i><span><?= t('সার্কুলার', 'Circular') ?></span></a>
             <?php if (!empty($mLoggedIn)): ?>
                 <a href="/Package" class="<?= $bnOn(['/Package']) ?>"><i class="fas fa-tags"></i><span><?= t('প্যাকেজ', 'Package') ?></span></a>

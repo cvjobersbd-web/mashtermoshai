@@ -6,6 +6,12 @@ class FindTutorController extends Controller
     /** GET /FindTutor  (view: FindTutor) */
     public function Index(): void
     {
+        // পুরনো লিংক /FindTutor → নতুন /WanttoTeach (খোঁজার অংশ ?... আর #... সাথে যায়)
+        if (empty($GLOBALS['__want_to_teach']) && !is_post()) {
+            $qs = (string)($_SERVER['QUERY_STRING'] ?? '');
+            header('Location: /WanttoTeach' . ($qs !== '' ? '?' . $qs : ''), true, 301);
+            exit;
+        }
         $tutors = $this->db->GetTutorDirectory();
         $me = current_user_id();
         $saved = $me !== null && current_role() !== 'Admin' ? $this->db->SavedKeys($me, 'tutor') : [];
