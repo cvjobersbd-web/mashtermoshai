@@ -17,11 +17,7 @@ $inst = $t->Institution !== 'Not specified' ? $t->Institution : (!empty($t->Lock
             <?php if ($t->PhotoUrl !== ''): ?><img src="<?= e($t->PhotoUrl) ?>" alt="<?= e($t->FullName) ?>" loading="lazy" onerror="this.remove()" /><?php endif; ?>
         </a>
     </span>
-    <div class="tl-badges">
-        <?php if ($t->IsTopRated): ?><i class="fas fa-award tp" title="Top Rated"></i><?php endif; ?>
-        <i class="fas fa-circle-check vf" title="Verified Tutor"></i>
-    </div>
-    <h3 class="tl-name" title="<?= e($t->FullName) ?>"><?= e($short) ?></h3>
+    <h3 class="tl-name" title="<?= e($t->FullName) ?>"><span><?= e($short) ?></span><i class="fas fa-circle-check vf" title="Verified Tutor" aria-label="Verified Tutor"></i><?php if ($t->IsTopRated): ?><i class="fas fa-award tp" title="Top Rated" aria-label="Top Rated"></i><?php endif; ?></h3>
     <div class="tl-inst" title="<?= e($inst) ?>"><?= e($inst) ?></div>
     <a class="tl-rate" href="/Tutors/Profile/<?= (int)$t->UserId ?>#rate" title="<?= $t->TotalReviews ? e(number_format((float)$t->Rating, 1)) . ' / 5 — ' . (int)$t->TotalReviews . ' রেটিং' : 'প্রথম রেটিং দিন' ?>">
         <?php for ($si = 1; $si <= 5; $si++): ?><i class="<?= $si <= round((float)$t->Rating) ? 'fas' : 'far' ?> fa-star"></i><?php endfor; ?>

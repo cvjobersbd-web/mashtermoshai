@@ -317,7 +317,7 @@ try {
 <?php
     $adminPages = [
         'Dashboard' => 'Dashboard', 'Reports' => 'Reports', 'TeacherRequests' => 'Teacher Payment Requests', 'Kyc' => 'Verification', 'Telegram' => 'Telegram নোটিফিকেশন', 'TeacherPayments' => 'Teacher Payment Requests', 'StudentPayments' => 'Student Payment Requests', 'CoursePayments' => 'Course Payment Requests', 'LivePayments' => 'Live Class Payment Requests', 'LiveClasses' => 'Live Classes', 'TeacherOverview' => 'Teacher Overview',
-        'UserOverview' => 'User Overview', 'StudentOverview' => 'Student Overview', 'StudentDistricts' => 'জেলাভিত্তিক শিক্ষার্থী', 'Creators' => 'Content Creator আবেদন', 'TuitionPosts' => 'Tuition Posts', 'AddTuitionPost' => 'Add Tuition Post',
+        'UserOverview' => 'User Overview', 'StudentOverview' => 'Student Overview', 'StudentDistricts' => 'জেলাভিত্তিক শিক্ষার্থী ও টিচার', 'Creators' => 'Content Creator আবেদন', 'TuitionPosts' => 'Tuition Posts', 'AddTuitionPost' => 'Add Tuition Post',
         'EditTuitionPost' => 'Edit Tuition Post', 'TuitionApplications' => 'Tuition Applications', 'TutorRequests' => 'Tutor Requests',
         'ManageNotices' => 'News & Announcements', 'AddNotice' => 'Add Notice', 'EditNotice' => 'Edit Notice', 'Settings' => 'Settings',
         'Reviews' => 'Reviews', 'Packages' => 'Packages', 'Coupons' => 'Coupons', 'CouponUsers' => 'Coupons', 'Payments' => 'Payments', 'PaymentMethods' => 'Payment Methods', 'Referrals' => 'Referrals', 'ReferralUser' => 'Referrals', 'Withdrawals' => 'Withdraw', 'Refunds' => 'Refund Requests', 'Courses' => 'Courses', 'CourseView' => 'Course Details', 'LiveSettings' => 'Live Class Server', 'LiveAccess' => 'চ্যাট লাইভ রিকোয়েস্ট', 'DeleteUsers' => 'Delete User', 'References' => 'Reference / Agency', 'Partners' => 'Agency Link & Code', 'Partner' => 'Agency Link & Code', 'MetaPixel' => 'Meta Pixel', 'Games' => 'Games', 'Subscriptions' => 'Subscriptions', 'Devices' => 'Devices', 'ChatFree' => 'ফ্রি চ্যাট ও ক্লাস',
@@ -436,7 +436,7 @@ try {
         <?php if (admin_can(admin_action_rule('StudentDistricts'))): ?>
         <li>
             <a href="/Admin/StudentDistricts" class="<?= $currentAction === 'StudentDistricts' ? 'active' : '' ?>">
-                <i class="fas fa-map-location-dot"></i> জেলাভিত্তিক শিক্ষার্থী
+                <i class="fas fa-map-location-dot"></i> জেলাভিত্তিক শিক্ষার্থী ও টিচার
             </a>
         </li>
         <?php endif; ?>

@@ -13,7 +13,9 @@
     .tl-card:has(.tl-crown) { padding-top: 30px; }
     .tl-badges { display: flex; gap: 5px; justify-content: center; align-items: center; min-height: 20px; margin-top: 8px; font-size: 14px; }
     .tl-badges .pr { color: #F59E0B; } .tl-badges .tp { color: #A855F7; } .tl-badges .vf { color: #0277B6; }
-    .tl-name { margin: 6px 0 0; font-size: 16px; font-weight: 700; color: #1F2937; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tl-name { margin: 10px 0 0; font-size: 16px; font-weight: 700; color: #1F2937; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .tl-name span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tl-name .vf, .tl-name .tp { flex: none; color: #0277B6; font-size: .92em; } .tl-name .tp { color: #A855F7; }
     .tl-inst { margin-top: 8px; font-size: 13px; color: #6B7280; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tl-rate { display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; color: #F59E0B; font-size: 12.5px; text-decoration: none; }
     .tl-rate span { color: #64748B; font-size: 12px; margin-left: 5px; font-weight: 600; }

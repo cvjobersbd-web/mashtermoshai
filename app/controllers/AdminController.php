@@ -142,6 +142,7 @@ class AdminController extends Controller
         $this->requireAdminPage();
         require_once APP_ROOT . '/app/core/district_guess.php';
         $by = input_str('by', 'now') === 'home' ? 'home' : 'now';
+        if (input_str('who', '') === 'teacher') { $this->teacherDistricts(); return; }
         $q = function (string $sql): array { try { return $this->db->all($sql); } catch (Throwable $e) { return []; } };
         $kyc = []; $city = []; $treq = []; $circ = [];
         foreach ($q("SELECT `UserId`, `Data`, `Status` FROM `KycRequests` WHERE `Kind` = 'student' ORDER BY `Id`") as $r) {
@@ -175,7 +176,7 @@ class AdminController extends Controller
         arsort($counts);
         $sel = input_str('d', '');
         if (!isset($counts[$sel])) $sel = (string)(array_key_first($counts) ?? '');
-        $this->view(null, $byDist[$sel] ?? [], ['By' => $by, 'Counts' => $counts, 'Sel' => $sel, 'Total' => count($all), 'Known' => $known]);
+        $this->view(null, $byDist[$sel] ?? [], ['Who' => 'student', 'By' => $by, 'Counts' => $counts, 'Sel' => $sel, 'Total' => count($all), 'Known' => $known]);
     }
 
     /** GET /Admin/Creators?s=Pending|Approved|Rejected — Content Creator আবেদন */
@@ -205,6 +206,30 @@ class AdminController extends Controller
                     : ($note !== '' ? $note : 'চাইলে আবার আবেদন করতে পারেন।'), $ok ? 'success' : 'warning', '/Creator', 'fa-photo-film'); } catch (Throwable $e) { }
         }
         json_response(['success' => true]);
+    }
+
+    /** জেলাভিত্তিক টিচার — Find Tutor এর তালিকার টিচাররা (প্রোফাইলের শহর / এলাকা থেকে জেলা) */
+    private function teacherDistricts(): void
+    {
+        $all = $this->db->GetTutorDirectory();
+        $counts = []; $byDist = []; $known = 0;
+        foreach ($all as $t) {
+            $dist = ''; $from = ''; $text = '';
+            foreach ([['প্রোফাইল (শহর)', (string)$t->City], ['প্রোফাইল (এলাকা)', $t->Location !== 'Bangladesh' ? (string)$t->Location : '']] as [$label, $val]) {
+                if (trim($val) === '') continue;
+                $dist = bd_match_district($val) ?: guess_district($val);
+                if ($dist !== '') { $from = $label; $text = $val; break; }
+            }
+            if ($dist === '') continue;
+            $known++;
+            $counts[$dist] = ($counts[$dist] ?? 0) + 1;
+            $byDist[$dist][] = (object)['Id' => (int)$t->UserId, 'Name' => (string)$t->FullName, 'UserName' => '', 'From' => $from, 'Text' => $text,
+                'Joined' => (string)$t->JoinedAt, 'Active' => true, 'Kyc' => 'Approved', 'Premium' => !empty($t->IsPremium)];
+        }
+        arsort($counts);
+        $sel = input_str('d', '');
+        if (!isset($counts[$sel])) $sel = (string)(array_key_first($counts) ?? '');
+        $this->view('StudentDistricts', $byDist[$sel] ?? [], ['Who' => 'teacher', 'By' => 'now', 'Counts' => $counts, 'Sel' => $sel, 'Total' => count($all), 'Known' => $known]);
     }
 
     /** User Overview → নতুন ইউজার ফিল্টার: [from, to, role, mobileOnly] — ডিফল্ট গত ৭ দিন */

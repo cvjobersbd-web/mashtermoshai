@@ -1989,6 +1989,7 @@ function admin_permissions(): array
         'payments'   => ['Payments', 'fa-money-bill-wave', 'পেমেন্ট যাচাই — Approve / Reject'],
         'categories' => ['Categories', 'fa-layer-group', 'ক্যাটাগরি যোগ / এডিট'],
         'settings'   => ['Site Settings', 'fa-cog', 'লোগো, হোম পেজ, ব্যানার ইত্যাদি (Email ছাড়া)'],
+        'districts'  => ['জেলাভিত্তিক শিক্ষার্থী ও টিচার', 'fa-map-location-dot', 'কোন জেলায় কত জন শিক্ষার্থী / টিচার আর তাদের প্রোফাইল দেখা'],
     ];
 }
 
@@ -2009,7 +2010,7 @@ function admin_action_rule(string $action): string
     if ($map === null) {
         $map = ['Dashboard' => 'always', 'ChangeMyPassword' => 'always'];
         $groups = [
-            'users' => ['TeacherOverview', 'UserOverview', 'NewUsersExcel', 'StudentOverview', 'StudentDistricts', 'Creators', 'CreatorStatus', 'UserDetails', 'SuspendUser', 'UnsuspendUser', 'ToggleUserStatus', 'UpdatePassword', 'Devices', 'ApproveDevice', 'RejectDevice', 'RevokeDevice', 'SaveDeviceLock', 'SaveDeviceAuto', 'SaveDeviceMax', 'ChatFree', 'ChatFreeFind', 'ChatFreeAdd', 'ChatFreeRemove'],
+            'users' => ['TeacherOverview', 'UserOverview', 'NewUsersExcel', 'StudentOverview', 'Creators', 'CreatorStatus', 'UserDetails', 'SuspendUser', 'UnsuspendUser', 'ToggleUserStatus', 'UpdatePassword', 'Devices', 'ApproveDevice', 'RejectDevice', 'RevokeDevice', 'SaveDeviceLock', 'SaveDeviceAuto', 'SaveDeviceMax', 'ChatFree', 'ChatFreeFind', 'ChatFreeAdd', 'ChatFreeRemove'],
             'teachers' => ['Kyc', 'KycDecide', 'KycBulk', 'KycUpdateDecide', 'TeacherRequests', 'ProcessTeacherRequest', 'DeleteTeacherAccount', 'GetTeacherRequestDetails'],
             'tuition' => ['PublicPosts', 'DeletePublicPost', 'TuitionPosts', 'QuickTuitionPost', 'AddTuitionPost', 'EditTuitionPost', 'ToggleTuitionStatus', 'ToggleShowOnHome', 'DeleteTuitionPost', 'TuitionApplications',
                 'UpdateApplicationStatus', 'DeleteTuitionApplication', 'TutorRequests', 'UpdateTutorRequestStatus', 'DeleteTutorRequest'],
@@ -2020,6 +2021,7 @@ function admin_action_rule(string $action): string
                 'References', 'SaveReferenceOptions', 'Partners', 'Partner', 'SavePartner', 'TogglePartner', 'DeletePartner', 'PartnerCsv', 'ResetPartnerToken'],
             'categories' => ['Categories', 'EditCategory', 'SaveCategory', 'DeleteCategory', 'ToggleCategory', 'ReorderCategories', 'SaveCategoryGroup',
                 'DeleteCategoryGroup', 'ReorderCategoryGroups', 'UploadCategoryImage', 'CategoryDefaultText'],
+            'districts' => ['StudentDistricts'],
             'settings' => ['Settings', 'SaveSettings', 'SaveBecomeTutorSection', 'SaveHomeFaqs', 'SaveHomeSections', 'SaveHomeCategories', 'SaveSocialLinks',
                 'UploadHeroImage', 'SaveContactInfo', 'SaveHeroText', 'SaveAuthPage', 'UploadAuthImage', 'UploadTutorSectionImage', 'UploadProfilePromo', 'SaveProfilePromo', 'SaveCircularBanner', 'SaveTuitionOptions', 'Games', 'SaveGames', 'UploadLogo', 'SaveKeyFeatures'],
         ];

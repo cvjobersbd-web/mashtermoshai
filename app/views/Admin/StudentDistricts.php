@@ -1,12 +1,15 @@
 <?php
 /** Admin → জেলাভিত্তিক শিক্ষার্থী: কোন জেলা থেকে কত জন শিক্ষার্থী (শিক্ষার্থীর দেওয়া ঠিকানা থেকে) */
-$ViewData['Title'] = 'জেলাভিত্তিক শিক্ষার্থী';
+$who = (string)($ViewBag->Who ?? 'student'); $isT = $who === 'teacher';
+$ViewData['Title'] = $isT ? 'জেলাভিত্তিক টিচার' : 'জেলাভিত্তিক শিক্ষার্থী';
 $list = is_array($Model) ? $Model : [];
 $by = (string)$ViewBag->By; $C = (array)($ViewBag->Counts ?? []); $sel = (string)$ViewBag->Sel;
 $total = (int)$ViewBag->Total; $known = (int)$ViewBag->Known; $unknown = max(0, $total - $known);
 $bnN = fn($n) => bn_num(number_format((int)$n));
 $dBn = fn($d) => bd_district_bn($d) ?: $d;
-$url = fn($d, $b = null) => '/Admin/StudentDistricts?by=' . urlencode($b ?? $by) . ($d !== '' ? '&d=' . urlencode($d) : '');
+$url = fn($d, $b = null, $w = null) => '/Admin/StudentDistricts?' . (($w ?? $who) === 'teacher' ? 'who=teacher' : 'by=' . urlencode($b ?? $by)) . ($d !== '' ? '&d=' . urlencode($d) : '');
+$canUsers = admin_can(admin_action_rule('UserOverview'));
+$profile = fn($s) => $isT ? '/Tutors/Profile/' . (int)$s->Id : ($canUsers ? '/Admin/UserOverview?id=' . (int)$s->Id : '/Profile/Show/' . (int)$s->Id);
 ?>
 <style>
     .admin-main-content { margin-left: 250px; padding: 22px 22px 90px; min-height: calc(100vh - 80px); }
@@ -48,13 +51,19 @@ $url = fn($d, $b = null) => '/Admin/StudentDistricts?by=' . urlencode($b ?? $by)
 </style>
 <?php partial('Shared/_AdminSidebar'); ?>
 <div class="admin-main-content sd">
-    <h2><i class="fas fa-map-location-dot" style="color:#00B4E6"></i> জেলাভিত্তিক শিক্ষার্থী</h2>
-    <p class="sub">শিক্ষার্থীরা যাচাই ফর্ম, প্রোফাইল, টিউটর রিকোয়েস্ট বা টিউশন পোস্টে যে ঠিকানা/এলাকা দিয়েছে, সেখান থেকে জেলা বের করা হয়েছে। যারা কোথাও ঠিকানা দেয়নি তারা "জেলা জানা নেই" এর মধ্যে।</p>
+    <h2><i class="fas fa-map-location-dot" style="color:#00B4E6"></i> জেলাভিত্তিক <?= $isT ? 'টিচার' : 'শিক্ষার্থী' ?></h2>
+    <p class="sub"><?php if ($isT): ?>Find Tutor তালিকার টিচাররা প্রোফাইলে যে শহর / এলাকা দিয়েছেন, সেখান থেকে জেলা বের করা হয়েছে। নামে চাপলে টিচারের প্রোফাইল খুলবে। মোট টিচার <?= $bnN($total) ?> জন, জেলা জানা <?= $bnN($known) ?> জনের।<?php else: ?>শিক্ষার্থীরা যাচাই ফর্ম, প্রোফাইল, টিউটর রিকোয়েস্ট বা টিউশন পোস্টে যে ঠিকানা/এলাকা দিয়েছে, সেখান থেকে জেলা বের করা হয়েছে। যারা কোথাও ঠিকানা দেয়নি তারা এখানে নেই।<?php endif; ?></p>
 
+    <div class="sd-tabs" style="margin-right:8px">
+        <a href="<?= e($url('', 'now', 'student')) ?>" class="<?= !$isT ? 'on' : '' ?>"><i class="fas fa-user-graduate"></i> শিক্ষার্থী</a>
+        <a href="<?= e($url('', null, 'teacher')) ?>" class="<?= $isT ? 'on' : '' ?>"><i class="fas fa-chalkboard-user"></i> টিচার</a>
+    </div>
+    <?php if (!$isT): ?>
     <div class="sd-tabs">
         <a href="<?= e($url($sel, 'now')) ?>" class="<?= $by === 'now' ? 'on' : '' ?>"><i class="fas fa-location-dot"></i> বর্তমান জেলা</a>
         <a href="<?= e($url($sel, 'home')) ?>" class="<?= $by === 'home' ? 'on' : '' ?>"><i class="fas fa-house"></i> গ্রামের বাড়ি</a>
     </div>
+    <?php endif; ?>
 
     <?php if ($C): ?>
     <div class="sd-chips">
@@ -70,19 +79,19 @@ $url = fn($d, $b = null) => '/Admin/StudentDistricts?by=' . urlencode($b ?? $by)
 
     <div class="sd-box">
         <?php if ($sel === ''): ?>
-            <div class="sd-empty"><i class="fas fa-map" style="font-size:30px;color:#CBD5E1"></i><br>এখনো কোনো শিক্ষার্থীর জেলা পাওয়া যায়নি।</div>
+            <div class="sd-empty"><i class="fas fa-map" style="font-size:30px;color:#CBD5E1"></i><br>এখনো কোনো <?= $isT ? 'টিচারের' : 'শিক্ষার্থীর' ?> জেলা পাওয়া যায়নি।</div>
         <?php else: ?>
-            <h3><?= e($dBn($sel)) ?> (<?= e($sel) ?>) — <?= $bnN(count($list)) ?> জন শিক্ষার্থী</h3>
-            <div class="hint"><?= $by === 'now' ? 'যারা এখন এই জেলায় থাকে' : 'যাদের গ্রামের বাড়ি / স্থায়ী ঠিকানা এই জেলায়' ?> · নামে চাপ দিলে User Overview খুলবে</div>
+            <h3><?= e($dBn($sel)) ?> (<?= e($sel) ?>) — <?= $bnN(count($list)) ?> জন <?= $isT ? 'টিচার' : 'শিক্ষার্থী' ?></h3>
+            <div class="hint"><?= $isT ? 'প্রোফাইলের শহর / এলাকা এই জেলায়' : ($by === 'now' ? 'যারা এখন এই জেলায় থাকে' : 'যাদের গ্রামের বাড়ি / স্থায়ী ঠিকানা এই জেলায়') ?> · নামে চাপ দিলে প্রোফাইল খুলবে</div>
             <input type="search" class="sd-find" id="sdFind" placeholder="নাম, ID বা এলাকা দিয়ে খুঁজুন…" />
             <table class="sd-tbl" id="sdTbl">
-                <thead><tr><th>শিক্ষার্থী</th><th>ঠিকানা / এলাকা</th><th>কোথা থেকে</th><th>যোগদান</th></tr></thead>
+                <thead><tr><th><?= $isT ? 'টিচার' : 'শিক্ষার্থী' ?></th><th>ঠিকানা / এলাকা</th><th>কোথা থেকে</th><th>যোগদান</th></tr></thead>
                 <tbody>
                 <?php foreach ($list as $s): ?>
                     <tr>
-                        <td><a class="nm" href="/Admin/UserOverview?id=<?= (int)$s->Id ?>"><?= e($s->Name ?: $s->UserName) ?></a><br>
+                        <td><a class="nm" href="<?= e($profile($s)) ?>" target="_blank"><?= e($s->Name ?: $s->UserName) ?></a><br>
                             <small>ID <?= (int)$s->Id ?><?= $s->UserName !== '' ? ' · @' . e($s->UserName) : '' ?></small>
-                            <?php if ($s->Kyc === 'Approved'): ?> <span class="sd-tag ok">যাচাই করা</span><?php endif; ?>
+                            <?php if ($s->Kyc === 'Approved'): ?> <span class="sd-tag ok">যাচাই করা</span><?php endif; ?><?php if (!empty($s->Premium)): ?> <span class="sd-tag" style="background:#FEF3C7;color:#92400E">Premium</span><?php endif; ?>
                             <?php if (!$s->Active): ?> <span class="sd-tag off">বন্ধ</span><?php endif; ?></td>
                         <td><?= e(mb_strimwidth($s->Text, 0, 120, '…')) ?></td>
                         <td><span class="sd-tag"><?= e($s->From) ?></span></td>
