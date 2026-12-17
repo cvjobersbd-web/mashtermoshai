@@ -64,6 +64,13 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
     .kc-act input { height: 40px; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 0 12px; font-size: 14px; font-family: inherit; flex: 1 1 260px; min-width: 0; outline: none; }
     .kc-btn { height: 40px; padding: 0 16px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
     .kc-btn.ok { background: #16A34A; color: #fff; } .kc-btn.no { background: #FEE2E2; color: #B91C1C; }
+    .kc-btn[disabled] { opacity: .45; cursor: not-allowed; }
+    .kc-bulk { position: sticky; top: 88px; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; border: 2px solid #0F2A4A; border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(15,23,42,.10); }
+    .kc-all { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: #0F172A; cursor: pointer; white-space: nowrap; }
+    .kc-all input, .kc-pick { width: 20px; height: 20px; accent-color: #16A34A; cursor: pointer; flex: none; }
+    .kc-sel { color: #64748B; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+    .kc-bulk input[type=text] { height: 40px; border: 1.5px solid #DCECF5; border-radius: 10px; padding: 0 12px; font-size: 14px; font-family: inherit; flex: 1 1 220px; min-width: 0; outline: none; }
+    .kc-c.picked { box-shadow: 0 0 0 3px #86EFAC, 0 4px 16px rgba(0,0,0,.05); }
     .kc-upd { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 18px; padding: 16px; margin-bottom: 18px; }
     .kc-upd h3 { font-size: 17px; color: #1E3A8A; margin: 0 0 12px; } .kc-upd h3 small { font-weight: 500; color: #475569; font-size: 13px; }
     .kc-diff { display: grid; gap: 0; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; margin-top: 10px; font-size: 14px; }
@@ -161,9 +168,20 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
 
     <?php if (!$list): ?><div class="kc-empty"><i class="fas fa-id-card"></i>এখানে কিছু নেই।</div><?php endif; ?>
 
+    <?php $pendN = count(array_filter($list, fn($x) => $x->Status === 'Pending')); if ($pendN > 0): ?>
+    <div class="kc-bulk" id="kcBulk">
+        <label class="kc-all"><input type="checkbox" id="kcAll"> সব সিলেক্ট (<?= bn_num($pendN) ?>টা)</label>
+        <span class="kc-sel" id="kcSel">কিছু সিলেক্ট করা হয়নি</span>
+        <input type="text" id="kcBulkNote" maxlength="300" placeholder="Reject এর কারণ — ঐচ্ছিক, সবাই দেখবে">
+        <button type="button" class="kc-btn ok" data-bulk="Approve" disabled><i class="fas fa-check-double"></i> সিলেক্ট করা গুলো Approve</button>
+        <button type="button" class="kc-btn no" data-bulk="Reject" disabled><i class="fas fa-xmark"></i> সিলেক্ট করা গুলো Reject</button>
+    </div>
+    <?php endif; ?>
+
     <?php foreach ($list as $k): $D = $k->D; $nm = (string)($k->UFullName ?: $k->UUserName ?: 'Deleted user'); [$sl, $sc] = $stBn[$k->Status] ?? [$k->Status, 'g']; ?>
         <div class="kc-c <?= e($k->Status) ?>" id="kyc-<?= (int)$k->Id ?>">
             <div class="kc-top">
+                <?php if ($k->Status === 'Pending'): ?><input type="checkbox" class="kc-pick" value="<?= (int)$k->Id ?>" aria-label="<?= e($nm) ?> সিলেক্ট করুন"><?php endif; ?>
                 <span class="kc-ava"><?php if (!is_blank($k->UPhoto)): ?><img src="<?= e($k->UPhoto) ?>" alt="<?= e($nm . ' এর প্রোফাইল ছবি') ?>" onerror="this.remove()" /><?php else: ?><?= e(mb_strtoupper(mb_substr($nm, 0, 1))) ?><?php endif; ?></span>
                 <div><a class="nm" href="/Profile/Show/<?= (int)$k->UserId ?>" target="_blank"><?= e($kind === 'student' && !empty($D['fullName']) ? $D['fullName'] : $nm) ?></a>
                     <small>@<?= e((string)$k->UUserName) ?> · <?= e((string)$k->UEmail) ?> · জমা: <?= e($fmt($k->CreatedAt)) ?></small></div>
@@ -261,6 +279,17 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
 (function () {
     function toast(m) { var t = document.querySelector('.kc-toast'); if (!t) { t = document.createElement('div'); t.className = 'kc-toast'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 3500); }
     var lb = document.getElementById('kcLb');
+    // একসাথে সিলেক্ট
+    var all = document.getElementById('kcAll'), picks = document.querySelectorAll('.kc-pick');
+    function syncSel() {
+        var n = document.querySelectorAll('.kc-pick:checked').length, sel = document.getElementById('kcSel');
+        if (sel) sel.textContent = n ? n + 'টা সিলেক্ট করা' : 'কিছু সিলেক্ট করা হয়নি';
+        document.querySelectorAll('[data-bulk]').forEach(function (x) { x.disabled = !n; });
+        if (all) { all.checked = n > 0 && n === picks.length; all.indeterminate = n > 0 && n < picks.length; }
+        picks.forEach(function (p) { p.closest('.kc-c').classList.toggle('picked', p.checked); });
+    }
+    if (all) all.addEventListener('change', function () { picks.forEach(function (p) { p.checked = all.checked; }); syncSel(); });
+    picks.forEach(function (p) { p.addEventListener('change', syncSel); });
     document.addEventListener('click', async function (e) {
         var a = e.target.closest('[data-lb]');
         if (a) { e.preventDefault(); lb.querySelector('img').src = a.getAttribute('href'); lb.classList.add('open'); return; }
@@ -275,6 +304,19 @@ $stBn = ['Pending' => ['যাচাই বাকি', 'p'], 'Approved' => ['App
             var ud; try { ud = await (await fetch('/Admin/KycUpdateDecide', { method: 'POST', body: ufd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); } catch (x) { ud = { success: false, message: 'সার্ভারে সমস্যা' }; }
             toast(ud.message || ''); ub.disabled = false;
             if (ud.success) setTimeout(function () { location.reload(); }, 1200);
+            return;
+        }
+        var bb = e.target.closest('[data-bulk]');
+        if (bb) {
+            var ids = Array.prototype.map.call(document.querySelectorAll('.kc-pick:checked'), function (x) { return x.value; });
+            if (!ids.length) return;
+            var bact = bb.dataset.bulk, bnote = (document.getElementById('kcBulkNote') || {}).value || '';
+            if (!confirm(ids.length + 'টা Verification একসাথে ' + (bact === 'Approve' ? 'Approve' : 'Reject') + ' করবেন?' + (bact === 'Approve' ? ' তথ্য আর ছবি দেখে নিশ্চিত হয়েছেন তো?' : ''))) return;
+            document.querySelectorAll('[data-bulk]').forEach(function (x) { x.disabled = true; }); toast('কাজ চলছে… একটু অপেক্ষা করুন');
+            var bfd = new FormData(); bfd.append('ids', ids.join(',')); bfd.append('action', bact); bfd.append('note', bnote);
+            bfd.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+            var bd; try { bd = await (await fetch('/Admin/KycBulk', { method: 'POST', body: bfd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json(); } catch (x) { bd = { success: false, message: 'সার্ভারে সমস্যা' }; }
+            toast(bd.message || ''); setTimeout(function () { location.reload(); }, 1800);
             return;
         }
         var b = e.target.closest('[data-kyc]'); if (!b) return;

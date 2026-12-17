@@ -119,6 +119,18 @@ class HomeController extends Controller
         exit;
     }
 
+    /** /Home/DayPopupImg — বিশেষ দিনের পপআপ ছবি (app/data/popup থেকে; app ফোল্ডার deploy করলেই চলে) */
+    public function DayPopupImg(): void
+    {
+        $f = APP_ROOT . '/app/data/popup/victory-day-2026.webp';
+        if (!is_file($f)) { http_response_code(404); exit; }
+        header('Content-Type: image/webp');
+        header('Content-Length: ' . filesize($f));
+        header('Cache-Control: public, max-age=86400');
+        readfile($f);
+        exit;
+    }
+
     public function Privacy(): void { $this->view(); }
 
     /** শর্তাবলি (Terms of Service) */

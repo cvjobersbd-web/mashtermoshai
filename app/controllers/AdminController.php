@@ -491,13 +491,41 @@ class AdminController extends Controller
     public function KycDecide_POST(): void
     {
         $this->requireAdminJson();
-        $k = $this->db->GetKycById((int)input_int('id', 0));
-        if (!$k) json_response(['success' => false, 'message' => 'Verification পাওয়া যায়নি।']);
-        $latest = $this->db->GetKyc($k->UserId, (string)$k->Kind);
-        if (!$latest || $latest->Id !== $k->Id) json_response(['success' => false, 'message' => 'ইউজার এর পরে নতুন তথ্য জমা দিয়েছেন — পেজ রিফ্রেশ করুন।']);
         $act = (string)input_str('action', '');
         $note = mb_substr(trim(strip_tags((string)input_str('note', ''))), 0, 300);
         if (!in_array($act, ['Approve', 'Reject'], true)) json_response(['success' => false, 'message' => 'ভুল অনুরোধ।']);
+        [$ok, $msg] = $this->kycDecideOne((int)input_int('id', 0), $act, $note, false);
+        json_response(['success' => $ok, 'message' => $msg]);
+    }
+
+    /** POST /Admin/KycBulk (ids = "1,2,3", action = Approve|Reject, note) — একসাথে অনেকগুলো (শুধু যাচাই বাকি গুলো) */
+    public function KycBulk_POST(): void
+    {
+        $this->requireAdminJson();
+        $act = (string)input_str('action', '');
+        $note = mb_substr(trim(strip_tags((string)input_str('note', ''))), 0, 300);
+        if (!in_array($act, ['Approve', 'Reject'], true)) json_response(['success' => false, 'message' => 'ভুল অনুরোধ।']);
+        $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)input_str('ids', ''))), fn($i) => $i > 0)));
+        if (!$ids) json_response(['success' => false, 'message' => 'কিছু সিলেক্ট করা হয়নি।']);
+        if (count($ids) > 300) json_response(['success' => false, 'message' => 'একবারে সর্বোচ্চ ৩০০টা করা যায়।']);
+        @set_time_limit(300);
+        $done = 0; $skip = 0;
+        foreach ($ids as $id) {
+            try { [$ok] = $this->kycDecideOne($id, $act, $note, true); } catch (Throwable $e) { error_log('[kyc bulk] ' . $e->getMessage()); $ok = false; }
+            $ok ? $done++ : $skip++;
+        }
+        $msg = bn_num($done) . 'টা ' . ($act === 'Approve' ? 'Approve' : 'Reject') . ' হয়েছে।' . ($skip ? ' ' . bn_num($skip) . 'টা বাদ গেছে (আগেই দেখা হয়েছে বা নতুন তথ্য এসেছে)।' : '');
+        json_response(['success' => $done > 0, 'message' => $msg, 'done' => $done, 'skipped' => $skip]);
+    }
+
+    /** একটা Verification এর সিদ্ধান্ত — [সফল?, মেসেজ] */
+    private function kycDecideOne(int $id, string $act, string $note, bool $onlyPending): array
+    {
+        $k = $this->db->GetKycById($id);
+        if (!$k) return [false, 'Verification পাওয়া যায়নি।'];
+        $latest = $this->db->GetKyc($k->UserId, (string)$k->Kind);
+        if (!$latest || $latest->Id !== $k->Id) return [false, 'ইউজার এর পরে নতুন তথ্য জমা দিয়েছেন — পেজ রিফ্রেশ করুন।'];
+        if ($onlyPending && $k->Status !== 'Pending') return [false, 'আগেই দেখা হয়েছে।'];
         // বাতিলের কারণ ঐচ্ছিক — দিলে ইউজার দেখতে পায়
         $this->db->SetKycStatus($k->Id, $act === 'Approve' ? 'Approved' : 'Rejected', $note, (int)current_user_id());
         $isT = $k->Kind === 'teacher';
@@ -519,7 +547,7 @@ class AdminController extends Controller
                 $this->db->CreateNotification($k->UserId, ($isT ? 'Teacher' : 'Student') . ' Verification গ্রহণ করা হয়নি', ($note !== '' ? "কারণ: $note — " : '') . 'তথ্য ও ছবি ঠিক করে আবার জমা দিন।', 'danger', $link, 'fa-id-card');
             }
         } catch (Throwable $e) { error_log('[kyc decide] ' . $e->getMessage()); }
-        json_response(['success' => true, 'message' => ($act === 'Approve' ? 'Approve হয়েছে।' : 'বাতিল করা হয়েছে — ইউজার কারণ দেখে আবার জমা দিতে পারবেন।') . $extra]);
+        return [true, ($act === 'Approve' ? 'Approve হয়েছে।' : 'বাতিল করা হয়েছে — ইউজার কারণ দেখে আবার জমা দিতে পারবেন।') . $extra];
     }
 
     // ============================================================

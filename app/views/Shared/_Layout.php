@@ -2354,5 +2354,6 @@ $logoRadius = $layoutSettings->GetLogoBorderRadius();
     })();
 </script>
 <?php partial('Shared/_Push'); ?>
+<?php partial('Shared/_DayPopup'); ?>
 </body>
 </html>
