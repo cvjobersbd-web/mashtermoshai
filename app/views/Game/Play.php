@@ -29,7 +29,7 @@ partial('Game/_Styles');
     .gp-msg.ok { color: #15803D; }
     .gp-prog { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #475569; }
     .gp-pbar { flex: 1; height: 8px; border-radius: 8px; background: #E2E8F0; overflow: hidden; }
-    .gp-pbar i { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--gc); transition: width .2s; }
+    .gp-pbar i { display: block; height: 100%; width: 100%; border-radius: 8px; background: var(--gc); transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; will-change: transform; }
     @keyframes gpEmpty { 0%, 100% { background: transparent; } 50% { background: rgba(250, 204, 21, .55); } }
     .gp-empty { animation: gpEmpty .7s ease-in-out 3; }
     .gp-shake { animation: gpShake .4s; }
@@ -42,9 +42,9 @@ partial('Game/_Styles');
     .gp-note a { color: #0369A1; font-weight: 700; }
 
     /* ---------- Zip ---------- */
-    .zg { position: absolute; inset: 0; display: grid; }
+    .zg { position: absolute; inset: 0; display: grid; will-change: transform; contain: strict; }
     .zc { border-right: 1px solid rgba(148, 163, 184, .18); border-bottom: 1px solid rgba(148, 163, 184, .18); position: relative; }
-    .zsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .zsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; contain: strict; }
     .zn { position: absolute; left: 50%; top: 50%; width: 62%; height: 62%; transform: translate(-50%, -50%); border-radius: 50%; background: #F1F5F9; color: #0F172A; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: clamp(14px, 4.4vw, 22px); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,.25); pointer-events: none; }
     .zn.on { background: #fff; outline: 3px solid rgba(255,255,255,.35); }
 
@@ -182,14 +182,18 @@ partial('Game/_Styles');
     var token = function () { var t = document.querySelector('input[name="__RequestVerificationToken"]'); return t ? t.value : ''; };
     var round = null, t0 = 0, timerId = null, done = false, busy = false, api = null;
 
+    var progEl = null, progTxt = null, progLast = '';
     function prog(done2, total, label) {
-        document.getElementById('gpPbar').style.width = Math.round(100 * done2 / total) + '%';
-        document.getElementById('gpPtxt').textContent = bn(done2) + ' / ' + bn(total) + ' ' + label;
+        var key = done2 + '/' + total + label; if (key === progLast) return; progLast = key;
+        progEl = progEl || document.getElementById('gpPbar'); progTxt = progTxt || document.getElementById('gpPtxt');
+        progEl.style.transform = 'scaleX(' + (done2 / total) + ')';
+        progTxt.textContent = bn(done2) + ' / ' + bn(total) + ' ' + label;
     }
     function flash(els) { els.forEach(function (e) { e.classList.remove('gp-empty'); void e.offsetWidth; e.classList.add('gp-empty'); }); }
     function msg(t, ok) { msgEl.textContent = t || ''; msgEl.className = 'gp-msg' + (ok ? ' ok' : ''); }
     function shake() { board.classList.remove('gp-shake'); void board.offsetWidth; board.classList.add('gp-shake'); }
-    function tick() { if (!done) document.getElementById('gpTime').textContent = fmt((Date.now() - t0) / 1000); }
+    var timeEl = null, timeLast = '';
+    function tick() { if (done) return; var t = fmt((Date.now() - t0) / 1000); if (t === timeLast) return; timeLast = t; (timeEl = timeEl || document.getElementById('gpTime')).textContent = t; }
 
     // প্রথমবার নিয়ম খোলা থাকবে
     try { if (!localStorage.getItem('gm_rules_' + GAME)) { document.getElementById('gpRules').open = true; localStorage.setItem('gm_rules_' + GAME, '1'); } } catch (e) { }
@@ -207,7 +211,7 @@ partial('Game/_Styles');
             if (!d.success) { if (d.login) { location.href = '/Account/Login?returnUrl=' + encodeURIComponent(location.pathname + location.search); return; } board.innerHTML = '<div class="gp-loading">' + (d.message || 'পাজল পাওয়া যায়নি') + '</div>'; return; }
             round = d; board.innerHTML = ''; hintN = 0; document.getElementById('gpHintN').textContent = '';
             api = ({ zip: Zip, sudoku: Sudoku, patches: Patches })[GAME](d.puzzle);
-            t0 = Date.now(); clearInterval(timerId); timerId = setInterval(tick, 250); tick();
+            t0 = Date.now(); timeLast = ''; progLast = ''; clearInterval(timerId); timerId = setInterval(tick, 250); tick();
         }).catch(function () { board.innerHTML = '<div class="gp-loading">ইন্টারনেট সমস্যা — পেজটা আবার লোড করুন।</div>'; });
     }
 
@@ -244,11 +248,11 @@ partial('Game/_Styles');
         var n = p.n, L = n * n, nums = {}, maxN = 0, path = [], drag = false;
         Object.keys(p.nums).forEach(function (k) { nums[+k] = p.nums[k]; maxN = Math.max(maxN, p.nums[k]); });
         var g = document.createElement('div'); g.className = 'zg'; g.style.gridTemplateColumns = 'repeat(' + n + ',1fr)'; g.style.gridTemplateRows = 'repeat(' + n + ',1fr)';
-        var cells = [];
+        var cells = [], badges = [];
         for (var i = 0; i < L; i++) {
             var c = document.createElement('div'); c.className = 'zc';
             if (i % n === n - 1) c.style.borderRight = 'none'; if (i >= L - n) c.style.borderBottom = 'none';
-            if (nums[i]) { var b = document.createElement('div'); b.className = 'zn'; b.textContent = nums[i]; c.appendChild(b); }
+            if (nums[i]) { var b = document.createElement('div'); b.className = 'zn'; b.textContent = nums[i]; c.appendChild(b); badges.push([i, b, false]); }
             g.appendChild(c); cells.push(c);
         }
         var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'zsvg'); svg.setAttribute('viewBox', '0 0 ' + n + ' ' + n);
@@ -259,11 +263,13 @@ partial('Game/_Styles');
         var xy = function (i) { return [(i % n) + .5, Math.floor(i / n) + .5]; };
         var adj = function (a, b) { return Math.abs(Math.floor(a / n) - Math.floor(b / n)) + Math.abs(a % n - b % n) === 1; };
         var nextNum = function () { var k = 1; path.forEach(function (c) { if (nums[c]) k = nums[c] + 1; }); return k; };
+        var drawnKey = null;
         function draw() {
+            var key = path.join(','); if (key === drawnKey) return; drawnKey = key;   // কিছু না বদলালে আঁকা নেই
             pl.setAttribute('points', path.map(function (c) { return xy(c).join(','); }).join(' '));
             if (path.length) { var q = xy(path[path.length - 1]); dot.setAttribute('cx', q[0]); dot.setAttribute('cy', q[1]); dot.style.display = path.length === 1 ? '' : 'none'; } else dot.style.display = 'none';
             var on = {}; path.forEach(function (c) { on[c] = 1; });
-            cells.forEach(function (c, i) { var b = c.querySelector('.zn'); if (b) b.classList.toggle('on', !!on[i]); });
+            badges.forEach(function (x) { var v = !!on[x[0]]; if (v !== x[2]) { x[2] = v; x[1].classList.toggle('on', v); } });
             prog(path.length, L, 'ঘর ভরা হয়েছে');
         }
         function tryAdd(c, quiet) {
@@ -275,8 +281,10 @@ partial('Game/_Styles');
         }
         // আঙুল / মাউসের জায়গা → ঘর। strict: সারি / কলাম বদলাতে লাইনের শেষ ঘরের সীমানা পেরিয়ে ঘরের ১২% ভেতরে ঢুকতে হয় —
         // সীমানায় হাত কাঁপলে ভুল সারিতে যায় না, আবার সারির কিনারা ঘেঁষে টানলেও লাইন থেমে থাকে না
+        var box = null;   // বোর্ডের মাপ — টানা শুরুর সময় একবার মাপা হয় (প্রতি নড়াচড়ায় মাপলে ফোন ধীর হয়)
+        var rect = function () { return box || board.getBoundingClientRect(); };
         function cellAt(x, y, strict) {
-            var r = board.getBoundingClientRect(), cw = r.width / n, fx = (x - r.left) / cw, fy = (y - r.top) / cw;
+            var r = rect(), cw = r.width / n, fx = (x - r.left) / cw, fy = (y - r.top) / cw;
             if (fx < 0 || fy < 0 || fx >= n || fy >= n) return -1;
             var cx = Math.floor(fx), cy = Math.floor(fy);
             if (strict && path.length) {
@@ -324,7 +332,7 @@ partial('Game/_Styles');
         var lastX = 0, lastY = 0, raf = 0;
         function follow(x, y) {
             // আগের জায়গা থেকে এখন পর্যন্ত রেখা ধরে ছোট ছোট ধাপে — কোনো ঘর বাদ পড়বে না
-            var r = board.getBoundingClientRect(), cw = r.width / n, step = cw / 6, dx = x - lastX, dy = y - lastY, d = Math.sqrt(dx * dx + dy * dy), k = Math.max(1, Math.ceil(d / step)), ch = false, px = lastX, py = lastY;
+            var r = rect(), cw = r.width / n, step = cw / 6, dx = x - lastX, dy = y - lastY, d = Math.sqrt(dx * dx + dy * dy), k = Math.max(1, Math.ceil(d / step)), ch = false, px = lastX, py = lastY;
             for (var t = 1; t <= k; t++) {
                 var sx = lastX + dx * t / k, sy = lastY + dy * t / k, c = cellAt(sx, sy, true);
                 if (c >= 0 && moveTo(c, ((px + sx) / 2 - r.left) / cw, ((py + sy) / 2 - r.top) / cw)) ch = true;
@@ -338,6 +346,7 @@ partial('Game/_Styles');
             var c = cellAt(e.clientX, e.clientY, false); if (c < 0) return;
             e.preventDefault();
             try { board.setPointerCapture(e.pointerId); } catch (er) { }
+            box = board.getBoundingClientRect();
             lastX = e.clientX; lastY = e.clientY; drag = true;
             if (!path.length) { if (nums[c] === 1) { path = [c]; draw(); msg(''); } else { msg('১ থেকে শুরু করুন'); drag = false; } return; }
             var idx = path.indexOf(c);
@@ -349,7 +358,7 @@ partial('Game/_Styles');
             var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
             evs.forEach(function (ev) { follow(ev.clientX, ev.clientY); });
         };
-        board.onpointerup = board.onpointercancel = function () { if (!drag) return; drag = false; draw(); check(); };
+        board.onpointerup = board.onpointercancel = function () { box = null; if (!drag) return; drag = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); check(); };
         draw();
         return {
             undo: function () { path.pop(); draw(); msg(''); }, reset: function () { path = []; draw(); msg(''); },
@@ -462,11 +471,16 @@ partial('Game/_Styles');
             d.innerHTML = '<span class="sz">' + R.h + '×' + R.w + (R.h * R.w > 1 ? ' = ' + R.h * R.w : '') + '</span>';
             return d;
         }
+        var prevEl = null;
+        function drawPrev() {
+            if (prevEl) { prevEl.remove(); prevEl = null; }
+            if (prev) { var ins = inside(prev); prevEl = el(prev, 'prev', ins.length === 1 ? clues[ins[0]].col : '#94A3B8'); layer.appendChild(prevEl); }
+        }
         function draw() {
             var cov = 0; rects.forEach(function (R) { cov += R.h * R.w; }); prog(cov, L, 'ঘর ঢাকা হয়েছে');
-            layer.innerHTML = '';
+            layer.innerHTML = ''; prevEl = null;
             rects.forEach(function (R) { var cl = clues[R.k]; layer.appendChild(el(R, fits(cl, R) ? '' : 'bad', fits(cl, R) ? cl.col : '#EF4444')); });
-            if (prev) { var ins = inside(prev); layer.appendChild(el(prev, 'prev', ins.length === 1 ? clues[ins[0]].col : '#94A3B8')); }
+            drawPrev();
         }
         function cellAt(e) {
             var r = board.getBoundingClientRect(), x = Math.min(Math.max(e.clientX - r.left, 0), r.width - 1), y = Math.min(Math.max(e.clientY - r.top, 0), r.height - 1);
@@ -494,7 +508,7 @@ partial('Game/_Styles');
         }
         board.onpointerdown = function (e) { if (done) return; e.preventDefault(); a = cellAt(e); prev = box(a, a); try { board.setPointerCapture(e.pointerId); } catch (er) { } draw(); };
         var praf = 0;
-        board.onpointermove = function (e) { if (a < 0 || done) return; var nb = box(a, cellAt(e)); if (prev && nb.r === prev.r && nb.c === prev.c && nb.h === prev.h && nb.w === prev.w) return; prev = nb; if (!praf) praf = requestAnimationFrame(function () { praf = 0; draw(); }); };
+        board.onpointermove = function (e) { if (a < 0 || done) return; var nb = box(a, cellAt(e)); if (prev && nb.r === prev.r && nb.c === prev.c && nb.h === prev.h && nb.w === prev.w) return; prev = nb; if (!praf) praf = requestAnimationFrame(function () { praf = 0; drawPrev(); }); };
         board.onpointerup = function (e) {
             if (a < 0 || done) return;
             var b = cellAt(e), R = box(a, b); a = -1; prev = null;
