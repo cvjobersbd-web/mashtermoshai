@@ -2129,6 +2129,8 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                         <p>বর্তমানে কোনো টিচার পোস্ট করেননি।</p>
                     </div>
                 <?php else: ?>
+                    <?php $isSuperAdm = function_exists('admin_is_super') && admin_is_super();
+                          $teachApplyStats = $isSuperAdm ? db()->GetTeachPostApplyStats(array_map(fn($p) => (int)$p->Id, $posts)) : []; ?>
                     <?php foreach ($posts as $post): ?>
                         <div class="fb-post" id="post-<?= e($post->Id) ?>">
                             <!-- Header -->
@@ -2196,6 +2198,8 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                 <?php endif; ?>
                             </div>
 
+                            <?php if ($isSuperAdm): ?><div style="padding:0 16px;"><?php partial('Shared/_ApplyStats', ['rows' => $teachApplyStats[(int)$post->Id] ?? [], 'who' => 'শিক্ষার্থী',
+                                'note' => 'এখনো কেউ Apply করেনি। (Want to Teach পোস্টের Apply হিসাব এই আপডেটের পর থেকে জমা হচ্ছে)']); ?></div><?php endif; ?>
                             <!-- Stats -->
                             <div class="fb-post-stats">
                                 <span><i class="fas fa-thumbs-up text-primary"></i> <span id="like-count-<?= e($post->Id) ?>"><?= e($post->LikeCount) ?></span> Likes</span>
@@ -2215,7 +2219,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                 <?php endif; ?>
                                 <?php if (!$isTeacher && !$isAdminViewer && (string)$post->UserId !== (string)$userId): ?>
                                     <?php if ($canRequest): ?>
-                                        <button class="fb-action-btn fb-apply" onclick="applyTeachPost(<?= (int)$post->UserId ?>)" title="এই টিচারকে টিউশন রিকোয়েস্ট পাঠান">
+                                        <button class="fb-action-btn fb-apply" onclick="applyTeachPost(<?= (int)$post->UserId ?>, <?= (int)$post->Id ?>)" title="এই টিচারকে টিউশন রিকোয়েস্ট পাঠান">
                                             <i class="fas fa-paper-plane"></i> Apply<?= !$canContactAll ? ' <small>(' . e(bn_num($sApplyLeft)) . 'টা বাকি)</small>' : '' ?>
                                         </button>
                                     <?php elseif ($sApplyPkg && $isLoggedIn): /* লগইন না করলে Apply বাটন দেখায় না */ ?>
@@ -3376,6 +3380,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
             }
 
             function openRequestTutorModal(tutorId) {
+                window.__teachPostId = 0;   // সাধারণ রিকোয়েস্ট — applyTeachPost পরে পোস্ট নম্বর বসায়
                 // ✅ লগইন চেক
                 if (!isLoggedIn) {
                     alert('রিকোয়েস্ট পাঠাতে অনুগ্রহ করে প্রথমে লগইন করুন।');
@@ -3491,6 +3496,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                 fd.append('monthlyBudget', document.getElementById('rtBudget').value.trim());
                 fd.append('additionalNotes', document.getElementById('rtNotes').value.trim());
                 fd.append('requestType', 'SpecificTutor');
+                if (window.__teachPostId) fd.append('teachPostId', window.__teachPostId);
                 fd.append('requestId', reqId);
                 fd.append('__RequestVerificationToken', getToken());
 
@@ -3922,10 +3928,11 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
             window.submitAreaTuition = submitAreaTuition;
             window.applySearch = applySearch;
             // "পড়াতে চাই" পোস্টের Apply → ওই টিচারের রিকোয়েস্ট ফর্ম
-            window.applyTeachPost = function (uid) {
+            window.applyTeachPost = function (uid, postId) {
                 var rt = (window.allTutors || allTutors || []).find(function (x) { return +x.userId === +uid; });
                 if (!rt) { alert('এই টিচার এখন টিউটর তালিকায় নেই — তাই রিকোয়েস্ট পাঠানো যাচ্ছে না।'); return; }
                 openRequestTutorModal(rt.id);
+                window.__teachPostId = +postId || 0;
             };
             window.findByTutorId = findByTutorId;
             window.closeModal = closeModal;

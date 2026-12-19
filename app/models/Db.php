@@ -31,6 +31,7 @@ require_once __DIR__ . '/GameData.php';
 require_once __DIR__ . '/LiveAccessData.php';
 require_once __DIR__ . '/PushData.php';
 require_once __DIR__ . '/CreatorData.php';
+require_once __DIR__ . '/ApplyStatsData.php';
 
 class Db
 {
@@ -39,6 +40,7 @@ class Db
     use FindTutorData;
     use PackageData;
     use PaymentData;
+    use ApplyStatsData;
     use RefundData;
     use CategoryData;
     use EduFeedData;

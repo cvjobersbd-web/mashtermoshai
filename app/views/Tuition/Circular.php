@@ -29,6 +29,9 @@ $payRules = db()->PaymentRules(); $payRule = $payRules['student'];
 $savedKeys = ($isLoggedIn && $userId && !$isAdmin) ? db()->SavedKeys((int)$userId) : [];
 $canSave = $isLoggedIn && !$isAdmin;
 $myApplied = [];
+// Super Admin — প্রতিটা পোস্টে কে Apply করেছে, কোন প্যাকেজ দিয়ে (নিচে $feedPosts তৈরির পর লোড হয়)
+$isSuperAdm = function_exists('admin_is_super') && admin_is_super();
+$applyStats = null;
 $myPhone = '';
 // টিচারের Apply — টিচার প্যাকেজ চালু থাকলে যত খুশি, না থাকলে ৳২০ এর "১টা Apply" দিয়ে
 $tOpen = $isTeacher && $userId && teacher_profile_open((int)$userId);
@@ -816,6 +819,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                             <p><?= $isFiltered ? 'ফিল্টার একটু বদলে দেখুন, অথবা Reset Filter চাপুন।' : 'আপনার টিউশনের প্রয়োজন লিখে প্রথম পোস্টটি করুন।' ?></p>
                         </div>
                     <?php endif; ?>
+                    <?php if ($isSuperAdm && $applyStats === null) $applyStats = db()->GetCircularApplyStats(array_map(fn($p) => (int)$p->Id, $feedPosts ?? [])); ?>
                     <?php foreach ($feedPosts as $post):
                         $pid = (int)$post->Id;
                         $isOwn = $userId && (int)$post->UserId === (int)$userId;
@@ -906,6 +910,7 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
                                             <?php endif; ?>
                                         </div>
                                     </div>
+                                    <?php if ($isSuperAdm) partial('Shared/_ApplyStats', ['rows' => $applyStats[$pid] ?? [], 'who' => 'টিচার']); ?>
                                 </div>
                             </div>
 

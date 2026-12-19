@@ -251,7 +251,10 @@ class TuitionController extends Controller
         $result = $this->db->ApplyToCircularPost($postId, $teacherId, $message === '' ? null : $message, $phone, $post);
         switch ($result) {
             case 'ok':
-                if ($useApply) { try { $this->db->ConsumeApplyCredit((int)$teacherId, 'TApply'); } catch (Throwable $e) { error_log('[apply credit] ' . $e->getMessage()); } }
+                $viaSub = null;
+                if ($useApply) { try { $viaSub = $this->db->ConsumeApplyCredit((int)$teacherId, 'TApply') ?: null; } catch (Throwable $e) { error_log('[apply credit] ' . $e->getMessage()); } }
+                else $viaSub = $this->db->CurrentAccessSubId((int)$teacherId, 'Teacher');
+                $this->db->SetCircularApplyVia((int)$postId, (int)$teacherId, $viaSub);   // Super Admin এর Apply হিসাবের জন্য
                 $teacherName = session_get('UserFullName') ?? session_get('UserName') ?? 'A teacher';
                 // শিক্ষার্থীর প্যাকেজ থাকলে টিচারের নাম; না থাকলে শুধু কতজন Apply করেছে + প্যাকেজ কেনার কথা
                 $owner = (int)$post->UserId;

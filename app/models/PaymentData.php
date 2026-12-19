@@ -549,13 +549,14 @@ trait PaymentData
     }
 
     /** একটা Apply খরচ — সফল হলে true (একসাথে দুইবার চাপলেও একটাই কাটে) */
-    public function ConsumeApplyCredit(int $userId, string $aud): bool
+    public function ConsumeApplyCredit(int $userId, string $aud): int
     {
+        // সফল হলে যে প্যাকেজ থেকে কাটল তার Id (Apply হিসাবের জন্য), না হলে 0
         $this->EnsurePaymentTables();
         foreach ($this->all('SELECT `Id` FROM `UserSubscriptions` WHERE `UserId` = :u AND `Audience` = :a AND `PostsUsed` < `PostsTotal` ORDER BY `Id`', ['u' => $userId, 'a' => $aud]) as $r) {
-            if ($this->exec('UPDATE `UserSubscriptions` SET `PostsUsed` = `PostsUsed` + 1 WHERE `Id` = :i AND `PostsUsed` < `PostsTotal`', ['i' => (int)$r->Id]) > 0) return true;
+            if ($this->exec('UPDATE `UserSubscriptions` SET `PostsUsed` = `PostsUsed` + 1 WHERE `Id` = :i AND `PostsUsed` < `PostsTotal`', ['i' => (int)$r->Id]) > 0) return (int)$r->Id;
         }
-        return false;
+        return 0;
     }
 
     /** শিক্ষার্থীর চালু প্যাকেজের শেষ তারিখ (মেয়াদহীন ক্রেডিট হলে null) */

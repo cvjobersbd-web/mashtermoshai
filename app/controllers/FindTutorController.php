@@ -131,7 +131,12 @@ class FindTutorController extends Controller
 
             $err = null;
             if ($this->db->CreateTutorRequest($req, $err)) {
-                if ($useApply) { try { $this->db->ConsumeApplyCredit((int)current_user_id(), 'SApply'); } catch (Throwable $e) { error_log('[apply credit] ' . $e->getMessage()); } }
+                $viaSub = null;
+                if ($useApply) { try { $viaSub = $this->db->ConsumeApplyCredit((int)current_user_id(), 'SApply') ?: null; } catch (Throwable $e) { error_log('[apply credit] ' . $e->getMessage()); } }
+                elseif (current_user_id() !== null && current_role() === 'User') $viaSub = $this->db->CurrentAccessSubId((int)current_user_id(), 'Student');
+                // Want to Teach পোস্টের Apply → কোন পোস্ট থেকে এলো সেভ (Super Admin এর হিসাবের জন্য)
+                $teachPostId = input_int('teachPostId', 0);
+                if ($teachPostId > 0 && !is_blank($req->TutorId) && str_starts_with((string)$req->TutorId, 'TCH-')) $this->db->SetTeachPostApply((int)$req->Id, $teachPostId, $viaSub);
                 // ===== সব অ্যাডমিনকে নোটিফাই — নির্দিষ্ট টিচারের রিকোয়েস্ট (TCH-) সরাসরি টিচারের কাছে যায়, অ্যাডমিনের কাছে না =====
                 $toTeacher = !is_blank($req->TutorId) && str_starts_with((string)$req->TutorId, 'TCH-');
                 if (!$toTeacher) try {
