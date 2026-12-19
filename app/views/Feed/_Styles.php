@@ -68,6 +68,7 @@
 
     .ef-counts { display: flex; align-items: center; gap: 14px; padding: 9px 16px; font-size: 13px; color: #64748B; }
     .ef-counts > [data-likes] { margin-right: auto; }
+    .ef-counts > [data-likes][hidden] + * { margin-left: auto; }
     .ef-views { display: inline-flex; align-items: center; gap: 5px; color: #475569; font-weight: 600; }
     .ef-counts button { border: none; background: none; color: inherit; cursor: pointer; padding: 0; font-family: inherit; font-size: 13px; }
     .ef-counts button:hover { text-decoration: underline; }
@@ -75,7 +76,31 @@
     .ef-acts button, .ef-acts a { display: flex; align-items: center; justify-content: center; gap: 8px; border: none; background: none; padding: 9px 4px; border-radius: 8px; cursor: pointer;
         color: #475569; font-weight: 600; font-size: 14px; text-decoration: none; font-family: inherit; }
     .ef-acts button:hover, .ef-acts a:hover { background: #F1F5F9; color: #334155; }
-    .ef-acts .liked { color: #1D63E0; }
+    .ef-acts .liked, .ef-acts .liked:hover { color: #0A66C2; }
+    /* লাইক — প্রোফাইল পোস্টের মতো */
+    .lk-svg { width: 1em; height: 1em; display: block; }
+    .lk-badge { width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; flex: none;
+        background: linear-gradient(135deg, #2BB6F5 0%, #0A66C2 100%); color: #fff; font-size: 10.5px; box-shadow: 0 0 0 2px #fff; }
+    .ef-lk-sum { display: inline-flex !important; align-items: center; gap: 6px; font-size: 14px !important; color: #65676B !important; }
+    .ef-lk-sum[hidden] { display: none !important; }
+    .ef-like-ico { font-size: 20px; line-height: 1; display: inline-flex; transform-origin: 40% 70%; }
+    .ef-acts .ef-like.liked .ef-like-lbl { font-weight: 700; }
+    .ef-like.pop .ef-like-ico { animation: efLkPop .45s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes efLkPop { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(1.35) rotate(-14deg); } 70% { transform: scale(.92) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+    /* কে কে লাইক দিয়েছে */
+    .ef-lkm { position: fixed; inset: 0; z-index: 3000; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .ef-lkm.open { display: flex; }
+    .ef-lkm-box { background: #fff; width: min(440px, 100%); border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .ef-lkm-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #E4E6EB; font-weight: 700; font-size: 16px; color: #050505; }
+    .ef-lkm-h button { width: 36px; height: 36px; border-radius: 50%; border: none; background: #E4E6EB; font-size: 18px; cursor: pointer; }
+    .ef-lkm-list { max-height: 60vh; overflow-y: auto; padding: 8px 12px 12px; }
+    .ef-lkm-item { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-radius: 8px; text-decoration: none; color: #050505; }
+    .ef-lkm-item:hover { background: #F0F2F5; color: #050505; }
+    .ef-lkm-av { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; background: linear-gradient(135deg, #0F2A4A, #00B4E6); color: #fff;
+        display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+    .ef-lkm-av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .ef-lkm-av .lk-badge { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; font-size: 11px; }
+    .ef-lkm-item small { display: block; color: #65676B; font-size: 12px; }
     .ef-acts .liked i { animation: efPop .3s; }
     @keyframes efPop { 50% { transform: scale(1.35); } }
 

@@ -284,6 +284,16 @@ class FeedController extends Controller
         json_response(['success' => true, 'liked' => $liked, 'count' => $count]);
     }
 
+    /** GET /Feed/Likers?postId= — কে কে লাইক দিয়েছে */
+    public function Likers(): void
+    {
+        $p = $this->db->GetEduPost((int)input_int('postId', 0));
+        if (!$p || $p->Status !== 'Approved') json_response(['success' => false, 'message' => 'পোস্টটি পাওয়া যায়নি।']);
+        json_response(['success' => true, 'people' => array_map(fn($u) => [
+            'id' => $u->Id, 'name' => $u->Name, 'image' => $u->Image, 'initials' => $u->Initials, 'role' => role_label($u->Role, $u->Id),
+        ], $this->db->GetEduLikers((int)$p->Id))]);
+    }
+
     /** POST /Feed/Comment — postId, content */
     public function Comment_POST(): void
     {

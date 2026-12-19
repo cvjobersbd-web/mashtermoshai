@@ -197,6 +197,21 @@ trait EduFeedData
     }
 
     /** লাইক দেওয়া/তুলে নেওয়া → [liked, count] */
+    /** Edu Feed পোস্টে কে কে লাইক দিয়েছে (সর্বশেষ আগে) */
+    public function GetEduLikers(int $postId, int $limit = 300): array
+    {
+        try {
+            $this->EnsureEduFeedTables();
+            $rows = $this->all("SELECT l.`UserId`, u.`FullName`, u.`UserName`, u.`Role`, u.`ProfileImageLink` FROM `EduPostLikes` l
+                INNER JOIN `Users` u ON u.`Id` = l.`UserId` WHERE l.`PostId` = :p ORDER BY l.`CreatedAt` DESC LIMIT " . (int)$limit, ['p' => $postId]);
+            return array_map(function ($r) {
+                $name = !is_blank($r->FullName) ? (string)$r->FullName : (string)$r->UserName;
+                return obj(['Id' => (int)$r->UserId, 'Name' => $name, 'Role' => $r->Role,
+                    'Image' => is_blank($r->ProfileImageLink) ? null : $r->ProfileImageLink, 'Initials' => initials($name, 'U')]);
+            }, $rows);
+        } catch (Throwable $e) { return []; }
+    }
+
     public function ToggleEduLike(int $postId, int $userId): array
     {
         $this->EnsureEduFeedTables();

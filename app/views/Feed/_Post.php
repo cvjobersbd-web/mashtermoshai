@@ -67,12 +67,12 @@ $long = mb_strlen($p->Content) > 420 || substr_count($p->Content, "\n") > 6;
 
     <?php if ($approved && !$admin): ?>
         <div class="ef-counts">
-            <span data-likes><?php if ($p->LikeCount): ?><?= like_badge_html() ?> <span data-lc><?= (int)$p->LikeCount ?></span><?php endif; ?></span>
+            <button type="button" class="ef-lk-sum" data-likes data-ef="likers" title="কে কে লাইক দিয়েছে"<?= $p->LikeCount ? '' : ' hidden' ?>><?= like_badge_html() ?> <span data-lc><?= (int)$p->LikeCount ?></span></button>
             <?php if (function_exists('admin_is_super') && admin_is_super()): ?><span class="ef-views" title="কতজন পোস্টটি দেখেছেন (শুধু Super Admin দেখেন)"><i class="far fa-eye"></i> <?= number_format((int)($p->ViewCount ?? 0)) ?> view<?= (int)($p->ViewCount ?? 0) === 1 ? '' : 's' ?></span><?php endif; ?>
             <?php if (feed_comments_on()): ?><button type="button" data-ef="comments" data-cc><?= $p->CommentCount ? (int)$p->CommentCount . ' comment' . ($p->CommentCount > 1 ? 's' : '') : '' ?></button><?php endif; ?>
         </div>
         <div class="ef-acts">
-            <button type="button" data-ef="like" class="<?= $p->Liked ? 'liked' : '' ?>" aria-pressed="<?= $p->Liked ? 'true' : 'false' ?>"><i class="<?= $p->Liked ? 'fas' : 'far' ?> fa-thumbs-up"></i> Like</button>
+            <button type="button" data-ef="like" class="ef-like<?= $p->Liked ? ' liked' : '' ?>" aria-pressed="<?= $p->Liked ? 'true' : 'false' ?>"><span class="ef-like-ico"><?= like_icon_html((bool)$p->Liked) ?></span> <span class="ef-like-lbl"><?= $p->Liked ? 'Liked' : 'Like' ?></span></button>
             <?php if (feed_comments_on()): ?><button type="button" data-ef="comments"><i class="far fa-comment"></i> Comment</button><?php endif; ?>
             <button type="button" data-ef="share"><i class="fas fa-share"></i> Share</button>
         </div>

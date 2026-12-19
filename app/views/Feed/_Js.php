@@ -93,11 +93,14 @@ window.EF = (function () {
             b.disabled = false;
             if (!r2.success) { toast(r2.message, true); return; }
             b.classList.toggle('liked', r2.liked); b.setAttribute('aria-pressed', r2.liked ? 'true' : 'false');
-            b.querySelector('i').className = (r2.liked ? 'fas' : 'far') + ' fa-thumbs-up';
+            b.querySelector('.ef-like-ico').innerHTML = r2.liked ? <?= js(like_icon_html(true)) ?> : <?= js(like_icon_html(false)) ?>;
+            b.querySelector('.ef-like-lbl').textContent = r2.liked ? 'Liked' : 'Like';
+            if (r2.liked) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
             var lk = card.querySelector('[data-likes]');
-            lk.innerHTML = r2.count ? <?= js(like_badge_html()) ?> + ' <span data-lc>' + r2.count + '</span>' : '';
+            lk.hidden = !r2.count; lk.querySelector('[data-lc]').textContent = r2.count;
             return;
         }
+        if (act === 'likers') { openLikers(id); return; }
         if (act === 'comments') { loadComments(card); return; }
         if (act === 'cdel') {
             if (!confirm('কমেন্টটি মুছে ফেলবেন?')) return;
@@ -106,6 +109,33 @@ window.EF = (function () {
             if (r3.success) { cm.remove(); setCount(card, r3.count); } else toast(r3.message, true);
         }
     });
+
+    // কে কে লাইক দিয়েছে — প্রোফাইল পোস্টের মতো তালিকা
+    var lkm = null;
+    function lkEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    async function openLikers(id) {
+        if (!lkm) {
+            lkm = document.createElement('div'); lkm.className = 'ef-lkm';
+            lkm.innerHTML = '<div class="ef-lkm-box" role="dialog" aria-modal="true" aria-label="Likes"><div class="ef-lkm-h"><span>Likes</span><button type="button" aria-label="বন্ধ করুন">&times;</button></div><div class="ef-lkm-list"></div></div>';
+            document.body.appendChild(lkm);
+            var shut = function () { lkm.classList.remove('open'); document.documentElement.style.overflow = ''; };
+            lkm.addEventListener('click', function (e) { if (e.target === lkm || e.target.closest('.ef-lkm-h button')) shut(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lkm.classList.contains('open')) shut(); });
+        }
+        var list = lkm.querySelector('.ef-lkm-list');
+        list.innerHTML = '<p style="text-align:center;color:#65676B;padding:20px"><i class="fas fa-spinner fa-spin"></i></p>';
+        lkm.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+        try {
+            var d = await (await fetch('/Feed/Likers?postId=' + encodeURIComponent(id), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
+            if (!d.success) { list.innerHTML = '<p style="padding:20px;text-align:center">' + lkEsc(d.message) + '</p>'; return; }
+            lkm.querySelector('.ef-lkm-h span').textContent = 'Likes · ' + d.people.length;
+            list.innerHTML = d.people.map(function (p) {
+                return '<a class="ef-lkm-item" href="/Profile/Show/' + p.id + '"><span class="ef-lkm-av">' + lkEsc(p.initials)
+                    + (p.image ? '<img src="' + lkEsc(p.image) + '" alt="" onerror="this.remove()">' : '') + <?= js(like_badge_html()) ?> + '</span>'
+                    + '<span><strong>' + lkEsc(p.name) + '</strong><small>' + lkEsc(p.role) + '</small></span></a>';
+            }).join('') || '<p style="padding:20px;text-align:center;color:#65676B">এখনো কেউ লাইক দেয়নি।</p>';
+        } catch (err) { list.innerHTML = '<p style="padding:20px;text-align:center">লোড করা যায়নি।</p>'; }
+    }
 
     // কমেন্ট পাঠানো (Enter = পাঠাও, Shift+Enter = নতুন লাইন)
     document.addEventListener('submit', async function (e) {
