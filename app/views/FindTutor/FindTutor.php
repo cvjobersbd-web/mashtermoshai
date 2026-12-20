@@ -16,6 +16,97 @@ $posts = [];
 try {
     $posts = db()->GetAllTeachWantedPosts($userId);
 } catch (Throwable $ex) { error_log($ex->getMessage()); }
+
+// ===== বাম পাশের Filter (Tuition Circular এর মতো) — পোস্টের লেখা + টিচারের প্রোফাইল মিলিয়ে =====
+$wtArr = fn($k, $allowed) => array_values(array_intersect(array_map('strval', (array)($_GET[$k] ?? [])), $allowed));
+$wf = [
+    'location' => mb_substr(trim((string)($_GET['location'] ?? '')), 0, 60),
+    'class' => mb_substr(trim((string)($_GET['class'] ?? '')), 0, 60),
+    'subject' => mb_substr(trim((string)($_GET['subject'] ?? '')), 0, 60),
+    'gender' => in_array($_GET['gender'] ?? '', ['Male', 'Female'], true) ? $_GET['gender'] : '',
+    'type' => $wtArr('type', ['Home', 'Online']),
+    'medium' => $wtArr('medium', ['Bangla', 'English']),
+    'verified' => !empty($_GET['verified']),
+    'q' => mb_substr(trim((string)($_GET['q'] ?? '')), 0, 80),
+];
+// ক্লাস/বিষয় শুধু তালিকার মান হলে (হোম পেজের ?subject=slug লিংক আলাদা জিনিস — সেগুলো উপেক্ষা)
+foreach (['class' => 'classes', 'subject' => 'subjects'] as $k => $ok) {
+    $canon = ''; foreach (tuition_options()[$ok] as $o) if ($wf[$k] !== '' && strcasecmp($o, $wf[$k]) === 0 && $o !== 'All Subjects') { $canon = $o; break; }
+    $wf[$k] = $canon;
+}
+$wfCount = ($wf['location'] !== '') + ($wf['class'] !== '') + ($wf['subject'] !== '') + ($wf['gender'] !== '') + count($wf['type']) + count($wf['medium']) + (int)$wf['verified'] + ($wf['q'] !== '');
+$wfTotal = count($posts);
+if ($wfCount && $posts) {
+    require_once APP_ROOT . '/app/core/district_guess.php';
+    $tutorByUid = [];
+    foreach (($Model ?? []) as $t) $tutorByUid[(int)$t->UserId] = $t;
+    $low = fn($x) => mb_strtolower((string)$x);
+    $bnDig = fn($x) => strtr((string)$x, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+    $has = function (string $hay, array $words) use ($low) { foreach ($words as $w) if ($w !== '' && mb_strpos($hay, $low($w)) !== false) return true; return false; };
+    $subjAlias = ['Bangla' => ['বাংলা'], 'English' => ['ইংরেজি', 'ইংলিশ'], 'Mathematics' => ['math', 'গণিত', 'ম্যাথ', 'অংক'], 'General Math' => ['general math', 'সাধারণ গণিত', 'math', 'গণিত', 'ম্যাথ'],
+        'Higher Math' => ['higher math', 'উচ্চতর গণিত', 'হায়ার ম্যাথ'], 'Science' => ['বিজ্ঞান', 'সায়েন্স', 'science'], 'Physics' => ['পদার্থ', 'ফিজিক্স'], 'Chemistry' => ['রসায়ন', 'কেমিস্ট্রি'],
+        'Biology' => ['জীববিজ্ঞান', 'বায়োলজি'], 'ICT' => ['আইসিটি', 'তথ্য ও যোগাযোগ'], 'Bangladesh & Global Studies' => ['bgs', 'বাংলাদেশ ও বিশ্বপরিচয়', 'বিশ্বপরিচয়'], 'Religion' => ['ধর্ম'],
+        'Islam Studies' => ['ইসলাম', 'islam'], 'Hindu Religion' => ['হিন্দু'], 'Accounting' => ['হিসাববিজ্ঞান', 'একাউন্টিং', 'অ্যাকাউন্টিং', 'accounts'], 'Finance & Banking' => ['ফিন্যান্স', 'finance'],
+        'Business Studies' => ['ব্যবসায়', 'business'], 'Economics' => ['অর্থনীতি'], 'Agriculture' => ['কৃষি'], 'Geography' => ['ভূগোল'], 'History' => ['ইতিহাস'], 'Civics' => ['পৌরনীতি'],
+        'Statistics' => ['পরিসংখ্যান'], 'Arabic' => ['আরবি'], 'Quran' => ['কুরআন', 'কোরআন', 'quran'], 'Computer Science' => ['কম্পিউটার', 'computer'], 'Programming' => ['প্রোগ্রামিং', 'coding'],
+        'Spoken English' => ['স্পোকেন', 'spoken'], 'IELTS' => ['আইইএলটিএস'], 'Drawing' => ['আর্ট', 'ছবি আঁকা', 'drawing'], 'Music' => ['গান', 'সংগীত', 'music']];
+    $classAlias = ['Play / Nursery' => ['play', 'nursery', 'প্লে', 'নার্সারি'], 'KG' => ['kg', 'কেজি'], 'SSC' => ['ssc', 'এসএসসি'], 'HSC' => ['hsc', 'এইচএসসি'], 'O Level' => ['o level', 'o-level'],
+        'A Level' => ['a level', 'a-level'], 'University Admission' => ['admission', 'ভর্তি'], 'Medical Admission' => ['medical', 'মেডিকেল'], 'Engineering Admission' => ['engineering', 'ইঞ্জিনিয়ারিং'],
+        'Diploma' => ['diploma', 'ডিপ্লোমা'], 'University (Honours)' => ['honours', 'অনার্স'], 'Masters' => ['masters', 'মাস্টার্স'], 'IELTS' => ['ielts', 'আইইএলটিএস'], 'Job Preparation' => ['job', 'চাকরি', 'জব', 'বিসিএস', 'bcs']];
+    $posts = array_values(array_filter($posts, function ($p) use ($wf, $tutorByUid, $low, $bnDig, $has, $subjAlias, $classAlias) {
+        $t = $tutorByUid[(int)$p->UserId] ?? null;
+        $text = $low($bnDig($p->Content ?? ''));
+        $prof = $t ? $low(implode(' ', [$t->Location ?? '', $t->City ?? '', implode(' ', (array)($t->Subjects ?? [])), implode(' ', (array)($t->Classes ?? [])), implode(' ', (array)($t->Mediums ?? []))])) : '';
+        $hay = $text . ' ' . $prof;
+        if ($wf['verified'] && !has_blue_tick((int)$p->UserId)) return false;
+        if ($wf['q'] !== '' && mb_strpos($hay . ' ' . $low($p->UserFullName ?? ''), $low($wf['q'])) === false) return false;
+        if ($wf['location'] !== '') {
+            $loc = $wf['location'];
+            $ok = $has($hay, [$loc]);
+            if (!$ok && function_exists('guess_district')) {
+                if (strcasecmp($loc, 'Online') === 0) $ok = $has($text, ['অনলাইন']) || ($t && in_array($t->TeachingMode ?? '', ['Online', 'Both'], true));
+                else $ok = strcasecmp(guess_district($p->Content ?? ''), $loc) === 0 || ($t && strcasecmp(guess_district(($t->Location ?? '') . ' ' . ($t->City ?? '')), $loc) === 0);
+            }
+            if (!$ok) return false;
+        }
+        if ($wf['subject'] !== '' && !$has($hay, array_merge([$wf['subject']], $subjAlias[$wf['subject']] ?? []))) return false;
+        if ($wf['class'] !== '') {
+            $c = $wf['class']; $ok = $has($hay, array_merge([$c], $classAlias[$c] ?? []));
+            if (!$ok && preg_match('/^Class (\d+)$/', $c, $m)) {
+                $n = (int)$m[1];
+                // "ক্লাস ৩ থেকে ক্লাস ৮", "1-8", "class 6 to 10" → রেঞ্জের মধ্যে আছে কিনা
+                if (preg_match_all('/(\d{1,2})\s*(?:-|–|থেকে|to|হতে)\s*(?:ক্লাস|class|শ্রেণি|শ্রেণী)?\s*(\d{1,2})/u', $text, $mm, PREG_SET_ORDER))
+                    foreach ($mm as $r) if ((int)$r[1] <= $n && $n <= (int)$r[2] && (int)$r[2] <= 12) { $ok = true; break; }
+                if (!$ok) $ok = (bool)preg_match('/(?:ক্লাস|class|শ্রেণি|শ্রেণী)\s*[:\-]?\s*' . $n . '(?!\d)/u', $text);
+            }
+            if (!$ok) return false;
+        }
+        if ($wf['gender'] !== '') {
+            $g = $t && in_array($t->Gender ?? '', ['Male', 'Female'], true) ? $t->Gender : null;
+            if ($g === null) $g = $has($text, ['মেয়ে', 'মহিলা', 'female']) ? 'Female' : ($has($text, ['ছেলে', 'পুরুষ', 'male']) ? 'Male' : null);
+            if ($g !== $wf['gender']) return false;
+        }
+        if ($wf['type']) {
+            $mode = $t->TeachingMode ?? '';
+            $ok = false;
+            foreach ($wf['type'] as $ty) {
+                if ($ty === 'Home' && (in_array($mode, ['Home', 'Both'], true) || $has($text, ['home', 'হোম', 'বাসায়', 'বাসা'])) ) $ok = true;
+                if ($ty === 'Online' && (in_array($mode, ['Online', 'Both'], true) || $has($text, ['online', 'অনলাইন']))) $ok = true;
+            }
+            if (!$ok) return false;
+        }
+        if ($wf['medium']) {
+            $ok = false; $tm = $t ? $low(implode(' ', (array)($t->Mediums ?? []))) : '';
+            foreach ($wf['medium'] as $md) {
+                if ($tm !== '' && mb_strpos($tm, $low($md)) !== false) $ok = true;
+                if ($md === 'Bangla' && $has($hay, ['bangla medium', 'বাংলা মিডিয়াম', 'বাংলা ভার্সন', 'bangla version'])) $ok = true;
+                if ($md === 'English' && $has($hay, ['english medium', 'ইংলিশ মিডিয়াম', 'ইংরেজি মাধ্যম', 'english version', 'ইংলিশ ভার্সন'])) $ok = true;
+            }
+            if (!$ok) return false;
+        }
+        return true;
+    }));
+}
 // টিচারদের "পড়াতে চাই" পোস্ট — সবাই ফ্রিতে দেখতে আর লাইক দিতে পারে (প্যাকেজ ছাড়া টিচারের ছবি ছোট করে দেখায়)।
 // Apply (টিচারকে রিকোয়েস্ট) — শিক্ষার্থী প্যাকেজ থাকলে, অথবা ৳২০ এর "১টা Apply" কেনা থাকলে
 $postsLocked = false;
@@ -1879,6 +1970,45 @@ $CommentIso = function ($dt): string {
     .ft2-banner-text p { margin: 8px 0 0; font-size: 19px; color: #334155; max-width: 560px; }
 
     .ft2-grid { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 24px; align-items: start; }
+
+    /* ===== বাম পাশের Filter ===== */
+    .ft2-grid.has-f { grid-template-columns: 270px minmax(0, 1fr) 312px; }
+    .wt-filter { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,.06); padding: 20px 18px; position: sticky; top: 96px; }
+    .wt-filter h3 { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; font-size: 17px; font-weight: 700; color: #08224A; display: flex; align-items: center; gap: 10px; }
+    .wt-fg { margin-bottom: 14px; }
+    .wt-fg > label, .wt-fg > .wt-fl { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 7px; color: #08224A; }
+    .wt-sel { position: relative; }
+    .wt-sel i.lead { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #475569; font-size: 14px; pointer-events: none; }
+    .wt-sel select, .wt-sel input { width: 100%; height: 42px; border: 1.5px solid #E2E8F0; border-radius: 10px; background: #fff; padding: 0 12px 0 36px; font-size: 14px; color: #0F172A; font-family: inherit; outline: none; }
+    .wt-sel select { appearance: auto; }
+    .wt-sel select:focus, .wt-sel input:focus { border-color: #1A73E8; box-shadow: 0 0 0 3px rgba(26,115,232,.12); }
+    .wt-sel select.empty { color: #64748B; }
+    .wt-filter label.wt-chk { display: flex !important; font-weight: 500 !important; line-height: 1.3; }
+    .wt-chk { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; color: #334155; cursor: pointer; margin: 0; font-weight: 400; }
+    .wt-chk input { appearance: auto; -webkit-appearance: checkbox; position: static; width: 17px; height: 17px; accent-color: #1A73E8; cursor: pointer; margin: 0; flex-shrink: 0; opacity: 1; }
+    .wt-filter .ft2-btn { height: 44px; }
+    .wt-filter .ft2-btn + .ft2-btn { margin-top: 10px; }
+    .wt-ftoggle { display: none; }
+    .wt-note { font-size: 12px; color: #64748B; margin: 10px 0 0; line-height: 1.5; }
+    .wt-res { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #EEF5FE; border: 1px solid #CFE2FC; color: #08224A; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; }
+    .wt-res a { margin-left: auto; font-weight: 700; color: #1A73E8; text-decoration: none; }
+    @media (max-width: 1280px) {
+        .ft2-grid.has-f { grid-template-columns: 250px minmax(0, 1fr); }
+        .ft2-grid.has-f .ft2-side { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .wt-filter { position: static; }
+    }
+    @media (max-width: 992px) {
+        .ft2-grid.has-f { grid-template-columns: minmax(0, 1fr); }
+        .wt-filter { padding: 0; }
+        .wt-filter h3 { display: none; }
+        .wt-ftoggle { display: flex; width: 100%; align-items: center; gap: 10px; padding: 14px 18px; border: none; background: none; font-size: 16px; font-weight: 700; color: #08224A; cursor: pointer; font-family: inherit; }
+        .wt-ftoggle em { font-style: normal; background: #1A73E8; color: #fff; font-size: 12px; padding: 1px 8px; border-radius: 10px; }
+        .wt-ftoggle .chev { margin-left: auto; transition: transform .2s; }
+        .wt-filter.open .wt-ftoggle .chev { transform: rotate(180deg); }
+        .wt-fbody { display: none; padding: 4px 18px 18px; }
+        .wt-filter.open .wt-fbody { display: block; }
+    }
+    @media (max-width: 640px) { .ft2-grid.has-f .ft2-side { grid-template-columns: minmax(0, 1fr); } }
     .ft2-av { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
         background: #0F2D4A; color: #fff; font-weight: 700; font-size: 16px; }
     .ft2-av.lg { width: 50px; height: 50px; font-size: 18px; }
@@ -2053,7 +2183,57 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
             </div>
         </div>
 
-        <div class="ft2-grid">
+        <?php $wtOpt = tuition_options(); ?>
+        <div class="ft2-grid has-f">
+            <!-- ======================= FILTER (বাম পাশে) ======================= -->
+            <aside class="wt-filter<?= $wfCount ? '' : '' ?>" id="wtFilter">
+                <button type="button" class="wt-ftoggle" id="wtFToggle" aria-expanded="false" aria-controls="wtFBody">
+                    <i class="fas fa-filter"></i> Filter Teacher Post <?php if ($wfCount): ?><em><?= $wfCount ?></em><?php endif; ?> <i class="fas fa-chevron-down chev"></i>
+                </button>
+                <h3><i class="fas fa-filter"></i> Filter Teacher Post</h3>
+                <form class="wt-fbody" id="wtFBody" method="get" action="/WanttoTeach#postFeed">
+                    <div class="wt-fg">
+                        <label for="wf-q">Search</label>
+                        <div class="wt-sel"><i class="fas fa-magnifying-glass lead"></i><input type="search" name="q" id="wf-q" maxlength="80" value="<?= e($wf['q']) ?>" placeholder="নাম, এলাকা, বিষয়…" /></div>
+                    </div>
+                    <?php foreach ([['location', 'Location', 'fa-location-dot', 'Select location', []], ['class', 'Class/Level', 'fa-graduation-cap', 'Select class/level', $wtOpt['classes']],
+                                    ['subject', 'Subject', 'fa-book', 'Select subject', array_values(array_diff($wtOpt['subjects'], ['All Subjects']))]] as [$key, $lbl, $ic, $ph, $opts]): ?>
+                        <div class="wt-fg">
+                            <label for="wf-<?= $key ?>"><?= $lbl ?></label>
+                            <div class="wt-sel"><i class="fas <?= $ic ?> lead"></i>
+                                <select name="<?= $key ?>" id="wf-<?= $key ?>" class="<?= $wf[$key] === '' ? 'empty' : '' ?>">
+                                    <option value=""><?= $ph ?></option>
+                                    <?php if ($key === 'location'): ?><?= location_select_options($wf['location']) ?>
+                                    <?php else: foreach ($opts as $o): ?><option value="<?= e($o) ?>"<?= strcasecmp($wf[$key], $o) === 0 ? ' selected' : '' ?>><?= e($o) ?></option><?php endforeach; endif; ?>
+                                </select>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="wt-fg">
+                        <span class="wt-fl">Teacher</span>
+                        <?php foreach (['' => 'সবাই', 'Male' => 'ছেলে (Male)', 'Female' => 'মেয়ে (Female)'] as $v => $l): ?>
+                            <label class="wt-chk"><input type="radio" name="gender" value="<?= $v ?>"<?= $wf['gender'] === $v ? ' checked' : '' ?> /> <?= $l ?></label>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="wt-fg">
+                        <span class="wt-fl">Tuition Type</span>
+                        <?php foreach (['Home' => 'Home Tuition', 'Online' => 'Online Tuition'] as $v => $l): ?>
+                            <label class="wt-chk"><input type="checkbox" name="type[]" value="<?= $v ?>"<?= in_array($v, $wf['type'], true) ? ' checked' : '' ?> /> <?= $l ?></label>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="wt-fg">
+                        <span class="wt-fl">Medium</span>
+                        <?php foreach (['Bangla' => 'Bangla Medium', 'English' => 'English Medium'] as $v => $l): ?>
+                            <label class="wt-chk"><input type="checkbox" name="medium[]" value="<?= $v ?>"<?= in_array($v, $wf['medium'], true) ? ' checked' : '' ?> /> <?= $l ?></label>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="wt-fg">
+                        <label class="wt-chk"><input type="checkbox" name="verified" value="1"<?= $wf['verified'] ? ' checked' : '' ?> /> <i class="fas fa-circle-check" style="color:#1D9BF0"></i> শুধু ভেরিফায়েড টিচার</label>
+                    </div>
+                    <button type="submit" class="ft2-btn blue block"><i class="fas fa-magnifying-glass"></i> Apply Filter</button>
+                    <a href="/WanttoTeach#postFeed" class="ft2-btn outline block"><i class="fas fa-rotate"></i> Reset Filter</a>
+                </form>
+            </aside>
             <main class="ft2-main">
                 <!-- ===== পড়াতে চাই (Teach Wanted) ===== -->
                 <div class="ft2-card ft2-compose">
@@ -2115,6 +2295,9 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                     <h2><i class="fas fa-chalkboard-user"></i> টিচারদের পোস্ট <span class="ft2-count" id="postCountBadge"><?= count($posts) ?: $lockedPostCount ?>টি</span></h2>
                 </div>
             <div class="post-feed" id="postFeed">
+                <?php if ($wfCount): ?>
+                    <div class="wt-res"><i class="fas fa-filter"></i> ফিল্টারে <?= e(bn_num($wfTotal)) ?>টা পোস্টের মধ্যে <b><?= e(bn_num(count($posts))) ?>টা</b> মিলেছে <a href="/WanttoTeach#postFeed"><i class="fas fa-xmark"></i> ফিল্টার মুছুন</a></div>
+                <?php endif; ?>
                 <?php if ($postsLocked): ?>
                     <div class="empty-state">
                         <div class="es-icon"><i class="fas fa-lock"></i></div>
@@ -2125,8 +2308,8 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                 <?php elseif (empty($posts)): ?>
                     <div class="empty-state">
                         <div class="es-icon"><i class="fas fa-chalkboard-teacher"></i></div>
-                        <h4>কোনো পোস্ট পাওয়া যায়নি</h4>
-                        <p>বর্তমানে কোনো টিচার পোস্ট করেননি।</p>
+                        <h4><?= $wfCount ? 'এই ফিল্টারে কোনো পোস্ট নেই' : 'কোনো পোস্ট পাওয়া যায়নি' ?></h4>
+                        <p><?= $wfCount ? 'ফিল্টার কমিয়ে বা বদলে আবার চেষ্টা করুন।' : 'বর্তমানে কোনো টিচার পোস্ট করেননি।' ?></p>
                     </div>
                 <?php else: ?>
                     <?php $isSuperAdm = function_exists('admin_is_super') && admin_is_super();
@@ -2561,6 +2744,8 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
 
     <script>
         window.allTutors = <?= $tutorsJson ?>;
+        (function () { var b = document.getElementById('wtFToggle'), f = document.getElementById('wtFilter'); if (b && f) b.addEventListener('click', function () { var o = f.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }); })();
+        document.querySelectorAll('.wt-sel select').forEach(function (s) { s.addEventListener('change', function () { s.classList.toggle('empty', !s.value); }); });
 
         // ============================================================
         // POST SYSTEM JS
