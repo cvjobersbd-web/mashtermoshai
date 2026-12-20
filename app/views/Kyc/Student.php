@@ -145,14 +145,14 @@ $examTxt = function ($x, $EX) { if (!$x) return '—'; return ($x['status'] ?? '
             </div>
 
             <div class="ky-card">
-                <h3><span class="n">৫</span> স্টুডেন্ট ID কার্ডের ছবি</h3>
-                <div class="ky-lock"><i class="fas fa-lock"></i> ছবি শুধু অ্যাডমিন যাচাইয়ের জন্য দেখবেন — সাইটে কোথাও দেখানো হবে না। ID কার্ড না থাকলে (ছোটদের ক্ষেত্রে) জন্ম নিবন্ধন সনদের ছবি দিন।</div>
+                <h3><span class="n">৫</span> স্টুডেন্ট ID কার্ড / রেজিস্ট্রেশন কার্ড / মার্কশিট / জন্ম নিবন্ধনের ছবি</h3>
+                <div class="ky-lock"><i class="fas fa-lock"></i> ছবি শুধু অ্যাডমিন যাচাইয়ের জন্য দেখবেন — সাইটে কোথাও দেখানো হবে না। স্টুডেন্ট ID কার্ড না থাকলে রেজিস্ট্রেশন কার্ড / ফর্ম, মার্কশিট, অ্যাডমিট কার্ড বা জন্ম নিবন্ধন সনদ — যেকোনো একটার ছবি দিন।</div>
                 <div class="ky-g2">
                     <?php foreach (['Front' => 'সামনের দিক', 'Back' => 'পেছনের দিক'] as $side => $lbl): $dn = KycController::draftName((int)current_user_id(), 'stu' . $side);
                         $src = $dn ? '/Kyc/Draft?f=stu' . $side . '&v=' . substr(md5($dn), 0, 8) : ($k && kyc_file_path($k->{'File' . $side}) ? '/Kyc/File/' . (int)$k->Id . '?side=' . strtolower($side) : null); $has = (bool)$src; ?>
-                        <div class="ky-f" data-f="file<?= $side ?>"><label class="l">ID কার্ড — <?= $lbl ?> <span class="r">*</span></label>
+                        <div class="ky-f" data-f="file<?= $side ?>"><label class="l">ছবি — <?= $lbl ?> <span class="r">*</span></label>
                             <label class="ky-drop" id="kyDrop<?= $side ?>" for="file<?= $side ?>">
-                                <img alt="<?= e('ID কার্ড — ' . $lbl) ?>"<?= $has ? ' src="' . e($src) . '"' : ' hidden' ?> />
+                                <img alt="<?= e('ছবি — ' . $lbl) ?>"<?= $has ? ' src="' . e($src) . '"' : ' hidden' ?> />
                                 <span<?= $has ? ' hidden' : '' ?>><i class="fas fa-camera"></i><b>ছবি বাছাই করুন</b><small>JPG / PNG · ৬ MB এর মধ্যে · চার কোণা যেন দেখা যায়</small></span>
                             </label>
                             <input type="file" id="file<?= $side ?>" name="file<?= $side ?>" accept="image/jpeg,image/png,image/webp" data-file="kyDrop<?= $side ?>" hidden />
