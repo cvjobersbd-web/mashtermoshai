@@ -97,7 +97,9 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     .tc-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 
     /* ===== Filter ===== */
-    .tc-filter { padding: 22px 20px; position: sticky; top: 96px; }
+    .tc-filter { padding: 22px 20px; position: sticky; top: 96px;
+        max-height: calc(100vh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent; }
+    .tc-filter::-webkit-scrollbar { width: 6px; } .tc-filter::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
     .tc-filter h3 { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid var(--tc-line); font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
     .tc-fg { margin-bottom: 16px; }
     .tc-fg > label, .tc-fg > .tc-fl { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--tc-navy); }
@@ -308,12 +310,12 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     @media (max-width: 1280px) {
         .tc-grid { grid-template-columns: 260px minmax(0, 1fr); }
         .tc-side { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        .tc-filter { position: static; }   /* ল্যাপটপে ফিল্টার নিচের "How It Works" বক্সের উপর উঠে যেত */
+        .tc-filter { position: static; max-height: none; overflow: visible; }   /* ল্যাপটপে ফিল্টার নিচের "How It Works" বক্সের উপর উঠে যেত */
     }
     @media (max-width: 992px) {
         .tc-wrap { padding: 0 14px; }
         .tc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-        .tc-filter { position: static; padding: 0; }
+        .tc-filter { position: static; padding: 0; max-height: none; overflow: visible; }
         .tc-filter h3 { display: none; }
         .tc-ftoggle { display: flex; width: 100%; align-items: center; gap: 10px; padding: 14px 18px; border: none; background: none; font-size: 16px; font-weight: 700; color: var(--tc-navy); cursor: pointer; font-family: inherit; }
         .tc-ftoggle em { font-style: normal; background: var(--tc-teal); color: #fff; font-size: 12px; padding: 1px 8px; border-radius: 10px; }
