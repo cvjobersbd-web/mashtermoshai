@@ -1973,7 +1973,9 @@ $CommentIso = function ($dt): string {
 
     /* ===== বাম পাশের Filter ===== */
     .ft2-grid.has-f { grid-template-columns: 270px minmax(0, 1fr) 312px; }
-    .wt-filter { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,.06); padding: 20px 18px; position: sticky; top: 96px; }
+    .wt-filter { background: #fff; border-radius: 16px; box-shadow: 0 2px 10px rgba(15,23,42,.06); padding: 20px 18px; position: sticky; top: 96px;
+        max-height: calc(100vh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #CBD5E1 transparent; }
+    .wt-filter::-webkit-scrollbar { width: 6px; } .wt-filter::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
     .wt-filter h3 { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; font-size: 17px; font-weight: 700; color: #08224A; display: flex; align-items: center; gap: 10px; }
     .wt-fg { margin-bottom: 14px; }
     .wt-fg > label, .wt-fg > .wt-fl { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 7px; color: #08224A; }
@@ -1995,11 +1997,11 @@ $CommentIso = function ($dt): string {
     @media (max-width: 1280px) {
         .ft2-grid.has-f { grid-template-columns: 250px minmax(0, 1fr); }
         .ft2-grid.has-f .ft2-side { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-        .wt-filter { position: static; }
+        .wt-filter { position: static; max-height: none; overflow: visible; }
     }
     @media (max-width: 992px) {
         .ft2-grid.has-f { grid-template-columns: minmax(0, 1fr); }
-        .wt-filter { padding: 0; }
+        .wt-filter { padding: 0; max-height: none; overflow: visible; }
         .wt-filter h3 { display: none; }
         .wt-ftoggle { display: flex; width: 100%; align-items: center; gap: 10px; padding: 14px 18px; border: none; background: none; font-size: 16px; font-weight: 700; color: #08224A; cursor: pointer; font-family: inherit; }
         .wt-ftoggle em { font-style: normal; background: #1A73E8; color: #fff; font-size: 12px; padding: 1px 8px; border-radius: 10px; }
