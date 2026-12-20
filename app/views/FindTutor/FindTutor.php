@@ -2198,7 +2198,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                                 <?php endif; ?>
                             </div>
 
-                            <?php if ($isSuperAdm): ?><div style="padding:0 16px;"><?php partial('Shared/_ApplyStats', ['rows' => $teachApplyStats[(int)$post->Id] ?? [], 'who' => 'শিক্ষার্থী',
+                            <?php if ($isSuperAdm): ?><div style="padding:0 16px;"><?php partial('Shared/_ApplyStats', ['rows' => $teachApplyStats[(int)$post->Id] ?? [], 'who' => 'শিক্ষার্থী', 'kind' => 't',
                                 'note' => 'এখনো কেউ Apply করেনি। (Want to Teach পোস্টের Apply হিসাব এই আপডেটের পর থেকে জমা হচ্ছে)']); ?></div><?php endif; ?>
                             <!-- Stats -->
                             <div class="fb-post-stats">

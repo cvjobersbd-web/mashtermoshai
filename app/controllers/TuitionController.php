@@ -228,6 +228,15 @@ class TuitionController extends Controller
      * টিচার স্টুডেন্টের সার্কুলার পোস্টে Apply করে — অ্যাপ্লিকেশন সরাসরি
      * পোস্টদাতার Student Dashboard এ যায় (অ্যাডমিনের কাছে নয়)।
      */
+    /** GET /Tuition/ApplyDetail?k=c|t&id= — একটা Apply এর স্ট্যাটাস, প্যাকেজ, নোটিফিকেশন, চ্যাট (শুধু Super Admin) */
+    public function ApplyDetail(): void
+    {
+        if (!function_exists('admin_is_super') || !admin_is_super()) json_response(['success' => false, 'message' => 'শুধু Super Admin দেখতে পারবেন।'], 403);
+        $k = input_str('k', 'c') === 't' ? 't' : 'c';
+        $d = $this->db->GetApplyDetail($k, input_int('id', 0));
+        json_response($d ? ['success' => true] + $d : ['success' => false, 'message' => 'তথ্য পাওয়া যায়নি।']);
+    }
+
     public function ApplyCircular_POST(): void
     {
         $teacherId = current_user_id();
