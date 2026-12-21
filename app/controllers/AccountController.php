@@ -348,7 +348,7 @@ class AccountController extends Controller
     {
         $since = $this->db->SecondsSinceLastOtp((int)$u->Id);
         $this->view('VerifyEmail', null, [
-            'Email' => self::maskEmail((string)$u->Email), 'Error' => $error,
+            'Email' => (string)$u->Email, 'Error' => $error,   // পুরো ইমেইল — ভুল ইমেইল দিলে ইউজার যেন বুঝতে পারে (পেজটা শুধু সঠিক পাসওয়ার্ড/রেজিস্ট্রেশনের পর খোলে)
             'Wait' => $since === null ? 0 : max(0, self::OTP_COOLDOWN - $since), 'Minutes' => Db::OTP_MINUTES,
         ]);
     }
