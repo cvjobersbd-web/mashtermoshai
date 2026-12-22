@@ -87,8 +87,9 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
     .cd-av span { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative;
         background: linear-gradient(135deg, #08224A, #134856); color: #fff; font-weight: 700; font-size: 22px; }
     .cd-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .cd-badge { margin-top: 6px; color: #1D63E0; font-size: 15px; height: 18px; }
-    .cd-tutor b { font-size: 16px; color: #1E293B; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cd-nm { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; margin-top: 10px; }   /* নাম + ব্লু টিক পাশাপাশি */
+    .cd-badge { color: #1D63E0; font-size: 15px; line-height: 1; flex-shrink: 0; display: inline-flex; }
+    .cd-tutor b { font-size: 16px; color: #1E293B; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cd-tutor small { display: block; color: #64748B; font-size: 12.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
     .cd-tutor .loc { color: #475569; font-size: 12.5px; margin-top: 6px; }
     .cd-tutor .loc i { color: #0277B6; margin-right: 4px; }
@@ -185,8 +186,7 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
                         <div class="cd-tutor">
                             <div class="cd-tutor-b">
                                 <span class="cd-av"><span><?= e($t->Initials) ?><?php if ($t->PhotoUrl !== ''): ?><img src="<?= e($t->PhotoUrl) ?>" alt="<?= e($t->FullName) ?>" loading="lazy" onerror="this.remove()" /><?php endif; ?></span></span>
-                                <span class="cd-badge"><?php if (has_blue_tick($t->UserId ?? $t->Id ?? 0)): ?><?= blue_tick_html('Verified Teacher') ?><?php else: ?><i class="fas fa-award" title="Approved tutor"></i><?php endif; ?></span>
-                                <b title="<?= e($t->FullName) ?>"><?= e($t->FullName) ?></b>
+                                <span class="cd-nm"><b title="<?= e($t->FullName) ?>"><?= e($t->FullName) ?></b><span class="cd-badge"><?php if (has_blue_tick($t->UserId ?? $t->Id ?? 0)): ?><?= blue_tick_html('Verified Teacher') ?><?php else: ?><i class="fas fa-award" title="Approved tutor"></i><?php endif; ?></span></span>
                                 <small title="<?= e($t->Institution) ?>"><?= e($t->Institution !== 'Not specified' ? $t->Institution : $t->Qualification) ?></small>
                                 <?php if ($t->TotalReviews): ?><span class="stars"><i class="fas fa-star"></i> <?= e(number_format($t->Rating, 1)) ?> (<?= (int)$t->TotalReviews ?>)</span><?php endif; ?>
                                 <span class="loc"><i class="fas fa-location-dot"></i><?= e($t->City !== '' ? $t->City : $t->Location) ?></span>
