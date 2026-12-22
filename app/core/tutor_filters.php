@@ -432,3 +432,33 @@ function tf_curriculum_groups(): array
     }
     return $groups;
 }
+
+
+/** কারিকুলাম কার্ডের নিজস্ব পেজের slug — ভাষা বদলালেও একই থাকে (গ্রুপ id + ক্রম), যেমন british-4 */
+function tf_curriculum_slug(string $groupId, int $index): string
+{
+    return 'cur-' . $groupId . '-' . ($index + 1);
+}
+
+/** slug → ['group' => গ্রুপ, 'item' => কার্ড, 'index' => ক্রম] অথবা null */
+function tf_curriculum_find(string $slug): ?array
+{
+    if (!preg_match('/^cur-([a-z0-9\-]+)-(\d+)$/', $slug, $m)) return null;
+    foreach (tf_curriculum_groups() as $g) {
+        if ($g['id'] !== $m[1]) continue;
+        $i = (int)$m[2] - 1;
+        return isset($g['items'][$i]) ? ['group' => $g, 'item' => $g['items'][$i], 'index' => $i] : null;
+    }
+    return null;
+}
+
+/** কারিকুলাম কার্ড → ক্যাটাগরির মতো Obj (Categories/Details আর _Card এর জন্য) */
+function tf_curriculum_category(array $g, int $i): Obj
+{
+    [$name, $icon, $q] = $g['items'][$i];
+    $slug = tf_curriculum_slug($g['id'], $i);
+    return obj(['Id' => 0, 'Name' => $name, 'Slug' => $slug, 'Url' => '/Categories/Details/' . $slug, 'Icon' => $icon, 'ImageUrl' => '', 'BannerUrl' => '',
+        'GroupId' => 0, 'GroupAnchor' => $g['id'], 'GroupName' => $g['name'], 'GroupActive' => 1, 'IsActive' => true,
+        'Highlights' => '', 'About' => '', 'WhyChoose' => '', 'Keywords' => '', 'KeywordList' => [], 'MatchType' => '',
+        'TutorQuery' => $q, 'SeeAllUrl' => tf_link($q)]);
+}

@@ -20,7 +20,7 @@ if ($c->ImageUrl !== '') $ViewData['OgImage'] = $c->ImageUrl;
 
 $isLoggedIn = session_get('UserName') !== null;
 $hireHref = $isLoggedIn ? '/Tuition/Circular?post=1' : '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular?post=1');
-$seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
+$seeAll = !empty($c->SeeAllUrl) ? $c->SeeAllUrl : '/FindTutor?cat=' . rawurlencode($c->Slug);   // কারিকুলাম কার্ড → টিউটর ফিল্টার
 [$tintBg, $tintFg] = category_tint($c->Name);
 ?>
 <?php partial('Categories/_CardStyles'); ?>
@@ -140,7 +140,7 @@ $seeAll = '/FindTutor?cat=' . rawurlencode($c->Slug);
             <div>
                 <nav class="cd-crumb" aria-label="Breadcrumb">
                     <a href="/">Home</a><i class="fas fa-angle-right"></i><a href="/Categories">Categories</a><i class="fas fa-angle-right"></i>
-                    <a href="/Categories#grp-<?= (int)$c->GroupId ?>"><?= e($c->GroupName) ?></a>
+                    <a href="/Categories#grp-<?= e(!empty($c->GroupAnchor) ? $c->GroupAnchor : (string)(int)$c->GroupId) ?>"><?= e($c->GroupName) ?></a>
                 </nav>
                 <h1><?= e($c->Name) ?></h1>
                 <?php if ($tx['Highlights']): ?>
