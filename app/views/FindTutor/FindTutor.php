@@ -3576,7 +3576,7 @@ $ftLogin = '/Account/Login?returnUrl=' . rawurlencode('/FindTutor');
                 }
 
                 var t = tutorId ? allTutors.find(function (x) { return x.id === tutorId; }) : null;
-                if (!<?= $canRequest ? 'true' : 'false' ?>) { alert('টিচারকে রিকোয়েস্ট পাঠাতে শিক্ষার্থী প্যাকেজ নিন<?= $sApplyPkg ? ' অথবা ৳' . (int)$sApplyPkg->Price . ' দিয়ে ১টা Apply নিন' : '' ?>।'); location.href = <?= js($sApplyPkg && $isLoggedIn ? '/Package?for=student#apply-student' : student_package_url()) ?>; return; }
+                if (!<?= $canRequest ? 'true' : 'false' ?>) { alert('টিচারকে রিকোয়েস্ট পাঠাতে শিক্ষার্থী প্যাকেজ নিন<?= $sApplyPkg ? ' অথবা ৳' . (int)$sApplyPkg->Price . ' দিয়ে ১টা Apply করুন' : '' ?>।'); location.href = <?= js($sApplyPkg && $isLoggedIn ? '/Package?for=student#apply-student' : student_package_url()) ?>; return; }
 
                 var headerInfo = t
                     ? '<div class="form-intro"><p>Requesting <strong>' + escapeHtml(t.fullName) + '</strong> '

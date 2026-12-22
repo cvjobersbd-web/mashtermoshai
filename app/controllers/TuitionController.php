@@ -248,7 +248,7 @@ class TuitionController extends Controller
         if ($useApply && $this->db->GetApplyCredits((int)$teacherId, 'TApply') <= 0) {
             $ap = $this->db->GetApplyPackage('TApply');
             json_response(['success' => false, 'needPackage' => '/Package?for=teacher#apply-teacher',
-                'message' => 'টিউশনে Apply করতে টিচার প্যাকেজ নিন' . ($ap ? ' অথবা ৳' . (int)$ap->Price . ' দিয়ে ১টা Apply নিন' : '') . '।']);
+                'message' => 'টিউশনে Apply করতে টিচার প্যাকেজ নিন' . ($ap ? ' অথবা ৳' . (int)$ap->Price . ' দিয়ে ১টা Apply করুন' : '') . '।']);
         }
         $postId = input_int('postId', 0);
         $message = trim((string)input_str('message', ''));

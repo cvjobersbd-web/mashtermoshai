@@ -78,10 +78,10 @@ $applyStrip = function ($p, string $for) {
         <span class="ic"><i class="fas fa-paper-plane"></i></span>
         <div class="tx">
             <b><?= e($p->Name) ?> — <?= e(taka($p->Price)) ?></b>
-            <span><?= $for === 'teacher' ? t('প্যাকেজ না নিয়েও একটা Tuition Circular পোস্টে Apply করতে চান? ৳' . (int)$p->Price . ' দিয়ে ১টা Apply নিন — আবেদন সরাসরি শিক্ষার্থীর কাছে যাবে।', 'Want to apply to one Tuition Circular post without a package? Get one apply for ৳' . (int)$p->Price . '.') : t('প্যাকেজ না নিয়েও একজন টিচারের "পড়াতে চাই" পোস্টে Apply করতে চান? ৳' . (int)$p->Price . ' দিয়ে ১টা Apply নিন।', 'Want to apply to one teacher\'s "Want to Teach" post without a package? Get one apply for ৳' . (int)$p->Price . '.') ?>
+            <span><?= $for === 'teacher' ? t('প্যাকেজ না নিয়েও একটা Tuition Circular পোস্টে Apply করতে চান? ৳' . (int)$p->Price . ' দিয়ে ১টা Apply করুন — আবেদন সরাসরি শিক্ষার্থীর কাছে যাবে।', 'Want to apply to one Tuition Circular post without a package? Get one apply for ৳' . (int)$p->Price . '.') : t('প্যাকেজ না নিয়েও একজন টিচারের "পড়াতে চাই" পোস্টে Apply করতে চান? ৳' . (int)$p->Price . ' দিয়ে ১টা Apply করুন।', 'Want to apply to one teacher\'s "Want to Teach" post without a package? Get one apply for ৳' . (int)$p->Price . '.') ?>
             <?php if ($left > 0): ?><em><?= t('আপনার ' . bn_num($left) . 'টা Apply বাকি আছে', 'You have ' . $left . ' apply left') ?></em><?php endif; ?></span>
         </div>
-        <a class="pk-btn" href="/Payment/Checkout/<?= (int)$p->Id ?>"><?= t('৳' . (int)$p->Price . ' দিয়ে Apply নিন', 'Get it for ৳' . (int)$p->Price) ?> <i class="fas fa-arrow-right"></i></a>
+        <a class="pk-btn" href="/Payment/Checkout/<?= (int)$p->Id ?>"><?= t('৳' . (int)$p->Price . ' দিয়ে Apply করুন', 'Get it for ৳' . (int)$p->Price) ?> <i class="fas fa-arrow-right"></i></a>
     </div>
 <?php };
 $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree && $p->Audience === 'Student';
