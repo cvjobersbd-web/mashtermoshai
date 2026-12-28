@@ -193,8 +193,8 @@ $loginUrl = '/Account/Login?returnUrl=' . rawurlencode('/Tuition/Circular');
     .tc-media video { display: block; width: 100%; max-height: 460px; background: #000; }
     .tc-foot { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
     .tc-tags { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
-    .tc-tag { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px; border-radius: 9px; background: #EEF3F9; color: #1E293B; font-size: 13.5px; font-weight: 600; }
-    .tc-tag i { font-size: 12.5px; color: #1E293B; }
+    .tc-tag { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; max-width: 100%; box-sizing: border-box; padding: 6px 13px; line-height: 1.5; overflow-wrap: anywhere; border-radius: 9px; background: #EEF3F9; color: #1E293B; font-size: 13.5px; font-weight: 600; }
+    .tc-tag i { flex-shrink: 0; font-size: 12.5px; color: #1E293B; }
     .tc-tag.md { background: #E7F8EE; color: #166534; } .tc-tag.md i { color: #16A34A; }
     .tc-tag.ty { background: #E8F6EE; color: #166534; } .tc-tag.ty i { color: #16A34A; }
     .tc-tag.bd { background: #FFF6DB; color: #92400E; } .tc-tag.bd i { color: #D97706; }
