@@ -79,7 +79,8 @@ class FindTutorController extends Controller
                 $ks = $this->db->KycStatus((int)current_user_id(), 'student');
                 $back = (string)(parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH) ?? '');   // ফর্ম জমার পর এই পেজে ফেরে
                 if (!is_local_url($back)) $back = '/Tutors';
-                if ($ks !== 'Approved') json_response(['success' => false, 'needKyc' => true, 'linkText' => 'ভেরিফিকেশন করুন →',
+                $paidStu = student_has_package((int)current_user_id()) || $this->db->GetApplyCredits((int)current_user_id(), 'SApply') > 0;   // প্যাকেজ / ১টা Apply কিনলে Verification লাগে না
+                if ($ks !== 'Approved' && !$paidStu) json_response(['success' => false, 'needKyc' => true, 'linkText' => 'ভেরিফিকেশন করুন →',
                     'needPackage' => '/Kyc/Student?next=' . rawurlencode($back),
                     'message' => $ks === 'Pending'
                         ? 'আপনার Student Verification যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিচারকে রিকোয়েস্ট পাঠাতে পারবেন।'

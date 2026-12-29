@@ -243,7 +243,7 @@ class ChatController extends Controller
         $t = $tid > 0 ? $this->db->GetUserById($tid) : null;
         if (!$t || $t->Role !== 'Teacher' || !(int)$t->IsActive || $this->db->GetActiveSuspension($tid)) { tempdata_set('Error', 'এই টিচারের সাথে এখন চ্যাট করা যাচ্ছে না।'); redirect($back); }
         // Student Verification Approve না হলে চ্যাট শুরু হয় না (অ্যাডমিনের ফ্রি জোড়া বাদে)
-        if (!$this->db->IsChatFree($tid, $me) && ($ks = $this->db->KycStatus($me, 'student')) !== 'Approved') {
+        if (!$this->db->IsChatFree($tid, $me) && !student_has_package($me) && ($ks = $this->db->KycStatus($me, 'student')) !== 'Approved') {   // প্যাকেজ থাকলে Verification লাগে না
             tempdata_set('Error', $ks === 'Pending' ? 'আপনার Student Verification যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিচারকে মেসেজ পাঠাতে পারবেন।' : 'টিচারকে মেসেজ পাঠাতে আগে Student Verification করুন।');
             redirect('/Kyc/Student?next=' . rawurlencode($back));
         }

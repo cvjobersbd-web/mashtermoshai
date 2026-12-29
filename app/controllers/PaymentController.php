@@ -21,9 +21,7 @@ class PaymentController extends Controller
         // ৳২০ এর "১টা Apply" — শিক্ষার্থী (SApply) আর টিচার (TApply)
         if ($pkg->Audience === 'SApply') {
             if ($role === 'Teacher' || $track === 'teacher') return 'এই Apply শিক্ষার্থীদের জন্য — টিচার হিসেবে Tuition Circular এর জন্য টিচারের "১টা Apply" নিন।';
-            $ks = $this->db->KycStatus((int)current_user_id(), 'student');
-            if ($ks === 'Rejected') return 'আপনার Student Verification ফর্ম গ্রহণ করা হয়নি — ফর্মটা ঠিক করে আবার জমা দিন, তারপর কিনতে পারবেন।';
-            if ($ks !== 'Approved' && $ks !== 'Pending') return 'Apply কেনার আগে Student Verification ফর্ম (নাম, বাবা-মা, ঠিকানা, ক্লাস, ID কার্ড) পূরণ করুন।';
+            // Verification ছাড়াও কেনা যায় (২৯ ডিসেম্বর ২০২৬ থেকে)
             if (student_has_package((int)current_user_id())) return 'আপনার শিক্ষার্থী প্যাকেজ চালু আছে — প্যাকেজ দিয়েই যত খুশি টিচারকে Apply করতে পারবেন, আলাদা কিনতে হবে না।';
             return null;
         }
@@ -34,12 +32,7 @@ class PaymentController extends Controller
         }
         if ($pkg->Audience === 'Student' && $track === 'teacher') return ONE_ROLE_MSG_TEACHER;
         if ($pkg->Audience === 'Teacher' && $track === 'student') return ONE_ROLE_MSG_STUDENT;
-        if ($pkg->Audience === 'Student' && $role === 'User') {
-            $ks = $this->db->KycStatus((int)current_user_id(), 'student');
-            // ফর্ম জমা দিলেই প্যাকেজ কেনা যায় (যাচাই চলাকালীনও) — অ্যাডমিন আগে ফর্ম Approve করে তারপর পেমেন্ট Accept করেন
-            if ($ks === 'Rejected') return 'আপনার Student Verification ফর্ম গ্রহণ করা হয়নি — ফর্মটা ঠিক করে আবার জমা দিন, তারপর প্যাকেজ কিনতে পারবেন।';
-            if ($ks !== 'Approved' && $ks !== 'Pending') return 'প্যাকেজ কেনার আগে Student Verification ফর্ম (নাম, বাবা-মা, ঠিকানা, ক্লাস, ID কার্ড) পূরণ করুন।';
-        }
+        // শিক্ষার্থী প্যাকেজ — Student Verification ছাড়াও কেনা যায় (২৯ ডিসেম্বর ২০২৬ থেকে)
         if ($pkg->Audience === 'Student' && ($this->db->PaymentRules()['studentFree'] ?? false)) return 'এখন Tuition পোস্ট করা সম্পূর্ণ ফ্রি — কোনো প্যাকেজ বা পেমেন্ট লাগবে না। সরাসরি Tuition Circular-এ গিয়ে পোস্ট করুন।';
         if ($pkg->Audience === 'Teacher' && $role !== 'Teacher') {
             // টিচার হওয়ার ফর্ম জমা দিয়েছে (পেমেন্ট বাকি / যাচাই চলছে) — প্যাকেজ কিনতে পারবে

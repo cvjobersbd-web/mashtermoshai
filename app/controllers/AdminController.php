@@ -3338,24 +3338,7 @@ class AdminController extends Controller
     {
         $this->requireAdminJson();
         $note = mb_substr(trim(strip_tags((string)input_str('note', ''))), 0, 300);
-        // নতুন টিচার আবেদনের পেমেন্ট: আগে Teacher Verification (NID) Approve, তারপর পেমেন্ট
-        $pre = $this->db->GetPaymentRequest((int)input_int('id', 0));
-        if ($pre && $pre->Audience === 'Teacher' && $pre->Status === 'Pending') {
-            $trPre = $this->db->GetTeacherRequestByPayment((int)$pre->Id);
-            if ($trPre && $trPre->Status === 'Pending') {
-                $kPre = $this->db->GetKyc((int)$trPre->UserId, 'teacher');
-                if ($kPre && $kPre->Status !== 'Approved') json_response(['success' => false, 'needKyc' => true, 'message' => $kPre->Status === 'Rejected'
-                    ? 'এই আবেদনকারীর Teacher Verification বাতিল করা আছে — নতুন Teacher Verification জমা দিয়ে Approve না হওয়া পর্যন্ত পেমেন্ট Accept করা যাবে না।'
-                    : 'আগে Verification পেজে এই আবেদনকারীর ID কার্ড / তথ্য দেখে Approve করুন — তারপর পেমেন্ট Accept করুন।']);
-            }
-        }
-        // শিক্ষার্থী প্যাকেজ: আগে Student Verification Approve (পুরোনো ইউজার যার ফর্মই নেই — আগের মতো চলে)
-        if ($pre && in_array($pre->Audience, ['Student', 'SApply'], true) && $pre->Status === 'Pending') {
-            $sk = $this->db->KycStatus((int)$pre->UserId, 'student');
-            if ($sk === 'Pending' || $sk === 'Rejected') json_response(['success' => false, 'needKyc' => true, 'message' => $sk === 'Rejected'
-                ? 'এই শিক্ষার্থীর Student Verification বাতিল করা আছে — নতুন ফর্ম জমা দিয়ে Approve না হওয়া পর্যন্ত পেমেন্ট Accept করা যাবে না।'
-                : 'আগে Verification পেজে এই শিক্ষার্থীর Student Verification ফর্ম দেখে Approve করুন — তারপর পেমেন্ট Accept করুন।']);
-        }
+        // Verification Approve না হলেও পেমেন্ট Accept করা যায় — প্যাকেজ সাথে সাথে চালু (২৯ ডিসেম্বর ২০২৬ থেকে)
         try { $p = $this->db->ApprovePayment((int)input_int('id', 0), (int)current_user_id(), $note); }
         catch (Throwable $e) { error_log('[approve payment] ' . $e->getMessage()); $p = null; }
         if (!$p) json_response(['success' => false, 'message' => 'পেমেন্টটি আগেই যাচাই করা হয়েছে বা পাওয়া যায়নি।']);

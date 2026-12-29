@@ -90,7 +90,8 @@ function chat_student_send_block(Obj $t, int $me): ?array
 {
     if (!chat_student_rules($t, $me)) return null;
     $ks = db()->KycStatus($me, 'student');
-    if ($ks !== 'Approved') return [$ks === 'Pending'
+    // প্যাকেজ থাকলে Verification লাগে না
+    if ($ks !== 'Approved' && !student_has_package($me)) return [$ks === 'Pending'
             ? 'আপনার Student Verification যাচাই হচ্ছে — অ্যাডমিন Approve করলেই টিচারকে মেসেজ পাঠাতে পারবেন।'
             : 'টিচারকে মেসেজ পাঠাতে আগে Student Verification করুন।',
         '/Kyc/Student?next=' . rawurlencode('/Chat?c=' . $t->Key), 'ভেরিফিকেশন করুন →'];
