@@ -350,7 +350,7 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
 <section class="hcr" aria-labelledby="hcrH">
     <div class="hcr-in">
         <div style="position:relative;z-index:1">
-            <span class="hcr-k"><i class="fas fa-photo-film"></i> <?= t('সাবস্ক্রাইবারদের জন্য বিশেষ সুযোগ', 'Special opportunity for subscribers') ?></span>
+            <span class="hcr-k"><i class="fas fa-photo-film"></i> <?= t('সবার জন্য বিশেষ সুযোগ — প্যাকেজ লাগবে না', 'Open to everyone — no package needed') ?></span>
             <h2 id="hcrH">Educational Content Creator Program</h2>
             <p><?= t('আপনার জ্ঞান আর দক্ষতা দিয়ে শিক্ষার্থীদের অনুপ্রাণিত করুন — যেকোনো বিষয়ে নিয়মিত শিক্ষামূলক কনটেন্ট বানিয়ে পান সারপ্রাইজ গিফট আর বিশেষ সম্মানী।', 'Share your knowledge, showcase your expertise and inspire learners — create regular educational content in any subject and earn surprise gifts and a special payment.') ?></p>
             <div class="hcr-ty"><span><i class="fas fa-mobile-screen"></i> Daily Reels</span><span><i class="fas fa-tower-broadcast"></i> 3 Live Classes / week</span><span><i class="fas fa-circle-play"></i> 4 Recorded Classes / week</span></div>

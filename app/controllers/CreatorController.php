@@ -1,18 +1,9 @@
 <?php
-/** Content Creator প্রোগ্রাম — /Creator (অফারের পেজ + আবেদন) */
+/** Content Creator প্রোগ্রাম — /Creator (অফারের পেজ + আবেদন)। অ্যাকাউন্ট থাকলেই আবেদন করা যায়, প্যাকেজ লাগে না */
 class CreatorController extends Controller
 {
     public const TYPES = CREATOR_TYPES;
     public const FREQ = CREATOR_FREQ;
-
-    /** সাবস্ক্রাইবার কিনা: টিচারের চালু Subscription অথবা শিক্ষার্থীর চালু প্যাকেজ */
-    private function isSubscriber(int $uid): bool
-    {
-        if ($uid <= 0) return false;
-        try { if ($this->db->GetActiveTeacherSubscription($uid)) return true; } catch (Throwable $e) { }
-        try { if (student_has_package($uid)) return true; } catch (Throwable $e) { }
-        return false;
-    }
 
     /** GET /Creator */
     public function Index(): void
@@ -20,7 +11,7 @@ class CreatorController extends Controller
         $uid = current_user_id() ?? 0;
         $app = null;
         if ($uid > 0) { try { $app = $this->db->GetCreatorApp($uid); } catch (Throwable $e) { error_log('[creator] ' . $e->getMessage()); } }
-        $this->view(null, $app, ['LoggedIn' => $uid > 0, 'Subscriber' => $this->isSubscriber($uid), 'IsAdmin' => is_admin()]);
+        $this->view(null, $app, ['LoggedIn' => $uid > 0, 'IsAdmin' => is_admin()]);
     }
 
     /** POST /Creator/Apply — subject, types[], frequency, link, about */
@@ -28,7 +19,6 @@ class CreatorController extends Controller
     {
         $uid = current_user_id() ?? 0;
         if ($uid <= 0) json_response(['success' => false, 'message' => 'আবেদন করতে আগে লগইন করুন।']);
-        if (!$this->isSubscriber($uid)) json_response(['success' => false, 'message' => 'এই সুযোগ শুধু সাবস্ক্রাইবারদের জন্য — আগে একটা প্যাকেজ নিন।']);
         $old = $this->db->GetCreatorApp($uid);
         if ($old && in_array($old->Status, ['Pending', 'Approved'], true))
             json_response(['success' => false, 'message' => $old->Status === 'Pending' ? 'আপনার আবেদন যাচাইয়ের অপেক্ষায় আছে।' : 'আপনি ইতিমধ্যে Content Creator।']);

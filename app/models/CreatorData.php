@@ -1,6 +1,6 @@
 <?php
 /**
- * Content Creator প্রোগ্রাম — সাবস্ক্রাইবাররা আবেদন করে, অ্যাডমিন দেখে Approve / Reject করে।
+ * Content Creator প্রোগ্রাম — যেকোনো ইউজার আবেদন করে (প্যাকেজ লাগে না), অ্যাডমিন দেখে Approve / Reject করে।
  * CreatorApplications: Status = Pending → Approved | Rejected  (টেবিল নিজে থেকেই তৈরি হয়, SQL import লাগে না)
  */
 const CREATOR_TYPES = ['video' => 'নিয়মিত ভিডিও পোস্ট', 'live' => 'লাইভ ক্লাস', 'recorded' => 'রেকর্ডেড ক্লাস', 'reels' => 'ডেইলি রিলস'];

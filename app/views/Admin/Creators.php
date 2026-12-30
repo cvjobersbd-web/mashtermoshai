@@ -35,7 +35,7 @@ $roleBn = ['Teacher' => 'টিচার', 'User' => 'শিক্ষার্�
 <div class="admin-main-content ca">
     <?= csrf_field() ?>
     <h2><i class="fas fa-photo-film" style="color:#00B4E6"></i> Content Creator আবেদন</h2>
-    <p class="sub">সাবস্ক্রাইবাররা <a href="/Creator" target="_blank">/Creator</a> পেজ থেকে আবেদন করেন। Approve বা Reject করলে আবেদনকারী নোটিফিকেশন পাবেন (নোট লিখলে সেটাও যাবে)।</p>
+    <p class="sub">ইউজাররা (প্যাকেজ ছাড়াও) <a href="/Creator" target="_blank">/Creator</a> পেজ থেকে আবেদন করেন। Approve বা Reject করলে আবেদনকারী নোটিফিকেশন পাবেন (নোট লিখলে সেটাও যাবে)।</p>
     <div class="ca-tabs">
         <?php foreach (['' => 'সব', 'Pending' => 'অপেক্ষায়', 'Approved' => 'Approved', 'Rejected' => 'Rejected'] as $k => $v):
             $n = $k === '' ? array_sum($C) : (int)($C[$k] ?? 0); ?>

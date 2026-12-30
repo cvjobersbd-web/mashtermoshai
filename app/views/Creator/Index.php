@@ -1,11 +1,11 @@
 <?php
-/** Content Creator প্রোগ্রাম — অফার + আবেদন ফর্ম (শুধু সাবস্ক্রাইবাররা আবেদন করতে পারে) */
+/** Content Creator প্রোগ্রাম — অফার + আবেদন ফর্ম (অ্যাকাউন্ট থাকলেই আবেদন করা যায়) */
 $ViewData['Title'] = 'Content Creator';
 $ViewData['FullTitle'] = 'Mashter Moshai – Educational Content Creator Program';
-$ViewData['Description'] = 'Mashter Moshai subscribers can join the Educational Content Creator Program — daily reels, 3 live classes and 4 recorded classes a week — and earn surprise gifts and up to ৳30,000.';
+$ViewData['Description'] = 'Open a free Mashter Moshai account and join the Educational Content Creator Program — daily reels, 3 live classes and 4 recorded classes a week — and earn surprise gifts and up to ৳30,000.';
 $app = $Model instanceof Obj ? $Model : null;
-$logged = (bool)$ViewBag->LoggedIn; $sub = (bool)$ViewBag->Subscriber;
-$canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
+$logged = (bool)$ViewBag->LoggedIn;
+$canApply = $logged && (!$app || $app->Status === 'Rejected');
 ?>
 <style>
     .cr { max-width: 1100px; margin: 0 auto; padding: 26px 16px 70px; color: #0F172A; }
@@ -20,7 +20,6 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
     .cr-cta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
     .cr-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 14px; font-weight: 800; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; }
     .cr-btn.pri { background: #fff; color: #08224A; } .cr-btn.pri:hover { background: #E0F7FF; }
-    .cr-btn.gh { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.6); }
     .cr h2 { font-size: clamp(22px, 3vw, 28px); margin: 44px 0 16px; color: #08224A; }
     .cr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
     .cr-card { background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 6px 24px rgba(15,23,42,.06); border: 1px solid #EEF2F7; }
@@ -45,18 +44,19 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
     .cr-state { display: flex; gap: 16px; align-items: flex-start; } .cr-state i.ic { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 22px; color: #fff; flex: none; }
     .cr-state h3 { margin: 0 0 6px; font-size: 20px; color: #08224A; } .cr-state p { margin: 0 0 10px; color: #475569; line-height: 1.6; }
     .cr-btn.blue { background: #00B4E6; color: #fff; } .cr-btn.blue:hover { background: #0099C4; }
+    .cr-btn.out { background: #fff; color: #0369A1; border: 2px solid #BAE6FD; padding: 11px 20px; } .cr-state .cr-btn { margin: 0 6px 8px 0; }
+    #apply { scroll-margin-top: 110px; }
     .cr-btn[disabled] { opacity: .6; cursor: wait; }
 </style>
 
 <div class="cr">
     <section class="cr-hero">
-        <span class="cr-kick"><i class="fas fa-photo-film"></i> সাবস্ক্রাইবারদের জন্য বিশেষ সুযোগ</span>
+        <span class="cr-kick"><i class="fas fa-photo-film"></i> সবার জন্য বিশেষ সুযোগ — প্যাকেজ লাগবে না</span>
         <h1>Mashter Moshai – Educational Content Creator Program</h1>
-        <p>Share your knowledge, showcase your expertise and inspire learners through Mashter Moshai! Subscribers from any academic or professional subject can participate in this program by creating regular educational content.</p>
+        <p>Share your knowledge, showcase your expertise and inspire learners through Mashter Moshai! Anyone from any academic or professional subject can participate in this program by creating regular educational content.</p>
         <div class="cr-money"><i class="fas fa-gift" style="font-size:26px"></i><div><b>Up to ৳30,000</b><span>special payment after 6 months<br>+ Surprise Gifts</span></div></div>
         <div class="cr-cta">
             <a class="cr-btn pri" href="#apply"><i class="fas fa-pen-to-square"></i> আবেদন করুন</a>
-            <?php if (!$sub): ?><a class="cr-btn gh" href="/Package"><i class="fas fa-tags"></i> প্যাকেজ দেখুন</a><?php endif; ?>
         </div>
     </section>
 
@@ -80,8 +80,9 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
     <div class="cr-box">
         <?php if (!$logged): ?>
             <div class="cr-state"><i class="ic fas fa-right-to-bracket" style="background:#00B4E6"></i><div>
-                <h3>আবেদন করতে লগইন করুন</h3><p>এই সুযোগ মাষ্টার মশাইয়ের সাবস্ক্রাইবারদের জন্য। লগইন করে এই পেজে ফিরে আসুন।</p>
-                <a class="cr-btn blue" href="/Account/Login?returnUrl=<?= rawurlencode('/Creator#apply') ?>">লগইন করুন</a></div></div>
+                <h3>আবেদন করতে অ্যাকাউন্ট খুলুন বা লগইন করুন</h3><p>কোনো প্যাকেজ কিনতে হবে না — ফ্রি অ্যাকাউন্ট খুললেই আবেদন করতে পারবেন।</p>
+                <a class="cr-btn blue" href="/Account/Register?returnUrl=<?= rawurlencode('/Creator#apply') ?>"><i class="fas fa-user-plus"></i> নতুন অ্যাকাউন্ট খুলুন</a>
+                <a class="cr-btn out" href="/Account/Login?returnUrl=<?= rawurlencode('/Creator#apply') ?>">লগইন করুন</a></div></div>
         <?php elseif ($app && $app->Status === 'Pending'): ?>
             <div class="cr-state"><i class="ic fas fa-hourglass-half" style="background:#F59E0B"></i><div>
                 <h3>আপনার আবেদন যাচাইয়ের অপেক্ষায়</h3><p>বিষয়: <b><?= e($app->Subject) ?></b> · জমা: <?= e(date('d M Y', strtotime((string)$app->CreatedAt))) ?>। যাচাই হলে নোটিফিকেশনে জানানো হবে।</p></div></div>
@@ -89,10 +90,6 @@ $canApply = $logged && $sub && (!$app || $app->Status === 'Rejected');
             <div class="cr-state"><i class="ic fas fa-circle-check" style="background:#16A34A"></i><div>
                 <h3>অভিনন্দন! আপনি এখন Content Creator</h3><p>নিয়মিত মানসম্মত কনটেন্ট বানাতে থাকুন। <?= $app->AdminNote ? e($app->AdminNote) : '' ?></p>
                 <a class="cr-btn blue" href="/Feed"><i class="fas fa-plus"></i> Edu Feed এ পোস্ট করুন</a></div></div>
-        <?php elseif (!$sub): ?>
-            <div class="cr-state"><i class="ic fas fa-lock" style="background:#64748B"></i><div>
-                <h3>এই সুযোগ শুধু সাবস্ক্রাইবারদের জন্য</h3><p>একটা প্যাকেজ নিলেই Content Creator হতে আবেদন করতে পারবেন।</p>
-                <a class="cr-btn blue" href="/Package"><i class="fas fa-tags"></i> প্যাকেজ দেখুন</a></div></div>
         <?php endif; ?>
 
         <?php if ($canApply): ?>

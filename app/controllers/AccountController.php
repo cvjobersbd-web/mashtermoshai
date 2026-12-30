@@ -90,7 +90,10 @@ class AccountController extends Controller
     public function Register(): void
     {
         if (session_get('UserName') !== null) $this->redirectToAction('Index', 'Home');
-        $this->view();
+        // returnUrl সহ এলে (যেমন /Creator) মনে রাখি — ইমেইল ভেরিফাইয়ের পর লগইন করলে সেই পেজেই ফিরবে
+        $ru = input_str('returnUrl');
+        if (is_local_url($ru)) session_set('signup_return', $ru); else unset($_SESSION['signup_return']);
+        $this->view(null, null, ['ReturnUrl' => (string)(session_get('signup_return') ?? '')]);
     }
 
     /** POST /Account/Register */
@@ -375,7 +378,9 @@ class AccountController extends Controller
         unset($_SESSION['verify_uid']);
         pixel_track('CompleteRegistration', ['status' => true, 'content_name' => 'Email Verified Signup']);
         tempdata_set('Success', t('ইমেইল ভেরিফাই হয়েছে! এখন আপনার Username/Email আর পাসওয়ার্ড দিয়ে লগইন করুন।', 'Email verified! Now log in with your username/email and password.'));
-        $this->redirectToAction('Login');
+        $ru = session_get('signup_return');
+        unset($_SESSION['signup_return']);
+        $this->redirectToAction('Login', null, is_local_url($ru) ? ['returnUrl' => $ru] : []);
     }
 
     /** POST /Account/ResendOtp */
