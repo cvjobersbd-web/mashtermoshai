@@ -71,13 +71,13 @@ function bbb_pw(string $meetingId, bool $moderator): string
 
 /**
  * মিটিং তৈরি (আগে থেকে থাকলে BBB একই মিটিং ফেরত দেয়)।
- * $o: record(bool), autoStart(bool) — রেকর্ডিং নিজে থেকে শুরু, logoutURL, welcome, duration (মিনিট, 0 = সীমাহীন), meta (array)
+ * $o: record(bool), autoStart(bool) — রেকর্ডিং নিজে থেকে শুরু, lockRec(bool) — ক্লাসের মাঝে রেকর্ডিং বন্ধ করা যায় না, logoutURL, welcome, duration (মিনিট, 0 = সীমাহীন), meta (array)
  */
 function bbb_create(string $meetingId, string $name, array $o = [], ?string &$err = null): bool
 {
     $p = ['name' => mb_substr($name, 0, 200), 'meetingID' => $meetingId, 'attendeePW' => bbb_pw($meetingId, false), 'moderatorPW' => bbb_pw($meetingId, true),
         'record' => !empty($o['record']) ? 'true' : 'false', 'autoStartRecording' => !empty($o['autoStart']) ? 'true' : 'false',
-        'allowStartStopRecording' => !empty($o['record']) ? 'true' : 'false', 'logoutURL' => $o['logoutURL'] ?? (site_public_url() . '/'),
+        'allowStartStopRecording' => !empty($o['record']) && empty($o['lockRec']) ? 'true' : 'false', 'logoutURL' => $o['logoutURL'] ?? (site_public_url() . '/'),
         'welcome' => $o['welcome'] ?? ('<b>মাষ্টার মশাই</b> লাইভ ক্লাসে স্বাগতম — ' . htmlspecialchars($name, ENT_QUOTES)),
         'duration' => (string)max(0, (int)($o['duration'] ?? 0)), 'meetingKeepEvents' => 'false'];
     foreach (($o['meta'] ?? []) as $k => $v) $p['meta_' . preg_replace('/[^a-z0-9]/i', '', (string)$k)] = (string)$v;

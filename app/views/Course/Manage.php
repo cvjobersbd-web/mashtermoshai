@@ -18,10 +18,10 @@ $pct = course_admin_pct();
 <?= csrf_field() ?>
 <div class="cx-page">
     <div class="cx-wrap">
-        <a class="cx-back" href="<?= is_admin() ? '/Admin/Courses' : '/Teacher/TeacherDashboard' ?>"><i class="fas fa-arrow-left"></i> <?= is_admin() ? 'Admin → Courses' : 'Teacher Dashboard' ?></a>
+        <a class="cx-back" href="<?= is_admin() ? '/Admin/Courses' : (current_role() === 'Teacher' ? '/Teacher/TeacherDashboard' : '/Creator/Live') ?>"><i class="fas fa-arrow-left"></i> <?= is_admin() ? 'Admin → Courses' : (current_role() === 'Teacher' ? 'Teacher Dashboard' : 'আমার লাইভ কোর্স') ?></a>
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
             <div><h1 class="cx-h1"><i class="fas fa-chalkboard-user" style="color:#0EA5E9;"></i> আমার কোর্স</h1><p class="cx-sub"><b>কোর্স</b> (রেকর্ড করা ক্লাস, কুইজ, অ্যাসাইনমেন্ট) বানিয়ে নিজের দামে বিক্রি করুন। শিক্ষার্থীদের <b>লাইভ ক্লাস</b> নিতে <a href="/Package?for=teacher">Premium প্যাকেজ</a> নিন — চ্যাট থেকে এক ক্লিকে ক্লাস শুরু।</p></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="cx-btn pri lg" href="/Course/Edit?kind=course"><i class="fas fa-plus"></i> নতুন কোর্স</a></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;"><?php if (is_admin() || current_role() === 'Teacher'): ?><a class="cx-btn pri lg" href="/Course/Edit?kind=course"><i class="fas fa-plus"></i> নতুন কোর্স</a><?php endif; ?></div>
         </div>
         <div class="cx-stats">
             <div class="cx-stat" style="--c:#0EA5E9;"><small>মোট বিক্রি</small><b><?= (int)$E['count'] ?>টা</b></div>
@@ -47,8 +47,8 @@ $pct = course_admin_pct();
                         </div>
                     </div>
                     <div class="mg-a">
-                        <a class="cx-btn pri sm" href="/Course/Build/<?= (int)$c->Id ?>"><i class="fas fa-layer-group"></i> ক্লাস ও কাজ</a>
-                        <a class="cx-btn ghost sm" href="/Course/Edit/<?= (int)$c->Id ?>"><i class="fas fa-pen"></i> তথ্য</a>
+                        <?php if (!$c->FromCourseId || is_admin()): ?><a class="cx-btn pri sm" href="/Course/Build/<?= (int)$c->Id ?>"><i class="fas fa-layer-group"></i> ক্লাস ও কাজ</a>
+                        <a class="cx-btn ghost sm" href="/Course/Edit/<?= (int)$c->Id ?>"><i class="fas fa-pen"></i> তথ্য</a><?php endif; ?>
                         <a class="cx-btn ghost sm" href="/Course/Students/<?= (int)$c->Id ?>"><i class="fas fa-users"></i> শিক্ষার্থী</a>
                         <a class="cx-btn ghost sm" href="/Course/Details/<?= (int)$c->Id ?>" target="_blank" rel="noopener"><i class="fas fa-eye"></i></a>
                     </div>

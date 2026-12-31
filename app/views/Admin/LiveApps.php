@@ -59,7 +59,7 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
 <?php partial('Shared/_AdminSidebar'); ?>
 <div class="admin-main-content la">
     <h2><i class="fas fa-tower-broadcast" style="color:#DC2626;"></i> লাইভ ক্লাসের আবেদন</h2>
-    <p class="sub">টিচার আবেদন করেন → আপনি কথা বলে <b>প্লাটফর্ম ফি</b> ঠিক করে পাঠান → টিচার EPS এ ফি দেন → ফি এসেছে দেখে <b>Approve</b> করলে ক্লাসটা কোর্স পেজে প্রকাশ হয়, শিক্ষার্থীরা কেনে। ক্লাস শেষে টিচারের পাওনা <a href="/Admin/LiveClasses">Live Classes</a> পেজ থেকে পাঠান।</p>
+    <p class="sub">টিচার আবেদন করেন → আপনি কথা বলে <b>প্লাটফর্ম ফি</b> ঠিক করে পাঠান → টিচার EPS এ ফি দেন → ফি এসেছে দেখে <b>Approve</b> করলে ক্লাসটা কোর্স পেজে প্রকাশ হয়, শিক্ষার্থীরা কেনে। ক্লাস শেষে টিচারের পাওনা <a href="/Admin/LiveClasses">Live Classes</a> পেজ থেকে পাঠান।<br><b>Content Creator</b> এর আবেদনে প্লাটফর্ম ফি নেই — <b>জন প্রতি ফি</b> বসিয়ে সরাসরি Approve করুন।</p>
     <div class="la-tabs">
         <?php foreach ($tabs as $k => $lb): $n = $k === '' ? $total : (int)($C[$k] ?? 0); ?>
             <a href="/Admin/LiveApps<?= $k !== '' ? '?s=' . $k : '' ?>" class="<?= $S === $k ? 'on' : '' ?><?= in_array($k, ['Pending', 'Paid'], true) && $n ? ' hot' : '' ?>"><?= e($lb) ?><span class="n">(<?= $n ?>)</span></a>
@@ -93,17 +93,17 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
 
             <div class="la-body">
                 <div>
-                    <h3><?= e($a->Title) ?></h3>
+                    <h3><?php if ($a->CreatorApp): ?><span class="la-pk y" style="margin:0 6px 0 0;"><i class="fas fa-photo-film"></i> Content Creator</span><?php endif; ?><?= e($a->Title) ?></h3>
                     <div class="la-desc"><?= sanitize_rich_html((string)$a->Description) ?></div>
                     <?php if ($a->PromoUrl !== ''): ?><a class="la-promo" href="<?= e($a->PromoUrl) ?>" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> প্রোমো ভিডিও দেখুন ↗</a><?php endif; ?>
                 </div>
                 <div class="la-facts">
-                    <div><small>ক্লাস কবে</small><b><?= $l && $l->StartsAt ? e($fmt($l->StartsAt)) : '—' ?></b></div>
-                    <div><small>কতক্ষণ</small><b><?= e(bn_num((int)($l->DurationMin ?? 0))) ?> মিনিট</b></div>
+                    <div><small><?= $a->CreatorApp ? 'সামনের ক্লাস' : 'ক্লাস কবে' ?></small><b><?= $l && $l->StartsAt ? e($fmt($l->StartsAt)) : '—' ?></b></div>
+                    <div><small><?= $a->CreatorApp ? 'প্রতিটা ক্লাস' : 'কতক্ষণ' ?></small><b><?= e(bn_num($a->CreatorApp ? $a->ClassMin : (int)($l->DurationMin ?? 0))) ?> মিনিট</b></div>
                     <div><small>শিক্ষার্থী (সর্বোচ্চ)</small><b><?= e(bn_num($a->MaxStudents)) ?> জন</b></div>
-                    <div><small>জন প্রতি ফি (লাইভ ক্লাসের প্রাইস)</small><b><?= e(taka($a->Price)) ?></b><?php if ($a->AppStatus !== 'Rejected'): ?> <button type="button" class="la-pe" data-price="<?= (int)$a->Id ?>" data-cur="<?= (int)$a->Price ?>" title="জন প্রতি ফি বদলান"><i class="fas fa-pen"></i> বদলান</button><?php endif; ?></div>
+                    <div><small>জন প্রতি ফি (লাইভ ক্লাসের প্রাইস)</small><b><?= $a->CreatorApp && !$a->Price ? 'আপনি বসাবেন' : e(taka($a->Price)) ?></b><?php if ($a->AppStatus !== 'Rejected' && !($a->CreatorApp && $a->AppStatus === 'Pending')): ?> <button type="button" class="la-pe" data-price="<?= (int)$a->Id ?>" data-cur="<?= (int)$a->Price ?>" title="জন প্রতি ফি বদলান"><i class="fas fa-pen"></i> বদলান</button><?php endif; ?></div>
                     <div><small>সব সিট বিক্রি হলে</small><b><?= e(taka($a->Price * $a->MaxStudents)) ?></b></div>
-                    <div><small>প্লাটফর্ম ফি</small><b><?= $a->PlatformFee !== null ? e(taka($a->PlatformFee)) : '—' ?></b></div>
+                    <?php if (!$a->CreatorApp): ?><div><small>প্লাটফর্ম ফি</small><b><?= $a->PlatformFee !== null ? e(taka($a->PlatformFee)) : '—' ?></b></div><?php endif; ?>
                     <?php if ($a->AppStatus === 'Approved'): ?>
                         <div><small>বিক্রি</small><b><?= e(bn_num($a->Sold)) ?> জন · <?= e(taka($a->Gross)) ?></b></div>
                         <div><small>টিচারের পাওনা (এই ক্লাস)</small><b><?= e(taka($a->TShare)) ?></b></div>
@@ -122,7 +122,10 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
             <?php if ($a->AppStatus === 'Rejected' && $a->AppNote !== ''): ?><div class="la-info no"><i class="fas fa-circle-xmark"></i> কারণ: <?= e($a->AppNote) ?></div><?php endif; ?>
 
             <div class="la-act" data-id="<?= (int)$a->Id ?>">
-                <?php if (in_array($a->AppStatus, ['Pending', 'FeeSent'], true)): ?>
+                <?php if ($a->CreatorApp && $a->AppStatus === 'Pending'): ?>
+                    <div><label>জন প্রতি ফি (৳)</label><input class="price" type="number" min="10" max="999999" placeholder="যেমন 500" style="width:130px" /></div>
+                    <button type="button" class="la-btn ok" data-do="Approve"><i class="fas fa-check"></i> Approve — কোর্স পেজে প্রকাশ</button>
+                <?php elseif (in_array($a->AppStatus, ['Pending', 'FeeSent'], true)): ?>
                     <div><label>প্লাটফর্ম ফি (৳)</label><input class="fee" type="number" min="0" max="999999" value="<?= $a->PlatformFee !== null ? (int)$a->PlatformFee : '' ?>" placeholder="যেমন 500" /></div>
                     <button type="button" class="la-btn fee" data-do="fee"<?= $fpPending ? ' disabled title="ফি এর পেমেন্ট যাচাই বাকি"' : '' ?>><i class="fas fa-paper-plane"></i> <?= $a->AppStatus === 'FeeSent' ? 'ফি বদলে পাঠান' : 'ফি ঠিক করে পাঠান' ?></button>
                 <?php endif; ?>
@@ -169,9 +172,10 @@ $bdPhone = function (string $n): string { $d = preg_replace('/\D/', '', $n); if 
             if (!confirm('প্লাটফর্ম ফি ৳' + fee + ' — টিচারকে পাঠাবেন?')) return;
             b.disabled = true; d = await post('/Admin/LiveAppFee', { id: id, fee: fee });
         } else {
-            var note = (box.querySelector('.note') || {}).value || '';
+            var note = (box.querySelector('.note') || {}).value || '', pr = box.querySelector('.price');
+            if (act === 'Approve' && pr && !(+pr.value >= 10)) { toast('আগে জন প্রতি ফি বসান (অন্তত ৳১০)।'); pr.focus(); return; }
             if (!confirm(act === 'Approve' ? 'Approve করলে ক্লাসটা কোর্স পেজে প্রকাশ হবে। করবেন?' : 'আবেদনটা বাতিল করবেন?')) return;
-            b.disabled = true; d = await post('/Admin/LiveAppDecide', { id: id, action: act, note: note });
+            b.disabled = true; d = await post('/Admin/LiveAppDecide', { id: id, action: act, note: note, price: pr ? pr.value : '' });
         }
         b.disabled = false; toast(d.message || '');
         if (d.success) setTimeout(function () { location.reload(); }, 1200);

@@ -80,6 +80,8 @@ $promoEmbed = $isApp && $c->PromoUrl !== '' ? promo_embed_url($c->PromoUrl) : nu
                         <div class="cx-pill warn" style="white-space:normal;padding:10px 12px;font-size:13px;"><i class="fas fa-hourglass-half"></i> আপনার পেমেন্ট যাচাই হচ্ছে — Approve হলেই কোর্স খুলে যাবে।</div>
                     <?php elseif (!$me): ?>
                         <a class="cx-btn pri lg" href="/Account/Login?returnUrl=<?= rawurlencode('/Course/Details/' . (int)$c->Id) ?>"><i class="fas fa-right-to-bracket"></i> লগইন করে কিনুন</a>
+                    <?php elseif ($c->CreatorApp && (!$appL || $appEnded)): ?>
+                        <div class="cx-pill" style="white-space:normal;padding:10px 12px;font-size:13px;background:#F1F5F9;color:#475569;"><i class="fas fa-clock"></i> সামনের ক্লাসের তারিখ এলে ভর্তি হতে পারবেন।</div>
                     <?php elseif ($isApp && $appEnded): ?>
                         <div class="cx-pill" style="white-space:normal;padding:10px 12px;font-size:13px;background:#F1F5F9;color:#475569;"><i class="fas fa-clock"></i> এই লাইভ ক্লাসের সময় শেষ হয়ে গেছে।</div>
                     <?php elseif ($isApp && $seatsLeft === 0): ?>
@@ -93,8 +95,8 @@ $promoEmbed = $isApp && $c->PromoUrl !== '' ? promo_embed_url($c->PromoUrl) : nu
                     <?php endif; ?>
                     <?php if ($isApp): ?>
                     <ul>
-                        <?php if ($appL && $appL->StartsAt): ?><li><i class="far fa-calendar"></i> <b><?= e(fmt_date($appL->StartsAt, 'd M Y, h:i A')) ?></b></li><?php endif; ?>
-                        <li><i class="far fa-clock"></i> <?= e(bn_num((int)($appL->DurationMin ?? 0))) ?> মিনিটের সরাসরি লাইভ ক্লাস</li>
+                        <?php if ($appL && $appL->StartsAt && !($c->CreatorApp && $appEnded)): ?><li><i class="far fa-calendar"></i> <?= $c->CreatorApp ? 'সামনের ক্লাস: ' : '' ?><b><?= e(fmt_date($appL->StartsAt, 'd M Y, h:i A')) ?></b></li><?php endif; ?>
+                        <li><i class="far fa-clock"></i> <?= e(bn_num((int)($appL->DurationMin ?? $c->ClassMin))) ?> মিনিটের সরাসরি লাইভ ক্লাস</li>
                         <?php if ($seatsLeft !== null): ?><li><i class="fas fa-users"></i> মোট <?= e(bn_num($c->MaxStudents)) ?> সিট — <b style="color:<?= $seatsLeft <= 3 ? '#DC2626' : '#15803D' ?>;"><?= e(bn_num($seatsLeft)) ?>টা বাকি</b></li><?php endif; ?>
                         <li><i class="fas fa-desktop"></i> সাইট থেকেই Join — আলাদা অ্যাপ লাগে না</li>
                         <li><i class="fas fa-chalkboard-user"></i> শিক্ষক: <?= e($tn) ?></li>

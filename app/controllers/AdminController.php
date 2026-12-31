@@ -39,7 +39,7 @@ class AdminController extends Controller
             'SuspendUser' => 'ইউজার Suspend', 'UnsuspendUser' => 'Suspend তুলেছেন', 'ToggleUserStatus' => 'ইউজার চালু/বন্ধ', 'DeleteUser' => 'ইউজার মুছেছেন',
             'UpdatePassword' => 'ইউজারের পাসওয়ার্ড বদল', 'EduFeedStatus' => 'Educational Feed পোস্টের স্ট্যাটাস', 'UpdateReviewStatus' => 'রিভিউ স্ট্যাটাস', 'DeleteReview' => 'রিভিউ মুছেছেন',
             'SavePackage' => 'প্যাকেজ সেভ', 'DeletePackage' => 'প্যাকেজ মুছেছেন', 'TogglePackage' => 'প্যাকেজ চালু/বন্ধ', 'SetStudentPostFree' => 'শিক্ষার্থীর পোস্ট ফ্রি সুইচ',
-            'SavePaymentMethod' => 'পেমেন্ট মেথড সেভ', 'SaveAgentNumbers' => 'এজেন্ট নম্বর বদল', 'SaveSubAlertDays' => 'মেয়াদ শেষের সতর্কতার দিন বদল', 'ApproveDevice' => 'নতুন ডিভাইস Accept', 'RejectDevice' => 'নতুন ডিভাইস বাতিল', 'RevokeDevice' => 'ডিভাইস লগআউট', 'SaveDeviceLock' => 'এক ডিভাইসের নিয়ম চালু/বন্ধ', 'SavePartner' => 'পার্টনার (এজেন্সি) সেভ', 'SaveReferenceOptions' => 'রেফারেন্সের অপশন সেভ', 'SaveHeroText' => 'হোম পেজের হিরো লেখা সেভ', 'SaveContactInfo' => 'Contact পেজের নম্বর/ইমেইল সেভ', 'ToggleCourse' => 'কোর্স লুকানো/দেখানো', 'KycDecide' => 'Verification Approve / বাতিল', 'KycUpdateDecide' => 'Verification এর পরিবর্তন Approve / বাতিল', 'LiveAppFee' => 'লাইভ ক্লাসের প্লাটফর্ম ফি পাঠানো', 'LiveAppDecide' => 'লাইভ ক্লাসের আবেদন Approve / বাতিল', 'SaveTelegram' => 'Telegram বট যুক্ত', 'SaveTelegramEvents' => 'Telegram নোটিফিকেশন সেটিং', 'AddCoursePayout' => 'টিচারকে কোর্সের টাকা দেওয়া', 'SaveCourseSettings' => 'কোর্সের ভাগ (%) বদল', 'SaveLiveSettings' => 'লাইভ ক্লাস সার্ভার সেটিং', 'SaveAuthPage' => 'লগইন/সাইনআপ পেজের ছবি ও লেখা সেভ', 'PurgeOrphanUser' => 'মুছে ফেলা ইউজারের বাকি ডাটা মুছেছেন', 'TogglePartner' => 'পার্টনার চালু/বন্ধ', 'DeletePartner' => 'পার্টনার মুছেছেন', 'ResetPartnerToken' => 'পার্টনারের রিপোর্ট লিংক বদল', 'DeletePaymentMethod' => 'পেমেন্ট মেথড মুছেছেন', 'SavePaymentAccount' => 'পেমেন্ট অ্যাকাউন্ট নম্বর সেভ',
+            'SavePaymentMethod' => 'পেমেন্ট মেথড সেভ', 'SaveAgentNumbers' => 'এজেন্ট নম্বর বদল', 'SaveSubAlertDays' => 'মেয়াদ শেষের সতর্কতার দিন বদল', 'ApproveDevice' => 'নতুন ডিভাইস Accept', 'RejectDevice' => 'নতুন ডিভাইস বাতিল', 'RevokeDevice' => 'ডিভাইস লগআউট', 'SaveDeviceLock' => 'এক ডিভাইসের নিয়ম চালু/বন্ধ', 'SavePartner' => 'পার্টনার (এজেন্সি) সেভ', 'SaveReferenceOptions' => 'রেফারেন্সের অপশন সেভ', 'SaveHeroText' => 'হোম পেজের হিরো লেখা সেভ', 'SaveContactInfo' => 'Contact পেজের নম্বর/ইমেইল সেভ', 'ToggleCourse' => 'কোর্স লুকানো/দেখানো', 'KycDecide' => 'Verification Approve / বাতিল', 'KycUpdateDecide' => 'Verification এর পরিবর্তন Approve / বাতিল', 'LiveAppFee' => 'লাইভ ক্লাসের প্লাটফর্ম ফি পাঠানো', 'LiveAppDecide' => 'লাইভ ক্লাসের আবেদন Approve / বাতিল', 'ReleaseRecording' => 'লাইভ রেকর্ডিং রেকর্ডেড কোর্স হিসেবে ছাড়া', 'SaveTelegram' => 'Telegram বট যুক্ত', 'SaveTelegramEvents' => 'Telegram নোটিফিকেশন সেটিং', 'AddCoursePayout' => 'টিচারকে কোর্সের টাকা দেওয়া', 'SaveCourseSettings' => 'কোর্সের ভাগ (%) বদল', 'SaveLiveSettings' => 'লাইভ ক্লাস সার্ভার সেটিং', 'SaveAuthPage' => 'লগইন/সাইনআপ পেজের ছবি ও লেখা সেভ', 'PurgeOrphanUser' => 'মুছে ফেলা ইউজারের বাকি ডাটা মুছেছেন', 'TogglePartner' => 'পার্টনার চালু/বন্ধ', 'DeletePartner' => 'পার্টনার মুছেছেন', 'ResetPartnerToken' => 'পার্টনারের রিপোর্ট লিংক বদল', 'DeletePaymentMethod' => 'পেমেন্ট মেথড মুছেছেন', 'SavePaymentAccount' => 'পেমেন্ট অ্যাকাউন্ট নম্বর সেভ',
             'DeletePaymentAccount' => 'পেমেন্ট অ্যাকাউন্ট মুছেছেন', 'SavePaymentRules' => 'পেমেন্টের নিয়ম সেভ', 'SaveMailSettings' => 'Email (SMTP) সেটিং সেভ', 'SaveMetaPixel' => 'Meta Pixel সেটিং সেভ',
             'SaveSettings' => 'সাইট সেটিং (লোগো/রঙ/হিরো) সেভ', 'SaveHomeSections' => 'হোম সেকশন চালু/বন্ধ', 'SaveHomeCategories' => 'হোমের ক্যাটাগরি সেভ',
             'SaveCategory' => 'ক্যাটাগরি সেভ', 'DeleteCategory' => 'ক্যাটাগরি মুছেছেন', 'DeleteCategoryGroup' => 'ক্যাটাগরি গ্রুপ মুছেছেন',
@@ -2025,6 +2025,7 @@ class AdminController extends Controller
         $this->requireAdminJson();
         $c = $this->db->GetCourse((int)input_int('id', 0));
         if (!$c || $c->AppStatus === '') json_response(['success' => false, 'message' => 'আবেদনটি পাওয়া যায়নি।']);
+        if ($c->CreatorApp) json_response(['success' => false, 'message' => 'Content Creator এর কাছ থেকে প্লাটফর্ম ফি নেওয়া হয় না — জন প্রতি ফি বসিয়ে Approve করুন।']);
         if (!in_array($c->AppStatus, ['Pending', 'FeeSent'], true)) json_response(['success' => false, 'message' => 'এই অবস্থায় ফি বদলানো যায় না (ফি দেওয়া হয়ে গেছে বা আবেদন শেষ)।']);
         if ($c->AppStatus === 'FeeSent' && (int)$this->db->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `CourseId` = :c AND `Audience` = 'Publish' AND `Status` = 'Pending'", ['c' => $c->Id]) > 0)
             json_response(['success' => false, 'message' => 'টিচারের ফি এর পেমেন্ট যাচাইয়ের অপেক্ষায় আছে — আগে সেটা Accept / Reject করুন।']);
@@ -2050,7 +2051,7 @@ class AdminController extends Controller
         $price = (int)$price;
         if ($price === (int)$c->Price) json_response(['success' => true, 'message' => 'ফি আগের মতোই আছে।']);
         $this->db->exec('UPDATE `Courses` SET `Price` = :p, `RegularPrice` = NULL, `UpdatedAt` = :u WHERE `Id` = :i', ['p' => $price, 'u' => now(), 'i' => $c->Id]);
-        try { $this->db->CreateNotification((int)$c->TeacherId, '💲 লাইভ ক্লাসের দাম বদলেছে', '“' . $c->Title . '” লাইভ ক্লাসের জন প্রতি ফি অ্যাডমিন ' . taka((int)$c->Price) . ' থেকে ' . taka($price) . ' করেছেন।', 'info', '/Course/LiveApply', 'fa-tag'); } catch (Throwable $e) { }
+        try { $this->db->CreateNotification((int)$c->TeacherId, '💲 লাইভ ক্লাসের দাম বদলেছে', '“' . $c->Title . '” লাইভ ক্লাসের জন প্রতি ফি অ্যাডমিন ' . taka((int)$c->Price) . ' থেকে ' . taka($price) . ' করেছেন।', 'info', $c->CreatorApp ? '/Creator/Live' : '/Course/LiveApply', 'fa-tag'); } catch (Throwable $e) { }
         json_response(['success' => true, 'message' => 'জন প্রতি ফি ' . taka($price) . ' করা হয়েছে — এখন থেকে শিক্ষার্থীরা এই দামে কিনবে (আগে যারা কিনেছে তাদের দাম বদলাবে না)।']);
     }
 
@@ -2062,6 +2063,16 @@ class AdminController extends Controller
         if (!$c || $c->AppStatus === '') json_response(['success' => false, 'message' => 'আবেদনটি পাওয়া যায়নি।']);
         $act = (string)input_str('action', '');
         $note = mb_substr(trim(strip_tags((string)input_str('note', ''))), 0, 300);
+        // Content Creator — প্লাটফর্ম ফি নেই; জন প্রতি ফি অ্যাডমিন এখানেই বসান
+        if ($act === 'Approve' && $c->CreatorApp) {
+            if ($c->AppStatus !== 'Pending') json_response(['success' => false, 'message' => 'এই আবেদন আগেই দেখা হয়ে গেছে।']);
+            $price = trim((string)input_str('price', ''));
+            if (!preg_match('/^\d{1,6}$/', $price) || (int)$price < 10) json_response(['success' => false, 'message' => 'আগে জন প্রতি ফি বসান — অন্তত ৳১০ (শুধু সংখ্যা)।']);
+            $this->db->exec('UPDATE `Courses` SET `Price` = :p, `RegularPrice` = NULL WHERE `Id` = :i', ['p' => (int)$price, 'i' => $c->Id]);
+            $this->db->SetLiveAppStatus($c->Id, 'Approved', $note);
+            try { $this->db->CreateNotification((int)$c->TeacherId, 'আপনার লাইভ কোর্স Approve হয়েছে 🎉', '“' . $c->Title . '” এখন Course পেজে আছে, জন প্রতি ফি ' . taka((int)$price) . '। এখন লাইভ ক্লাসের তারিখ দিন — তারিখ দিলেই শিক্ষার্থীরা ভর্তি হতে পারবে।', 'success', '/Course/Build/' . $c->Id, 'fa-tower-broadcast'); } catch (Throwable $e) { }
+            json_response(['success' => true, 'message' => 'Approve হয়েছে — জন প্রতি ফি ' . taka((int)$price) . ', কোর্সটা Course পেজে প্রকাশিত।']);
+        }
         if ($act === 'Approve') {
             if ($c->AppStatus !== 'Paid') json_response(['success' => false, 'message' => $c->AppStatus === 'FeeSent' ? 'টিচার এখনো প্লাটফর্ম ফি দেননি — পেমেন্ট এলে তারপর Approve করুন।' : 'আগে প্লাটফর্ম ফি ঠিক করে পাঠান (ফি না নিলে 0)।']);
             $this->db->SetLiveAppStatus($c->Id, 'Approved', $note);
@@ -2072,8 +2083,36 @@ class AdminController extends Controller
         if ($c->AppStatus === 'Approved' && $this->db->CountCourseEnrollments($c->Id) > 0) json_response(['success' => false, 'message' => 'শিক্ষার্থী কিনে ফেলেছে — এখন বাতিল করা যাবে না। দরকার হলে Live Classes পেজ থেকে ব্লক করুন।']);
         $paid = $c->AppStatus === 'Paid' || ($c->AppStatus === 'Approved' && (int)$c->PlatformFee > 0);
         $this->db->SetLiveAppStatus($c->Id, 'Rejected', $note);
-        try { $this->db->CreateNotification((int)$c->TeacherId, 'লাইভ ক্লাসের আবেদন গ্রহণ করা হয়নি', '“' . $c->Title . '”' . ($note !== '' ? " — কারণ: $note" : '') . ($paid ? ' · দেওয়া প্লাটফর্ম ফি ফেরতের বিষয়ে অ্যাডমিন যোগাযোগ করবেন।' : ' · চাইলে ঠিক করে আবার পাঠাতে পারেন।'), 'warning', '/Course/LiveApply', 'fa-circle-xmark'); } catch (Throwable $e) { }
+        try { $this->db->CreateNotification((int)$c->TeacherId, 'লাইভ ক্লাসের আবেদন গ্রহণ করা হয়নি', '“' . $c->Title . '”' . ($note !== '' ? " — কারণ: $note" : '') . ($paid ? ' · দেওয়া প্লাটফর্ম ফি ফেরতের বিষয়ে অ্যাডমিন যোগাযোগ করবেন।' : ' · চাইলে ঠিক করে আবার পাঠাতে পারেন।'), 'warning', $c->CreatorApp ? '/Creator/Live' : '/Course/LiveApply', 'fa-circle-xmark'); } catch (Throwable $e) { }
         json_response(['success' => true, 'message' => 'আবেদন বাতিল হয়েছে' . ($paid ? ' — টিচার ফি দিয়েছিলেন, ফেরতের ব্যবস্থা করুন।' : '।')]);
+    }
+
+    /** GET /Admin/LiveRecordings — Content Creator দের লাইভ ক্লাসের রেকর্ডিং (নিজে থেকে আসে) */
+    public function LiveRecordings(): void
+    {
+        $this->requireAdminPage();
+        $this->view('LiveRecordings', $this->db->GetCreatorRecordings(input_bool('sync')), ['BbbReady' => bbb_ready()]);
+    }
+
+    /** POST /Admin/ReleaseRecording (id, lessons = "1,2", title, price) — বাছাই করা রেকর্ডিং রেকর্ডেড কোর্স হিসেবে Course পেজে */
+    public function ReleaseRecording_POST(): void
+    {
+        $this->requireAdminJson();
+        $c = $this->db->GetCourse((int)input_int('id', 0));
+        if (!$c || !$c->CreatorApp) json_response(['success' => false, 'message' => 'লাইভ কোর্সটি পাওয়া যায়নি।']);
+        $title = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)input_str('title', '')))), 0, 150);
+        if (mb_strlen($title) < 3) json_response(['success' => false, 'message' => 'রেকর্ডেড কোর্সের নাম দিন।']);
+        $price = trim((string)input_str('price', ''));
+        if (!preg_match('/^\d{1,6}$/', $price)) json_response(['success' => false, 'message' => 'জন প্রতি দাম দিন (শুধু সংখ্যা, ফ্রি হলে 0)।']);
+        $ids = array_map('intval', array_filter(explode(',', (string)input_str('lessons', '')), 'ctype_digit'));
+        $had = (int)$this->db->scalar('SELECT COUNT(*) FROM `Courses` WHERE `FromCourseId` = :i', ['i' => $c->Id]) > 0;
+        if (!$had && !array_filter($this->db->GetLessons($c->Id), fn($l) => $l->RecordingUrl && in_array($l->Id, $ids, true))) json_response(['success' => false, 'message' => 'অন্তত একটা তৈরি হওয়া রেকর্ডিং বাছাই করুন।']);
+        [$rid, $n] = $this->db->ReleaseRecordings($c, $ids, $title, (int)$price, (int)current_user_id());
+        try {
+            if (!$had) $this->db->CreateNotification((int)$c->TeacherId, 'আপনার রেকর্ডেড ক্লাস Course পেজে 🎬', "“{$title}” এখন Course পেজে আছে — নতুন শিক্ষার্থীরা কিনে দেখতে পারবে।", 'success', '/Course/Details/' . $rid, 'fa-circle-play');
+            elseif ($n) foreach ($this->db->GetEnrolledUserIds($rid) as $uid) $this->db->CreateNotification($uid, 'নতুন ক্লাস যোগ হয়েছে 🎬', "“{$title}” কোর্সে {$n}টা নতুন ক্লাস এসেছে।", 'info', '/Course/Learn/' . $rid, 'fa-circle-play');
+        } catch (Throwable $e) { }
+        json_response(['success' => true, 'id' => $rid, 'message' => $had ? 'আপডেট হয়েছে' . ($n ? ' — ' . bn_num($n) . 'টা নতুন ক্লাস যোগ হয়েছে।' : '।') : 'রেকর্ডেড কোর্স Course পেজে ছাড়া হয়েছে।']);
     }
 
     /** POST /Admin/ToggleCourse (id, hidden) — অ্যাডমিন কোর্স লুকায় / আবার দেখায় */

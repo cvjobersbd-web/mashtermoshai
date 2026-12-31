@@ -41,4 +41,45 @@ class CreatorController extends Controller
         try { $this->db->CreateNotification($uid, 'Content Creator আবেদন জমা হয়েছে', 'আপনার আবেদন আমরা পেয়েছি। যাচাই করে শিগগিরই জানানো হবে।', 'info', '/Creator', 'fa-photo-film'); } catch (Throwable $e) { }
         json_response(['success' => true, 'message' => 'আবেদন জমা হয়েছে! যাচাই করে আমরা আপনাকে জানাব।']);
     }
+
+    /** GET /Creator/Live?id= — লাইভ কোর্সের আবেদন (Approved Creator) + আমার লাইভ কোর্সগুলো */
+    public function Live(): void
+    {
+        $uid = current_user_id() ?? 0;
+        if ($uid <= 0) redirect('/Account/Login?returnUrl=' . rawurlencode('/Creator/Live'));
+        if (!can_post_reel($uid)) redirect('/Creator');
+        $id = (int)input_int('id', 0);
+        $edit = $id ? $this->db->GetCourse($id) : null;
+        if ($id && (!$edit || !$edit->CreatorApp || (int)$edit->TeacherId !== $uid || !in_array($edit->AppStatus, ['Pending', 'Rejected'], true))) redirect('/Creator/Live');
+        $this->view(null, $edit, ['Apps' => $this->db->GetCreatorLives($uid), 'Week' => $this->db->CreatorLiveWeek($uid)]);
+    }
+
+    /** POST /Creator/Live (id, title, description, maxStudents, classMin) */
+    public function Live_POST(): void
+    {
+        $fail = fn(string $m, string $f = '') => json_response(['success' => false, 'message' => $m, 'field' => $f]);
+        $uid = current_user_id() ?? 0;
+        if ($uid <= 0) $fail('আগে লগইন করুন।');
+        if (!can_post_reel($uid)) $fail('লাইভ কোর্সের আবেদন করতে পারেন শুধু Approved Content Creator রা।');
+        $id = (int)input_int('id', 0);
+        if ($id) {
+            $c = $this->db->GetCourse($id);
+            if (!$c || !$c->CreatorApp || (int)$c->TeacherId !== $uid) $fail('আবেদনটি পাওয়া যায়নি।');
+            if (!in_array($c->AppStatus, ['Pending', 'Rejected'], true)) $fail('Approve হওয়ার পর আবেদন বদলানো যায় না।');
+        } elseif (count(array_filter($this->db->GetCreatorLives($uid), fn($a) => $a->AppStatus === 'Pending')) >= 3) {
+            $fail('আপনার ৩টা আবেদন যাচাইয়ের অপেক্ষায় আছে — অ্যাডমিন দেখার পর নতুন আবেদন করুন।');
+        }
+        $title = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)input_str('title', '')))), 0, 150);
+        if (mb_strlen($title) < 5) $fail('কী নিয়ে ক্লাস করাবেন লিখুন (অন্তত ৫ অক্ষর)।', 'title');
+        $desc = trim(preg_replace("/\n{3,}/", "\n\n", str_replace(["\r\n", "\r"], "\n", strip_tags((string)input_str('description', '')))));
+        if (mb_strlen($desc) > 4000) $fail('বিবরণ ৪০০০ অক্ষরের মধ্যে লিখুন।', 'description');
+        $max = (int)input_int('maxStudents', 0);
+        if ($max < 1 || $max > 500) $fail('কতজন স্টুডেন্ট থাকবে — ১ থেকে ৫০০ এর মধ্যে দিন।', 'maxStudents');
+        $min = (int)input_int('classMin', 0);
+        if ($min < 30 || $min > 300) $fail('লাইভ ক্লাস কত ঘণ্টার হবে বাছাই করুন।', 'classMin');
+        $this->db->SaveCreatorLive($id, $uid, ['Title' => $title, 'Description' => $desc !== '' ? '<p>' . nl2br(e($desc), false) . '</p>' : null, 'MaxStudents' => $max, 'ClassMin' => $min]);
+        $who = (string)(session_get('UserFullName') ?: session_get('UserName'));
+        foreach ($this->db->GetAdmins() as $a) { try { $this->db->CreateNotification((int)$a->Id, '📡 Content Creator এর লাইভ কোর্সের আবেদন', "$who “{$title}” নিয়ে লাইভ কোর্স করাতে চান — দেখে জন প্রতি ফি বসিয়ে Approve করুন।", 'info', '/Admin/LiveApps?s=Pending', 'fa-tower-broadcast'); } catch (Throwable $e) { } }
+        json_response(['success' => true, 'message' => 'আবেদন অ্যাডমিনের কাছে পাঠানো হয়েছে!', 'redirect' => '/Creator/Live?sent=1']);
+    }
 }

@@ -36,8 +36,9 @@ class LiveController extends Controller
         if (!$mod && !$this->db->IsEnrolled($c->Id, $me)) redirect('/Course/Details/' . $c->Id);
         if (!bbb_ready()) $this->problem('লাইভ ক্লাসের সার্ভার এখনো চালু করা হয়নি — অ্যাডমিনকে জানান।', $back);
         if ($mod) {
+            if ($c->CreatorApp && $c->AppStatus !== 'Approved' && !is_admin()) $this->problem('অ্যাডমিন এই লাইভ কোর্স Approve করলে ক্লাস শুরু করতে পারবেন।', '/Creator/Live');
             $err = null;
-            if (!bbb_create($l->MeetingId, $c->Title . ' — ' . $l->Title, ['record' => true, 'autoStart' => true, 'logoutURL' => site_public_url() . '/Course/Build/' . $c->Id,
+            if (!bbb_create($l->MeetingId, $c->Title . ' — ' . $l->Title, ['record' => true, 'autoStart' => true, 'lockRec' => $c->CreatorApp, 'logoutURL' => site_public_url() . '/Course/Build/' . $c->Id,
                 'duration' => $l->DurationMin + 60, 'meta' => ['course' => $c->Id, 'lesson' => $l->Id]], $err)) $this->problem($err ?: 'লাইভ ক্লাস শুরু করা যায়নি।', '/Course/Build/' . $c->Id);
             if ($this->db->SetLessonLiveStarted($l->Id)) {
                 foreach ($this->db->GetEnrolledUserIds($c->Id) as $uid) {

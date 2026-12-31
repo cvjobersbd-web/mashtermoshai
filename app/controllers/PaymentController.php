@@ -132,6 +132,7 @@ class PaymentController extends Controller
         if ($c->Kind === 'live' && $c->AppStatus !== '') {
             if ($c->MaxStudents > 0 && $this->db->CountSeatsTaken($c->Id) >= $c->MaxStudents) return 'দুঃখিত, এই লাইভ ক্লাসের সব সিট পূর্ণ হয়ে গেছে।';
             $l = $this->db->GetLiveAppLesson($c->Id);
+            if ($c->CreatorApp && !$l) return 'এই লাইভ কোর্সের ক্লাসের তারিখ এখনো দেওয়া হয়নি — তারিখ এলে ভর্তি হতে পারবেন।';
             if ($l && $l->StartsAt && strtotime((string)$l->StartsAt) + 60 * (int)$l->DurationMin < time()) return 'এই লাইভ ক্লাসের সময় শেষ হয়ে গেছে।';
         }
         return null;

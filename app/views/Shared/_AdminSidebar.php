@@ -577,6 +577,11 @@ try {
                 <?php if ($liveAppN > 0): ?><span class="badge-sidebar warning"><?= $liveAppN ?></span><?php endif; ?>
             </a>
         </li>
+        <li>
+            <a href="/Admin/LiveRecordings" class="<?= $currentAction === 'LiveRecordings' ? 'active' : '' ?>">
+                <i class="fas fa-film"></i> লাইভ রেকর্ডিং
+            </a>
+        </li>
         <?php $liveReqN = 0; try { $lq = db()->CountLiveReqs(); $liveReqN = (int)$lq['Pending']; } catch (Throwable $e) { } ?>
         <li>
             <a href="/Admin/LiveAccess" class="<?= $currentAction === 'LiveAccess' ? 'active' : '' ?>">

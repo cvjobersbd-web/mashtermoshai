@@ -24,13 +24,14 @@ $rs = db()->ReelStats($uid);
     .rb-btns { display: flex; gap: 8px; flex-wrap: wrap; } .rb-btns button { border: 0; border-radius: 10px; padding: 11px 20px; font: inherit; font-weight: 700; cursor: pointer; }
     .rb-go { background: linear-gradient(135deg, #1A6FD8, #02B8F5); color: #fff; } .rb-go:disabled { opacity: .6; cursor: default; } .rb-x { background: #F1F5F9; color: #475569; }
     .rb-foot { margin: 12px 0 0; font-size: 13px; color: #64748B; }
+    #rbLim.hit { color: #B91C1C; font-weight: 700; }
 </style>
 <div class="rb" id="reel">
     <div class="rb-h"><i class="fas fa-mobile-screen"></i>
         <div><h3>Daily Reels</h3><p>প্রতিদিন ১টা শিক্ষামূলক রিল · যেকোনো বিষয় · ছোট, তথ্যপূর্ণ আর আকর্ষণীয়</p></div>
         <span class="rb-day<?= $rs['today'] ? ' ok' : '' ?>"><?= $rs['today'] ? '✓ আজকের রিল দিয়েছেন' : 'আজকের রিল বাকি' ?> · ৭ দিনে <?= bn_num($rs['days']) ?>/৭</span>
     </div>
-    <label class="rb-drop" id="rbDrop"><i class="fas fa-cloud-arrow-up"></i>ভিডিও বেছে নিন<small>MP4 বা MOV · সর্বোচ্চ ১০ মিনিট · কোনো লিংক লাগবে না</small>
+    <label class="rb-drop" id="rbDrop"><i class="fas fa-cloud-arrow-up"></i>ভিডিও বেছে নিন<small>MP4 বা MOV · <span id="rbLim">সর্বোচ্চ ১০ মিনিট</span> · কোনো লিংক লাগবে না</small>
         <input type="file" id="rbFile" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v"></label>
     <form class="rb-f" id="rbForm" hidden autocomplete="off">
         <?= csrf_field() ?>
@@ -58,7 +59,7 @@ $rs = db()->ReelStats($uid);
     }
     prev.addEventListener('loadedmetadata', function () {
         if (!file || busy) return;
-        if (isFinite(prev.duration) && prev.duration > <?= REEL_MAX_SECONDS ?>) { reset(); return say('রিল সর্বোচ্চ ১০ মিনিটের হতে পারে।', 'err'); }
+        if (isFinite(prev.duration) && prev.duration > <?= REEL_MAX_SECONDS ?>) { reset(); $('rbLim').classList.add('hit'); setTimeout(function () { $('rbLim').classList.remove('hit'); }, 5000); return; }
         prev.currentTime = Math.min(1, prev.duration / 2 || 0);
     });
     // ভিডিওর একটা দৃশ্য থেকে কভার ছবি

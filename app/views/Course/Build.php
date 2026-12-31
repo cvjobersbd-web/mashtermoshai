@@ -51,7 +51,7 @@ $taskJson = function ($t) use ($dtv) {
 <?= csrf_field() ?>
 <div class="cx-page">
     <div class="cx-wrap narrow">
-        <a class="cx-back" href="/Course/Manage"><i class="fas fa-arrow-left"></i> আমার কোর্স</a>
+        <a class="cx-back" href="<?= $c->CreatorApp && !is_admin() ? '/Creator/Live' : '/Course/Manage' ?>"><i class="fas fa-arrow-left"></i> <?= $c->CreatorApp && !is_admin() ? 'আমার লাইভ কোর্স' : 'আমার কোর্স' ?></a>
         <div class="cx-card">
             <div class="bd-head">
                 <?= course_thumb_html($c) ?>
@@ -169,7 +169,7 @@ $taskJson = function ($t) use ($dtv) {
         <div class="cx-f" data-only="recorded" data-f="unlockAt"><label>কখন খুলবে <small>(ঐচ্ছিক — খালি রাখলে সাথে সাথেই)</small></label><input type="datetime-local" name="unlockAt" /></div>
         <div class="cx-grid2" data-only="live">
             <div class="cx-f" data-f="startsAt"><label>লাইভ ক্লাসের তারিখ ও সময় *</label><input type="datetime-local" name="startsAt" /></div>
-            <div class="cx-f"><label>কতক্ষণ (মিনিট)</label><input type="number" name="duration" min="15" max="300" value="60" /></div>
+            <div class="cx-f"><label>কতক্ষণ (মিনিট)</label><input type="number" name="duration" min="15" max="300" value="<?= $c->ClassMin ?: 60 ?>" /></div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="submit" class="cx-btn pri"><i class="fas fa-floppy-disk"></i> সেভ করুন</button><span class="cx-msg" data-msg></span></div>
         <p class="cx-sub" style="font-size:12.5px;margin-top:10px;">নতুন ক্লাস যোগ করলে ভর্তি হওয়া সব শিক্ষার্থী নোটিফিকেশন পাবে।</p>
@@ -233,7 +233,7 @@ $taskJson = function ($t) use ($dtv) {
         document.getElementById('lsKind').style.display = x.id ? 'none' : '';
         document.getElementById('lsTitle').textContent = x.id ? 'ক্লাস এডিট' : 'নতুন ক্লাস';
         lf.elements.title.value = x.title || ''; lf.elements.description.value = x.description || '';
-        lf.elements.unlockAt.value = x.unlockAt || ''; lf.elements.startsAt.value = x.startsAt || ''; lf.elements.duration.value = x.duration || 60;
+        lf.elements.unlockAt.value = x.unlockAt || ''; lf.elements.startsAt.value = x.startsAt || ''; lf.elements.duration.value = x.duration || <?= $c->ClassMin ?: 60 ?>;
         open(ld); setTimeout(function () { lf.elements.title.focus(); }, 50);
     }
     document.querySelectorAll('[data-new-lesson]').forEach(function (b) { b.addEventListener('click', function () { lessonDlg({ kind: b.dataset.newLesson }); }); });

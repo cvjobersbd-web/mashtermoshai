@@ -96,6 +96,13 @@ trait CourseData
                 try { $this->pdo->exec('ALTER TABLE `Courses` ADD COLUMN ' . $col); } catch (Throwable $e2) { error_log('[Courses live app] ' . $e2->getMessage()); }
             }
         }
+        // Content Creator এর লাইভ কোর্স (আবেদন → অ্যাডমিন জন প্রতি ফি বসিয়ে Approve) আর তার রেকর্ডিং থেকে বানানো রেকর্ডেড কোর্স
+        foreach (['Courses' => ['FromCourseId' => ['`CreatorApp` INT NOT NULL DEFAULT 0', '`ClassMin` INT NULL', '`FromCourseId` INT NULL']], 'CourseLessons' => ['FromLessonId' => ['`FromLessonId` INT NULL']]] as $t => $need) {
+            foreach ($need as $last => $cols) {
+                try { $this->pdo->query("SELECT `$last` FROM `$t` LIMIT 1"); }
+                catch (Throwable $ex) { foreach ($cols as $col) { try { $this->pdo->exec("ALTER TABLE `$t` ADD COLUMN $col"); } catch (Throwable $e2) { error_log("[$t creator live] " . $e2->getMessage()); } } }
+            }
+        }
         $this->EnsurePaymentTables();
         try { $this->pdo->query('SELECT `CourseId` FROM `PaymentRequests` LIMIT 1'); }
         catch (Throwable $ex) { try { $this->pdo->exec('ALTER TABLE `PaymentRequests` ADD COLUMN `CourseId` INT NULL'); } catch (Throwable $e2) { error_log('[CourseId col] ' . $e2->getMessage()); } }
@@ -120,6 +127,9 @@ trait CourseData
         $c->PlatformFee = isset($c->PlatformFee) && $c->PlatformFee !== null && $c->PlatformFee !== '' ? (int)$c->PlatformFee : null;
         $c->TeacherPct = isset($c->TeacherPct) && $c->TeacherPct !== null && $c->TeacherPct !== '' ? (int)$c->TeacherPct : null;
         $c->AppNote = (string)($c->AppNote ?? '');
+        $c->CreatorApp = (int)($c->CreatorApp ?? 0) === 1;      // Content Creator এর লাইভ কোর্স
+        $c->ClassMin = (int)($c->ClassMin ?? 0);                 // প্রতিটা ক্লাস কত মিনিট
+        $c->FromCourseId = (int)($c->FromCourseId ?? 0);         // যে লাইভ কোর্সের রেকর্ডিং থেকে বানানো
         return $c;
     }
 
@@ -228,18 +238,99 @@ trait CourseData
         return $cid;
     }
 
-    /** লাইভ ক্লাসের প্রথম (মূল) ক্লাস — সময় আর কতক্ষণ */
+    /** লাইভ ক্লাসের প্রথম (মূল) ক্লাস — সময় আর কতক্ষণ। Content Creator এর কোর্সে অনেক ক্লাস থাকে — সেখানে সামনের ক্লাসটা (না থাকলে শেষেরটা) */
     public function GetLiveAppLesson(int $courseId): ?Obj
     {
         $this->EnsureCourseTables();
-        return $this->one("SELECT * FROM `CourseLessons` WHERE `CourseId` = :c AND `Kind` = 'live' ORDER BY `SortOrder`, `Id` LIMIT 1", ['c' => $courseId]);
+        $rows = $this->all("SELECT * FROM `CourseLessons` WHERE `CourseId` = :c AND `Kind` = 'live' ORDER BY `SortOrder`, `Id`", ['c' => $courseId]);
+        if (count($rows) < 2 || !(int)$this->scalar('SELECT `CreatorApp` FROM `Courses` WHERE `Id` = :c', ['c' => $courseId])) return $rows[0] ?? null;
+        usort($rows, fn($a, $b) => strcmp((string)$a->StartsAt, (string)$b->StartsAt));
+        foreach ($rows as $l) if ($l->StartsAt && strtotime((string)$l->StartsAt) + 60 * (int)$l->DurationMin >= time()) return $l;
+        return end($rows);
+    }
+
+    // ============================================================ Content Creator এর লাইভ কোর্স
+    /** আবেদন: বিষয়, কতজন, প্রতিটা ক্লাস কতক্ষণ — ফি অ্যাডমিন বসান, ক্লাসের তারিখ Approve এর পরে Creator দেয় */
+    public function SaveCreatorLive(int $id, int $userId, array $d): int
+    {
+        $this->EnsureCourseTables();
+        $cid = $this->SaveCourse($id, $userId, ['Title' => $d['Title'], 'Description' => $d['Description'], 'Price' => 0, 'Kind' => 'live'] + ($id ? [] : ['Status' => 'draft']));
+        $this->exec("UPDATE `Courses` SET `AppStatus` = 'Pending', `CreatorApp` = 1, `MaxStudents` = :m, `ClassMin` = :d, `AppAt` = :t, `AppNote` = NULL WHERE `Id` = :i",
+            ['m' => (int)$d['MaxStudents'], 'd' => (int)$d['ClassMin'], 't' => now(), 'i' => $cid]);
+        return $cid;
+    }
+
+    public function GetCreatorLives(int $userId): array
+    {
+        $this->EnsureCourseTables();
+        $rows = array_map(fn($c) => $this->mapCourse($c), $this->all($this->courseListSql('c.`TeacherId` = :t AND c.`CreatorApp` = 1') . ' ORDER BY c.`Id` DESC', ['t' => $userId]));
+        foreach ($rows as $r) $r->Lesson = $this->GetLiveAppLesson($r->Id);
+        return $rows;
+    }
+
+    /** শেষ ৭ দিনে কয়টা লাইভ ক্লাস সত্যিই নিয়েছে */
+    public function CreatorLiveWeek(int $userId): int
+    {
+        $this->EnsureCourseTables();
+        return (int)$this->scalar('SELECT COUNT(*) FROM `CourseLessons` l JOIN `Courses` c ON c.`Id` = l.`CourseId` WHERE c.`TeacherId` = :u AND c.`CreatorApp` = 1 AND l.`LiveStartedAt` >= :f',
+            ['u' => $userId, 'f' => date('Y-m-d H:i:s', time() - 7 * 86400)]);
+    }
+
+    /** অ্যাডমিন: Creator দের নেওয়া লাইভ ক্লাসগুলো কোর্স অনুযায়ী (রেকর্ডিং নিজে থেকে মিলিয়ে নেয়) */
+    public function GetCreatorRecordings(bool $force = false): array
+    {
+        $this->EnsureCourseTables();
+        $rows = $this->all('SELECT l.* FROM `CourseLessons` l JOIN `Courses` c ON c.`Id` = l.`CourseId` WHERE c.`CreatorApp` = 1 AND l.`Kind` = \'live\' AND l.`LiveStartedAt` IS NOT NULL ORDER BY l.`LiveStartedAt`');
+        $ls = array_map(fn($l) => $this->mapLesson($l), $rows);
+        // ১৪ দিনের বেশি পুরোনো হলে আর খোঁজা হয় না
+        $this->SyncLessonRecordings(array_filter($ls, fn($l) => strtotime((string)$l->LiveStartedAt) > time() - 14 * 86400), $force);
+        $out = [];
+        foreach ($ls as $l) $out[$l->CourseId][] = $l;
+        $res = [];
+        foreach (array_reverse(array_keys($out)) as $cid) {
+            $c = $this->GetCourse($cid);
+            if (!$c) continue;
+            $c->Recs = $out[$cid];
+            $r = $this->one('SELECT `Id` FROM `Courses` WHERE `FromCourseId` = :i LIMIT 1', ['i' => $cid]);
+            $c->Released = $r ? $this->GetCourse((int)$r->Id) : null;
+            $c->ReleasedIds = $r ? array_map(fn($x) => (int)$x->FromLessonId, $this->all('SELECT `FromLessonId` FROM `CourseLessons` WHERE `CourseId` = :i AND `FromLessonId` IS NOT NULL', ['i' => (int)$r->Id])) : [];
+            $res[] = $c;
+        }
+        return $res;
+    }
+
+    /** বাছাই করা রেকর্ডিং দিয়ে রেকর্ডেড কোর্স প্রকাশ (আগে ছাড়া থাকলে সেটাতেই যোগ) → [courseId, নতুন কয়টা যোগ হলো] */
+    public function ReleaseRecordings(Obj $src, array $lessonIds, string $title, int $price, int $by): array
+    {
+        $this->EnsureCourseTables();
+        $old = $this->one('SELECT `Id` FROM `Courses` WHERE `FromCourseId` = :i LIMIT 1', ['i' => $src->Id]);
+        $d = ['Title' => $title, 'Price' => $price, 'Status' => 'published', 'Kind' => 'course'];
+        if ($old) $cid = $this->SaveCourse((int)$old->Id, (int)$src->TeacherId, $d);
+        else {
+            $thumb = null;
+            if ($src->Thumbnail && str_starts_with((string)$src->Thumbnail, '/uploads/') && is_file(APP_ROOT . $src->Thumbnail)) {
+                $thumb = '/uploads/courses/rec' . $src->Id . '_' . ticks() . '.' . pathinfo((string)$src->Thumbnail, PATHINFO_EXTENSION);
+                if (!@copy(APP_ROOT . $src->Thumbnail, APP_ROOT . $thumb)) $thumb = null;
+            }
+            $cid = $this->SaveCourse(0, (int)$src->TeacherId, $d + ['Description' => $src->Description, 'Category' => $src->Category, 'Thumbnail' => $thumb]);
+            $this->exec('UPDATE `Courses` SET `FromCourseId` = :f, `PublishPaid` = 1 WHERE `Id` = :i', ['f' => $src->Id, 'i' => $cid]);
+        }
+        $have = array_map(fn($x) => (int)$x->FromLessonId, $this->all('SELECT `FromLessonId` FROM `CourseLessons` WHERE `CourseId` = :i AND `FromLessonId` IS NOT NULL', ['i' => $cid]));
+        $n = 0;
+        foreach ($this->GetLessons($src->Id) as $l) {
+            if (!in_array($l->Id, $lessonIds, true) || in_array($l->Id, $have, true) || !$l->RecordingUrl) continue;
+            $nid = $this->SaveLesson(0, $cid, ['Title' => $l->Title, 'Description' => $l->Description, 'Kind' => 'recorded', 'UnlockAt' => null, 'StartsAt' => null, 'DurationMin' => $l->RecordingMin ?: $l->DurationMin], $by);
+            $this->exec('UPDATE `CourseLessons` SET `RecordingUrl` = :u, `RecordingMin` = :m, `FromLessonId` = :f WHERE `Id` = :i', ['u' => $l->RecordingUrl, 'm' => $l->RecordingMin, 'f' => $l->Id, 'i' => $nid]);
+            $n++;
+        }
+        return [$cid, $n];
     }
 
     /** টিচারের নিজের আবেদনগুলো */
     public function GetMyLiveApps(int $teacherId): array
     {
         $this->EnsureCourseTables();
-        $rows = array_map(fn($c) => $this->mapCourse($c), $this->all($this->courseListSql("c.`TeacherId` = :t AND c.`AppStatus` IS NOT NULL") . ' ORDER BY c.`Id` DESC', ['t' => $teacherId]));
+        $rows = array_map(fn($c) => $this->mapCourse($c), $this->all($this->courseListSql("c.`TeacherId` = :t AND c.`AppStatus` IS NOT NULL AND c.`CreatorApp` = 0") . ' ORDER BY c.`Id` DESC', ['t' => $teacherId]));
         foreach ($rows as $r) $r->Lesson = $this->GetLiveAppLesson($r->Id);
         return $rows;
     }

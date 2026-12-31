@@ -27,9 +27,11 @@ class CourseController extends Controller
     /** এই কোর্স এডিট / ক্লাস নেওয়ার অধিকার: কোর্সের টিচার বা অ্যাডমিন */
     private function canManage(?Obj $c): bool { $me = current_user_id(); return $c && $me !== null && ((int)$c->TeacherId === $me || $this->isCourseAdmin()); }
 
-    private function manageable(int $id, bool $json = true): Obj
+    /** $view: শুধু দেখা (শিক্ষার্থী / জমা) — অ্যাডমিনের ছাড়া রেকর্ডেড কোর্স Creator বদলাতে পারে না */
+    private function manageable(int $id, bool $json = true, bool $view = false): Obj
     {
         $c = $this->db->GetCourse($id);
+        if ($c && $c->FromCourseId && !$view && $this->canManage($c) && !$this->isCourseAdmin()) { $m = 'এই রেকর্ডেড কোর্সটা অ্যাডমিন চালান — বদলাতে হলে অ্যাডমিনকে জানান।'; if ($json) $this->fail($m); not_found($m); }
         if (!$this->canManage($c)) { if ($json) $this->fail('কোর্সটি পাওয়া যায়নি বা আপনার অনুমতি নেই।'); not_found('কোর্সটি পাওয়া যায়নি।'); }
         if ($c->AdminBlocked && !$this->isCourseAdmin()) { $m = $this->blockedMsg($c); if ($json) $this->fail($m); not_found($m); }
         return $c;
@@ -219,10 +221,11 @@ class CourseController extends Controller
     }
 
     // ================================================================ টিচার / অ্যাডমিন
-    private function requireCreator(): int
+    /** $own: নিজের কোর্স / আয় দেখা — Approved Content Creator ও পারে */
+    private function requireCreator(bool $own = false): int
     {
         $me = $this->me();
-        if (current_role() !== 'Teacher' && !$this->isCourseAdmin()) {
+        if (current_role() !== 'Teacher' && !$this->isCourseAdmin() && !($own && can_post_reel($me))) {
             tempdata_set('Error', 'কোর্স বানাতে পারেন শুধু টিচাররা — আগে টিচার হিসেবে যুক্ত হোন।');
             redirect('/Package?for=teacher');
         }
@@ -232,15 +235,15 @@ class CourseController extends Controller
     /** GET /Course/Manage — আমার কোর্সগুলো + আয়ের সারাংশ */
     public function Manage(): void
     {
-        $me = $this->requireCreator();
+        $me = $this->requireCreator(true);
         $this->view(null, $this->db->GetTeacherCourses($me), ['Earn' => $this->db->GetTeacherCourseEarnings($me)]);
     }
 
     /** GET /Course/Edit/{id?} */
     public function Edit(): void
     {
-        $this->requireCreator();
         $id = (int)input_int('id', 0);
+        $this->requireCreator($id > 0);
         $c = $id ? $this->manageable($id, false) : null;
         $this->view(null, $c, ['Levels' => self::LEVELS, 'Cats' => $this->db->GetCourseCategories()]);
     }
@@ -249,8 +252,8 @@ class CourseController extends Controller
     public function Save_POST(): void
     {
         $me = $this->me(true);
-        if (current_role() !== 'Teacher' && !$this->isCourseAdmin()) $this->fail('কোর্স বানাতে পারেন শুধু টিচাররা।');
         $id = (int)input_int('id', 0);
+        if (current_role() !== 'Teacher' && !$this->isCourseAdmin() && !($id && can_post_reel($me))) $this->fail('কোর্স বানাতে পারেন শুধু টিচাররা।');
         $c = $id ? $this->manageable($id) : null;
         $clean = fn($k, $n) => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)input_str($k, '')))), 0, $n);
         $title = $clean('title', 150);
@@ -318,7 +321,7 @@ class CourseController extends Controller
         $edit = null;
         if ($id) {
             $edit = $this->db->GetCourse($id);
-            if (!$edit || (int)$edit->TeacherId !== $me || !in_array($edit->AppStatus, ['Pending', 'Rejected'], true)) redirect('/Course/LiveApply');
+            if (!$edit || $edit->CreatorApp || (int)$edit->TeacherId !== $me || !in_array($edit->AppStatus, ['Pending', 'Rejected'], true)) redirect('/Course/LiveApply');
             $edit->Lesson = $this->db->GetLiveAppLesson($edit->Id);
         }
         $apps = $this->db->GetMyLiveApps($me);
@@ -335,9 +338,9 @@ class CourseController extends Controller
         $c = null;
         if ($id) {
             $c = $this->db->GetCourse($id);
-            if (!$c || (int)$c->TeacherId !== $me) $this->fail('আবেদনটি পাওয়া যায়নি।');
+            if (!$c || $c->CreatorApp || (int)$c->TeacherId !== $me) $this->fail('আবেদনটি পাওয়া যায়নি।');
             if (!in_array($c->AppStatus, ['Pending', 'Rejected'], true)) $this->fail('অ্যাডমিন ফি ঠিক করে দেওয়ার পর আবেদন বদলানো যায় না — দরকার হলে অ্যাডমিনকে চ্যাটে জানান।');
-        } elseif ((int)$this->db->scalar("SELECT COUNT(*) FROM `Courses` WHERE `TeacherId` = :t AND `AppStatus` IN ('Pending', 'FeeSent')", ['t' => $me]) >= 3) {
+        } elseif ((int)$this->db->scalar("SELECT COUNT(*) FROM `Courses` WHERE `TeacherId` = :t AND `CreatorApp` = 0 AND `AppStatus` IN ('Pending', 'FeeSent')", ['t' => $me]) >= 3) {
             $this->fail('আপনার ৩টা আবেদন যাচাইয়ের অপেক্ষায় আছে — অ্যাডমিন দেখার পর নতুন আবেদন করুন।');
         }
         $clean = fn($k, $n) => mb_substr(trim(preg_replace('/[ \t]+/u', ' ', strip_tags((string)input_str($k, '')))), 0, $n);
@@ -377,6 +380,7 @@ class CourseController extends Controller
         $this->me(true);
         $c = $this->manageable((int)input_int('id', 0));
         if ($this->db->CountCourseEnrollments($c->Id) > 0) $this->fail('এই কোর্সে শিক্ষার্থী আছে — মোছা যাবে না। চাইলে Draft করে রাখুন।');
+        if ($c->CreatorApp && !$this->isCourseAdmin()) foreach ($this->db->GetLessons($c->Id) as $l) if ($l->LiveStartedAt) $this->fail('এই কোর্সে নেওয়া ক্লাসের রেকর্ডিং আছে — মোছা যাবে না।');
         if ($c->Thumbnail) delete_upload($c->Thumbnail);
         $this->db->DeleteCourse($c->Id);
         json_response(['success' => true, 'message' => 'কোর্স মুছে ফেলা হয়েছে।', 'redirect' => '/Course/Manage']);
@@ -429,9 +433,17 @@ class CourseController extends Controller
         return [$l, $this->manageable($l->CourseId)];
     }
 
-    public function DeleteLesson_POST(): void { [$l] = $this->myLesson(); $this->db->DeleteLesson($l->Id); json_response(['success' => true, 'message' => 'ক্লাস মুছে ফেলা হয়েছে।']); }
+    /** Creator এর নেওয়া লাইভ ক্লাস (রেকর্ডিং অ্যাডমিন প্যানেলে যায়) — অ্যাডমিন ছাড়া কেউ মুছতে পারে না */
+    private function removableLesson(): Obj
+    {
+        [$l, $c] = $this->myLesson();
+        if ($c->CreatorApp && $l->LiveStartedAt && !$this->isCourseAdmin()) $this->fail('এই ক্লাসটা নেওয়া হয়ে গেছে, এর রেকর্ডিং আছে — মোছা যাবে না।');
+        return $l;
+    }
+
+    public function DeleteLesson_POST(): void { $l = $this->removableLesson(); $this->db->DeleteLesson($l->Id); json_response(['success' => true, 'message' => 'ক্লাস মুছে ফেলা হয়েছে।']); }
     public function MoveLesson_POST(): void { [$l, $c] = $this->myLesson(); $this->db->MoveLesson($c->Id, $l->Id, (int)input_int('dir', 1)); json_response(['success' => true]); }
-    public function Rerecord_POST(): void { [$l] = $this->myLesson(); $this->db->ResetLessonRecording($l->Id); json_response(['success' => true, 'message' => 'আগের রেকর্ডিং বাদ — এখন আবার "রেকর্ড করুন" চাপুন।']); }
+    public function Rerecord_POST(): void { $l = $this->removableLesson(); $this->db->ResetLessonRecording($l->Id); json_response(['success' => true, 'message' => 'আগের রেকর্ডিং বাদ — এখন আবার "রেকর্ড করুন" চাপুন।']); }
 
     /** POST /Course/SaveTask (courseId, id, lessonId, kind, title, instructions, dueAt, maxMarks, passPercent, questions JSON) */
     public function SaveTask_POST(): void
@@ -483,7 +495,7 @@ class CourseController extends Controller
     public function Students(): void
     {
         $this->me();
-        $c = $this->manageable((int)input_int('id', 0), false);
+        $c = $this->manageable((int)input_int('id', 0), false, true);
         $this->view(null, $c, ['Students' => $this->db->GetCourseStudents($c->Id), 'Subs' => $this->db->GetCourseSubmissions($c->Id), 'Tasks' => $this->db->GetTasks($c->Id)]);
     }
 
@@ -493,7 +505,7 @@ class CourseController extends Controller
         $this->me(true);
         $s = $this->db->one('SELECT s.*, t.`Title` AS TaskTitle, t.`MaxMarks` FROM `CourseSubmissions` s JOIN `CourseTasks` t ON t.`Id` = s.`TaskId` WHERE s.`Id` = :i', ['i' => (int)input_int('id', 0)]);
         if (!$s) $this->fail('জমাটি পাওয়া যায়নি।');
-        $c = $this->manageable((int)$s->CourseId);
+        $c = $this->manageable((int)$s->CourseId, true, true);
         $mk = trim((string)input_str('marks', ''));
         if ($mk !== '' && (!preg_match('/^\d{1,4}$/', $mk) || (int)$mk > (int)$s->MaxMarks)) $this->fail('নম্বর ০ থেকে ' . (int)$s->MaxMarks . ' এর মধ্যে দিন।');
         $fb = mb_substr(trim(strip_tags((string)input_str('feedback', ''))), 0, 500);
@@ -505,7 +517,7 @@ class CourseController extends Controller
     /** GET /Course/Earnings — কোর্স বিক্রির হিসাব (টিচারের ভাগ, পেয়েছে, বাকি) */
     public function Earnings(): void
     {
-        $me = $this->requireCreator();
+        $me = $this->requireCreator(true);
         $this->view(null, $this->db->GetTeacherCourseEarnings($me), ['Pct' => course_admin_pct()]);
     }
 }
