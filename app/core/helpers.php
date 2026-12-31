@@ -2718,6 +2718,7 @@ function device_lock_applies(?string $role): bool
 
 // লাইভ ক্লাস (BigBlueButton) — আলাদা ফাইলে
 require_once __DIR__ . '/bbb.php';
+require_once __DIR__ . '/reels.php';
 require_once __DIR__ . '/telegram.php';
 require_once __DIR__ . '/payment_auto.php';
 require_once __DIR__ . '/chat_guard.php';

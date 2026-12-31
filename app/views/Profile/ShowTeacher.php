@@ -369,6 +369,7 @@ $expLabel = $Model->ExpYears !== null ? $Model->ExpYears . '+' : '—';
                 <?php if ($isOwner && current_role() !== 'Admin') partial('Referral/_ProfileCard', ['where' => 'mobile']); ?>
                 <!-- ======================= OVERVIEW / DASHBOARD ======================= -->
                 <section class="pf-sec <?= $tab === 'overview' ? 'active' : '' ?>" id="sec-overview">
+                    <?php if ($isOwner) partial('Creator/_ReelBox', ['uid' => (int)$u->Id]); /* Content Creator হলে রিল আপলোড */ ?>
                     <?php if ($isOwner && $Model->ProfileViews) partial('Profile/_ViewsCard', ['pv' => $Model->ProfileViews]); ?>
                     <div class="pf-stats">
                         <?php if ($isOwner): ?>

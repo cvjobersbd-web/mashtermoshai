@@ -79,6 +79,11 @@ trait EduFeedData
             $m = json_decode((string)($r->Media ?? ''), true);
             $r->Images = is_array($m['images'] ?? null) ? array_values(array_filter($m['images'], 'is_string')) : [];
             $r->Video = is_string($m['video'] ?? null) ? $m['video'] : '';
+            // Content Creator এর রিল (app/core/reels.php)
+            $r->Reel = is_string($m['reel'] ?? null) && reel_id_ok($m['reel']) ? $m['reel'] : '';
+            $r->Poster = $r->Reel !== '' && !empty($m['reelP']) ? reel_media_url($r->Reel, 'jpg') : '';
+            $r->ReelTall = (int)($m['reelH'] ?? 0) > (int)($m['reelW'] ?? 0);
+            if ($r->Reel !== '') $r->Video = reel_media_url($r->Reel);
             $r->YouTube = is_string($m['youtube'] ?? null) ? $m['youtube'] : '';
             $r->Facebook = is_string($m['facebook'] ?? null) && str_starts_with($m['facebook'], 'https://') ? $m['facebook'] : '';
             $r->Content = (string)($r->Content ?? '');
@@ -101,6 +106,23 @@ trait EduFeedData
             'u' => $userId, 'c' => $content !== '' ? $content : null, 's' => $subject !== '' ? $subject : null,
             'm' => $media ? json_encode($media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null, 'st' => $status, 't' => $now, 'a' => $status === 'Approved' ? $now : null,
         ]);
+    }
+
+    /** আজ কয়টা রিল দিয়েছে (Reject হওয়াগুলোও) */
+    public function ReelsToday(int $userId): int
+    {
+        $this->EnsureEduFeedTables();
+        return (int)$this->scalar("SELECT COUNT(*) FROM `EduPosts` WHERE `UserId` = :u AND `CreatedAt` >= :f AND `Media` LIKE '%\"reel\":%'", ['u' => $userId, 'f' => date('Y-m-d 00:00:00')]);
+    }
+
+    /** আজ রিল দিয়েছে কি না, আর শেষ ৭ দিনের কয়দিন দিয়েছে (Reject হওয়া বাদে) @return array{today:bool,days:int} */
+    public function ReelStats(int $userId): array
+    {
+        $this->EnsureEduFeedTables();
+        $days = [];
+        foreach ($this->all("SELECT `CreatedAt` FROM `EduPosts` WHERE `UserId` = :u AND `Status` <> 'Rejected' AND `CreatedAt` >= :f AND `Media` LIKE '%\"reel\":%'",
+            ['u' => $userId, 'f' => date('Y-m-d 00:00:00', strtotime('-6 days'))]) as $r) $days[substr((string)$r->CreatedAt, 0, 10)] = true;
+        return ['today' => isset($days[date('Y-m-d')]), 'days' => count($days)];
     }
 
     public function GetEduPost(int $id, ?int $viewer = null): ?Obj

@@ -55,6 +55,7 @@
     /* ভিডিও */
     .ef-video { background: #000; }
     .ef-video video { width: 100%; max-height: 560px; display: block; background: #000; }
+    .ef-video.reel video { max-height: 640px; aspect-ratio: 9 / 16; width: auto; max-width: 100%; margin: 0 auto; }
     .ef-yt { position: relative; aspect-ratio: 16 / 9; background: #000; }
     .ef-yt button { position: absolute; inset: 0; border: none; padding: 0; cursor: pointer; background: #000 center / cover no-repeat; width: 100%; }
     .ef-yt button::after { content: '\f04b'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);

@@ -56,6 +56,8 @@ $long = mb_strlen($p->Content) > 420 || substr_count($p->Content, "\n") > 6;
                 <button type="button" data-ef="img" data-i="<?= $i ?>" aria-label="ছবি <?= $i + 1 ?> বড় করে দেখুন"><img src="<?= e($src) ?>" alt="<?= e(($p->Subject !== '' ? $p->Subject . ' — ' : '') . $p->AuthorName) ?>" loading="lazy" /><?php if ($i === 3 && $n > 4): ?><span class="plus">+<?= $n - 4 ?></span><?php endif; ?></button>
             <?php endforeach; ?>
         </div>
+    <?php elseif ($p->Reel !== ''): ?>
+        <div class="ef-video<?= $p->ReelTall ? ' reel' : '' ?>"><video src="<?= e($p->Video) ?>"<?= $p->Poster !== '' ? ' poster="' . e($p->Poster) . '" preload="none"' : ' preload="metadata"' ?> controls playsinline></video></div>
     <?php elseif ($p->Video !== ''): ?>
         <div class="ef-video"><video src="<?= e($p->Video) ?>" controls preload="metadata" playsinline></video></div>
     <?php elseif ($p->YouTube !== ''): ?>

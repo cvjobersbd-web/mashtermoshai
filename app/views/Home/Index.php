@@ -554,7 +554,7 @@ $hcNum = fn(int $n) => t(bn_num(number_format($n)), number_format($n));
                         <?php elseif (($fp->Facebook ?? '') !== ''): ?>
                             <div class="hf-media" style="background:linear-gradient(135deg,#1877F2,#0B4FB3);display:flex;align-items:center;justify-content:center;"><i class="fab fa-facebook" style="font-size:54px;color:rgba(255,255,255,.9);"></i><span class="play"><i class="fas fa-play"></i></span></div>
                         <?php elseif ($fp->Video !== ''): ?>
-                            <div class="hf-media"><video src="<?= e($fp->Video) ?>#t=0.5" preload="metadata" muted playsinline></video><span class="play"><i class="fas fa-play"></i></span></div>
+                            <div class="hf-media"><video src="<?= e($fp->Video) ?>#t=0.5"<?= $fp->Poster !== '' ? ' poster="' . e($fp->Poster) . '" preload="none"' : ' preload="metadata"' ?> muted playsinline></video><span class="play"><i class="fas fa-play"></i></span></div>
                         <?php else: ?>
                             <div class="hf-media txt"><i class="fas fa-quote-right q"></i><p><?= e(mb_substr($txt, 0, 180)) ?></p></div>
                         <?php endif; ?>

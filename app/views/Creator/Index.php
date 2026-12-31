@@ -89,7 +89,7 @@ $canApply = $logged && (!$app || $app->Status === 'Rejected');
         <?php elseif ($app && $app->Status === 'Approved'): ?>
             <div class="cr-state"><i class="ic fas fa-circle-check" style="background:#16A34A"></i><div>
                 <h3>অভিনন্দন! আপনি এখন Content Creator</h3><p>নিয়মিত মানসম্মত কনটেন্ট বানাতে থাকুন। <?= $app->AdminNote ? e($app->AdminNote) : '' ?></p>
-                <a class="cr-btn blue" href="/Feed"><i class="fas fa-plus"></i> Edu Feed এ পোস্ট করুন</a></div></div>
+                <a class="cr-btn blue" href="/Profile/Show#reel"><i class="fas fa-cloud-arrow-up"></i> আজকের রিল আপলোড করুন</a></div></div>
         <?php endif; ?>
 
         <?php if ($canApply): ?>

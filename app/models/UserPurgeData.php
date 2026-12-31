@@ -94,6 +94,9 @@ trait UserPurgeData
                   'SELECT `ImageUrl` FROM `EduPosts` WHERE `UserId` = :u', 'SELECT `CoverImageUrl` FROM `UserProfileExtras` WHERE `UserId` = :u'] as $q)
             foreach ($this->purgeCol($q, $p) as $f) if (is_string($f)) $files[] = $f;
 
+        // ---- রিলের ভিডিও ----
+        foreach ($this->purgeCol("SELECT `Media` FROM `EduPosts` WHERE `UserId` = :u AND `Media` LIKE '%\"reel\":%'", $p) as $f) { $m = json_decode((string)$f, true); if (is_string($m['reel'] ?? null)) reel_delete($m['reel']); }
+
         // ---- KYC এর ব্যক্তিগত ছবি (NID / ID কার্ড) ----
         foreach ($this->purgeCol('SELECT `FileFront` FROM `KycRequests` WHERE `UserId` = :u', $p) as $f) kyc_delete_file(is_string($f) ? $f : null);
         foreach ($this->purgeCol('SELECT `FileBack` FROM `KycRequests` WHERE `UserId` = :u', $p) as $f) kyc_delete_file(is_string($f) ? $f : null);

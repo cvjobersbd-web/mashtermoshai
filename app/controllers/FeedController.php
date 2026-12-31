@@ -1,13 +1,14 @@
 <?php
 /**
  * Educational Feed — ইউজার/টিচার শিক্ষামূলক পোস্ট দেয় (লেখা আর ছবি); ভিডিও / YouTube শুধু অ্যাডমিন।
+ * Approved Content Creator রা প্রোফাইল থেকে রিল (১০ মিনিট পর্যন্ত ভিডিও) দিতে পারে — Creator/_ReelBox, app/core/reels.php
  * নতুন পোস্ট প্রথমে Pending থাকে → Admin → Educational Feed থেকে Approve করলে ফিডে দেখায়।
  *
  *  GET  /Feed                    ফিড (?tab=mine, ?subject=, ?q=)
  *  GET  /Feed/More?before=       "আরো পোস্ট" (HTML, হেডারে X-Has-More)
  *  GET  /Feed/Post/{id}          একটা পোস্ট + কমেন্ট
  *  GET  /Feed/Comments/{id}      কমেন্টের তালিকা (HTML)
- *  POST /Feed/Create | Delete | Like | Comment | DeleteComment | View (ভিউ গোনা; সংখ্যা শুধু Super Admin দেখেন)
+ *  POST /Feed/ReelStart | ReelChunk | Create | Delete | Like | Comment | DeleteComment | View (ভিউ গোনা; সংখ্যা শুধু Super Admin দেখেন)
  */
 class FeedController extends Controller
 {
@@ -114,6 +115,33 @@ class FeedController extends Controller
     // ACTIONS
     // ============================================================
 
+    /** POST /Feed/ReelStart — size: Content Creator এর রিল আপলোড শুরু (app/core/reels.php) */
+    public function ReelStart_POST(): void
+    {
+        $me = $this->me();
+        if (!can_post_reel($me)) $this->fail('রিল আপলোড করতে পারেন শুধু Approved Content Creator রা।');
+        $size = (int)input_str('size', '0');
+        if ($size <= 0 || $size > REEL_MAX_SIZE) $this->fail('ভিডিও সর্বোচ্চ ১ GB হতে পারে।');
+        if (!is_admin() && $this->db->ReelsToday($me) >= REEL_PER_DAY) $this->fail('একদিনে সর্বোচ্চ ' . bn_num(REEL_PER_DAY) . 'টা রিল দেওয়া যায় — কাল আবার দিন।');
+        $id = reel_start($me, $size);
+        if ($id === null) $this->fail('সার্ভারে রিল রাখার জায়গা শেষ — অ্যাডমিনকে জানান।');
+        json_response(['success' => true, 'id' => $id]);
+    }
+
+    /** POST /Feed/ReelChunk — id, off, chunk (ফাইল): একটা টুকরা। chunk ছাড়া পাঠালে শুধু জানায় কত বাইট এসেছে */
+    public function ReelChunk_POST(): void
+    {
+        $me = $this->me();
+        $id = (string)input_str('id', '');
+        $part = reel_id_ok($id, $me) ? reel_part($id) : null;
+        if ($part === null) json_response(['success' => false, 'message' => 'আপলোডটি আর নেই — ভিডিওটা আবার বেছে নিন।', 'gone' => true]);
+        $c = upload_file('chunk');
+        clearstatcache(true, $part);
+        $have = $c && $c['size'] <= REEL_CHUNK ? reel_append($part, (int)input_str('off', '-1'), $c['tmp_name']) : (int)filesize($part);
+        if ($have === null) { http_response_code(500); json_response(['success' => false, 'message' => 'সার্ভারে সেভ করা যায়নি।'], 500); }
+        json_response(['success' => true, 'have' => $have]);
+    }
+
     /** POST /Feed/Create — content, subject, images[] / video / youtube */
     public function Create_POST(): void
     {
@@ -142,6 +170,13 @@ class FeedController extends Controller
             if ($fb === '') $this->fail('Facebook ভিডিওর লিংকটি সঠিক নয় (যেমন: https://www.facebook.com/.../videos/... বা https://fb.watch/...)।');
         }
 
+        // ----- Content Creator এর রিল (ভিডিও আগেই টুকরায় চলে এসেছে) -----
+        $reel = trim((string)input_str('reel', ''));
+        if ($reel !== '') {
+            if (!can_post_reel($me)) $this->fail('রিল আপলোড করতে পারেন শুধু Approved Content Creator রা।');
+            if (!reel_id_ok($reel, $me)) $this->fail('রিলটি পাওয়া যায়নি — আবার আপলোড করুন।');
+        }
+
         // ----- ফাইলগুলো আগে যাচাই, তারপর সেভ -----
         $imgs = $this->collectFiles('images');
         $video = upload_file('video');
@@ -151,7 +186,7 @@ class FeedController extends Controller
         $sent = (int)($_POST['imgCount'] ?? 0);
         if ($sent > count($imgs)) $this->fail('সার্ভার একসাথে ' . count($imgs) . 'টার বেশি ছবি নিচ্ছে না — ' . $sent . 'টা পাঠানো হয়েছিল। কম ছবি দিয়ে আবার চেষ্টা করুন।');
         if (count($imgs) > self::MAX_IMAGES) $this->fail('সর্বোচ্চ ' . self::MAX_IMAGES . 'টা ছবি দেওয়া যাবে।');
-        if (($imgs ? 1 : 0) + ($video ? 1 : 0) + ($yt !== '' ? 1 : 0) + ($fb !== '' ? 1 : 0) > 1) $this->fail('একটা পোস্টে ছবি, ভিডিও, YouTube অথবা Facebook লিংক — যেকোনো একটা দিন।');
+        if (($imgs ? 1 : 0) + ($video ? 1 : 0) + ($yt !== '' ? 1 : 0) + ($fb !== '' ? 1 : 0) + ($reel !== '' ? 1 : 0) > 1) $this->fail('একটা পোস্টে ছবি, ভিডিও, YouTube অথবা Facebook লিংক — যেকোনো একটা দিন।');
         foreach ($imgs as $f) {
             $ext = strtolower('.' . pathinfo((string)$f['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, self::IMAGE_EXTS, true)) $this->fail('শুধু JPG, PNG, GIF বা WEBP ছবি দেওয়া যাবে।');
@@ -170,10 +205,21 @@ class FeedController extends Controller
             if ($vExt === '.m4v' || $vExt === '.mov') $vExt = $isWebm ? '.webm' : '.mp4';
             if ($isWebm) $vExt = '.webm';
         }
-        if ($content === '' && !$imgs && !$video && $yt === '' && $fb === '') $this->fail('কিছু লিখুন অথবা ছবি/ভিডিও দিন।');
+        if ($content === '' && !$imgs && !$video && $yt === '' && $fb === '' && $reel === '') $this->fail('কিছু লিখুন অথবা ছবি/ভিডিও দিন।');
 
         $media = [];
         $saved = [];
+        if ($reel !== '') {
+            $c = reel_publish($reel);
+            if (is_string($c)) $this->fail($c);
+            $media['reel'] = $reel;
+            // কভার ছবি (ব্রাউজার ভিডিও থেকে বানিয়ে পাঠায়)
+            $pf = upload_file('poster');
+            if ($pf && $pf['size'] <= 1048576 && (@getimagesize($pf['tmp_name'])[2] ?? 0) === IMAGETYPE_JPEG) {
+                try { save_upload($pf, 'reels', $reel, '.jpg'); $media['reelP'] = 1; } catch (Throwable $e) { }
+            }
+            $media['reelW'] = $c['w']; $media['reelH'] = $c['h'];
+        }
         try {
             foreach ($imgs as $f) {
                 $ext = strtolower('.' . pathinfo((string)$f['name'], PATHINFO_EXTENSION));
@@ -257,7 +303,8 @@ class FeedController extends Controller
         if ($p->UserId !== $me && !is_admin()) $this->fail('এই পোস্ট মোছার অনুমতি নেই।');
         $this->db->DeleteEduPost($p->Id);
         foreach ($p->Images as $u) delete_upload($u);
-        if ($p->Video !== '') delete_upload($p->Video);
+        if ($p->Reel !== '') reel_delete($p->Reel);
+        elseif ($p->Video !== '') delete_upload($p->Video);
         if ($p->UserId !== $me) {
             $this->db->CreateNotification($p->UserId, 'Educational Feed', 'আপনার একটি Educational Feed পোস্ট অ্যাডমিন সরিয়ে দিয়েছেন।', 'warning', '/Feed?tab=mine', 'fa-trash');
         }

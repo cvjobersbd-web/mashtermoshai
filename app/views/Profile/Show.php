@@ -164,6 +164,7 @@ $fmtMin = function (int $m): string { $h = intdiv($m, 60); $r = $m % 60; return 
                 <?php if ($isOwner && current_role() !== 'Admin') partial('Referral/_ProfileCard', ['where' => 'mobile']); ?>
                 <!-- ======================= OVERVIEW ======================= -->
                 <section class="pf-sec <?= $tab === 'overview' ? 'active' : '' ?>" id="sec-overview">
+                    <?php if ($isOwner) partial('Creator/_ReelBox', ['uid' => (int)$u->Id]); /* Content Creator হলে রিল আপলোড */ ?>
                     <?php if ($isOwner && $Model->ProfileViews) partial('Profile/_ViewsCard', ['pv' => $Model->ProfileViews]); ?>
                     <div class="pf-stats">
                         <!-- Learning streak -->
