@@ -10,6 +10,7 @@ $methods = $ViewBag->Methods ?? [];
 $block = $ViewBag->BlockReason;
 $pending = (int)($ViewBag->PendingCount ?? 0);
 $today = date('Y-m-d');
+$promoFree = !empty($pkg->PromoFree);   // অফারে ফ্রি — শুধু একটা বাটন, পেমেন্টের ধাপ নেই
 // EPS অনলাইন পেমেন্ট — config এ চালু থাকলেই দেখায়
 $epsOn = (function () { try { require_once APP_ROOT . '/app/core/Eps.php'; return Eps::availableFor(current_user_id() === null ? null : (int)current_user_id()); } catch (Throwable $e) { return false; } })();
 // EPS চালু থাকলে শুধু EPS — নিজে টাকা পাঠিয়ে রিসিট জমা দেওয়ার মেথড (bKash / Nagad / Rocket / Upay এজেন্ট, Bank Transfer) দেখায় না।
@@ -187,8 +188,13 @@ $jsMethods = array_map(function ($m) {
     <?php elseif ($pkg->Audience === 'LiveAccess'): ?><a class="co-back" href="/Chat"><i class="fas fa-arrow-left"></i> চ্যাটে ফিরে যান</a>
     <?php elseif ($pkg->Audience === 'Course'): ?><a class="co-back" href="/Course/Details/<?= (int)$pkg->CourseId ?>"><i class="fas fa-arrow-left"></i> কোর্সে ফিরে যান</a>
     <?php else: ?><a class="co-back" href="/Package?for=<?= in_array($pkg->Audience, ['Student', 'SApply'], true) ? 'student' : 'teacher' ?>"><i class="fas fa-arrow-left"></i> সব প্যাকেজ</a><?php endif; ?>
+    <?php if ($promoFree): ?>
+    <h1 class="co-h1">ফ্রি প্যাকেজ নিন</h1>
+    <p class="co-lead">New Year Offer এ এই প্যাকেজ সম্পূর্ণ ফ্রি। কোনো টাকা বা রিসিট লাগবে না।</p>
+    <?php else: ?>
     <h1 class="co-h1">পেমেন্ট করুন</h1>
     <p class="co-lead">bKash, Nagad, Rocket বা Upay এর এজেন্ট নম্বরে Cash Out করুন অথবা Bank Transfer এর QR স্ক্যান করুন — তারপর রসিদ জমা দিন। অ্যাডমিন যাচাই করে Accept করলেই প্যাকেজ চালু হবে।</p>
+    <?php endif; ?>
 
     <?php if ($block): ?>
         <div class="co-alert warn"><i class="fas fa-exclamation-triangle" style="margin-top:3px;"></i><span><?= e($block) ?>
@@ -200,7 +206,16 @@ $jsMethods = array_map(function ($m) {
 
     <div class="co-grid">
         <div>
-            <?php if (!$methods && !$epsOn): ?>
+            <?php if ($promoFree): ?>
+                <form id="coFree" class="co-card">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="packageId" value="<?= (int)$pkg->Id ?>" />
+                    <h2 class="co-step"><?php partial('Package/_OfferIcon', ['size' => 24]); ?> New Year Offer</h2>
+                    <p style="margin:0 0 14px;color:#475569;line-height:1.7;">নিচের বাটনে চাপলেই আপনার <?= e($pkg->Name) ?> এর প্যাকেজ সাথে সাথে চালু হয়ে যাবে। আগের প্যাকেজ চালু থাকলে তার মেয়াদের সাথে যোগ হবে। একজন একবারই নিতে পারবেন।</p>
+                    <div class="co-err" id="coFreeErr" role="alert"></div>
+                    <button type="submit" class="co-submit"<?= $block ? ' disabled' : '' ?>><i class="fas fa-circle-check"></i> ফ্রিতে চালু করুন</button>
+                </form>
+            <?php elseif (!$methods && !$epsOn): ?>
                 <div class="co-card" style="text-align:center;color:#64748B;"><i class="fas fa-wallet fa-2x"></i><p style="margin:10px 0 0;">এখনো কোনো পেমেন্ট মেথড যোগ করা হয়নি। Helpdesk-এ যোগাযোগ করুন।</p></div>
             <?php else: ?>
             <form id="coForm" novalidate>
@@ -344,7 +359,7 @@ $jsMethods = array_map(function ($m) {
             <?php endif; ?>
             <div class="co-line" id="coSumCp" hidden><span><i class="fas fa-ticket" style="color:#7C3AED;"></i> কুপন <b id="coSumCpC"></b></span><span style="color:#157347;" id="coSumCpV"></span></div>
             <div class="co-line" id="coSumDisc" hidden><span><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল ব্যালেন্স থেকে ছাড়</span><span style="color:#157347;" id="coSumDiscV"></span></div>
-            <div class="co-line tot"><span id="coSumTotL">মোট</span><span id="coSumTot"><?= e(taka($pkg->Price)) ?></span></div>
+            <div class="co-line tot"><span id="coSumTotL">মোট</span><span id="coSumTot"><?= $promoFree ? 'ফ্রি' : e(taka($pkg->Price)) ?></span></div>
             <?php if ($epsOn): ?>
             <ul class="co-how" id="coHowEps" hidden>
                 <li><i class="fas fa-lock"></i><span>“Pay with EPS” চাপলে EPS এর নিরাপদ পেমেন্ট পেজ খুলবে</span></li>
@@ -352,7 +367,7 @@ $jsMethods = array_map(function ($m) {
                 <li><i class="fas fa-circle-check"></i><span>পেমেন্ট সাথে সাথে যাচাই হয় — অ্যাডমিন Accept করলেই চালু, নোটিফিকেশন পাবেন</span></li>
             </ul>
             <?php endif; ?>
-            <ul class="co-how" id="coHowManual">
+            <ul class="co-how" id="coHowManual"<?= $promoFree ? ' hidden' : '' ?>>
                 <li><i class="fas fa-mobile-screen-button"></i><span>এজেন্ট নম্বরে Cash Out করে (বা Bank QR স্ক্যান করে) ঠিক <span id="coHowAmt"><?= e(taka($pkg->Price)) ?></span> পাঠান</span></li>
                 <li><i class="fas fa-camera"></i><span>পেমেন্ট সফল হওয়ার স্ক্রিনশট নিন</span></li>
                 <li><i class="fas fa-file-arrow-up"></i><span>যে নম্বর থেকে পাঠিয়েছেন আর স্ক্রিনশট জমা দিন</span></li>
@@ -366,6 +381,19 @@ $jsMethods = array_map(function ($m) {
 
 <?php section_start('Scripts'); ?>
 <script>
+(function () {
+    // New Year Offer — ফ্রি প্যাকেজ
+    var ff = document.getElementById('coFree'); if (!ff) return;
+    ff.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var b = ff.querySelector('.co-submit'), er = document.getElementById('coFreeErr'), h = b.innerHTML, bad = function (m) { er.textContent = m; er.classList.add('show'); b.disabled = false; b.innerHTML = h; };
+        er.classList.remove('show'); b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> চালু হচ্ছে...';
+        try {
+            var d = await (await fetch('/Payment/ClaimFree', { method: 'POST', body: new FormData(ff), headers: { 'X-Requested-With': 'XMLHttpRequest' } })).json();
+            if (d.success) location.href = d.redirect; else bad(d.message || 'প্যাকেজ চালু করা যায়নি।');
+        } catch (x) { bad('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন।'); }
+    });
+})();
 (function () {
     var form = document.getElementById('coForm'); if (!form) return;
     var METHODS = <?= js($jsMethods) ?>;

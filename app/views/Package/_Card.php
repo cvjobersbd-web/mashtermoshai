@@ -13,7 +13,7 @@ $free = !empty($studentFree) && $p->Audience === 'Student';
         <?php if (trim($p->Name) !== $p->DurationLabel): ?><div class="pk-dur"><?= e($p->DurationLabel) ?></div><?php endif; ?>
         <div class="pk-price">
             <?php if ($free): ?><b style="color:#15803D;"><?= t('ফ্রি', 'Free') ?></b><s><?= e(taka($p->Price)) ?></s>
-            <?php else: ?><b><?= e(taka($p->Price)) ?></b>
+            <?php else: ?><?php if ($p->PromoFree): ?><b style="color:#15803D;"><?= t('ফ্রি', 'Free') ?></b><?php else: ?><b><?= e(taka($p->Price)) ?></b><?php endif; ?>
             <?php if ($p->RegularPrice): ?><s><?= e(taka($p->RegularPrice)) ?></s><?php endif; ?><?php endif; ?>
         </div>
         <?php if ($free): ?><span class="pk-pill green"><i class="fas fa-gift" style="margin-right:6px;"></i> <?= t('এখন সম্পূর্ণ ফ্রি', 'Completely free now') ?></span>
@@ -27,5 +27,5 @@ $free = !empty($studentFree) && $p->Audience === 'Student';
             </ul>
         <?php endif; ?>
         <?php if ($free): ?><a class="pk-btn" href="/Tuition/Circular"><?= t('ফ্রিতে পোস্ট করুন', 'Post for free') ?> <i class="fas fa-arrow-right"></i></a>
-        <?php else: ?><a class="pk-btn" href="/Payment/Checkout/<?= (int)$p->Id ?>"><?= e($cta) ?> <i class="fas fa-arrow-right"></i></a><?php endif; ?>
+        <?php else: ?><a class="pk-btn" href="/Payment/Checkout/<?= (int)$p->Id ?>"><?= e($p->PromoFree ? t('ফ্রিতে নিন', 'Get it free') : $cta) ?> <i class="fas fa-arrow-right"></i></a><?php endif; ?>
     </div>

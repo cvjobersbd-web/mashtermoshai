@@ -14,7 +14,7 @@ trait PackageData
 
     public const PACKAGE_AUDIENCES = ['Teacher', 'Student'];
     /** সীমিত সময়ের অফার — এই তারিখের মধ্যে টিচার ও শিক্ষার্থীর এই মেয়াদের প্যাকেজের দাম; সময় শেষে নিজে থেকেই আগের দাম */
-    public const PACKAGE_PROMO = ['from' => '2027-01-01 00:00:00', 'to' => '2027-01-15 23:59:59', 'months' => 6, 'price' => 300, 'bn' => 'New Year Offer', 'en' => 'New Year Offer'];
+    public const PACKAGE_PROMO = ['from' => '2027-01-01 00:00:00', 'to' => '2027-01-15 23:59:59', 'months' => 6, 'price' => ['Teacher' => 300, 'Student' => 0], 'bn' => 'New Year Offer', 'en' => 'New Year Offer'];
     /** ৳২০ এর "১টা Apply" — প্যাকেজ ছাড়া একবার Apply (SApply = শিক্ষার্থী → টিচারের "পড়াতে চাই" পোস্টে, TApply = টিচার → Tuition Circular পোস্টে) */
     public const APPLY_AUDIENCES = ['SApply' => 'Student', 'TApply' => 'Teacher'];
     private const TEACHER_FEATURES_V1 = "প্রোফাইল সক্রিয় থাকবে — Find Tutor এ দেখাবে\nশিক্ষার্থীদের Tuition পোস্ট দেখতে ও যোগাযোগ করতে পারবেন\nTeacher Wanted পোস্ট করতে পারবেন\nনিজের স্টুডেন্ট, ক্লাস ও পেমেন্ট ম্যানেজ করতে পারবেন";
@@ -374,15 +374,24 @@ trait PackageData
     {
         $o = self::PACKAGE_PROMO;
         return $ts >= strtotime($o['from']) && $ts <= strtotime($o['to']) && in_array($p->Audience, self::PACKAGE_AUDIENCES, true)
-            && (int)$p->DurationMonths === $o['months'] && !(int)($p->IsLive ?? 0) && (int)$p->Price > $o['price'];
+            && (int)$p->DurationMonths === $o['months'] && !(int)($p->IsLive ?? 0) && (int)$p->Price > $o['price'][$p->Audience];
+    }
+
+    /** ফ্রি অফার এই ইউজার আগে নিয়েছে কিনা — একজন একবারই পায় ($exceptId বাদে আগের কোনোটা) */
+    public function PromoClaimed(int $userId, ?int $exceptId = null): bool
+    {
+        $this->EnsurePaymentTables();
+        return (int)$this->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `UserId` = :u AND `MethodName` = :m AND `Amount` = 0 AND `CreatedAt` >= :f AND `Status` <> 'Rejected'" . ($exceptId ? ' AND `Id` < :x' : ''),
+            ['u' => $userId, 'm' => self::PACKAGE_PROMO['en'], 'f' => self::PACKAGE_PROMO['from']] + ($exceptId ? ['x' => $exceptId] : [])) > 0;
     }
 
     /** প্যাকেজের দেখানোর তথ্য যোগ করে (মেয়াদ লেখা, ছাড় %, ফিচার লিস্ট) */
     private function decoratePackage(Obj $p): Obj
     {
-        $p->PromoEnds = null;
+        $p->PromoEnds = null; $p->PromoFree = false;
         if (!$this->rawPackagePrice && self::PackagePromoOn($p, time())) {
-            $p->RegularPrice = (int)$p->Price; $p->Price = self::PACKAGE_PROMO['price'];   // আগের দাম কাটা দেখাবে
+            $p->RegularPrice = (int)$p->Price; $p->Price = self::PACKAGE_PROMO['price'][$p->Audience];   // আগের দাম কাটা দেখাবে
+            $p->PromoFree = $p->Price === 0;   // টাকা / রিসিট ছাড়া সাথে সাথে চালু (Payment/ClaimFree)
             $p->Badge = t(self::PACKAGE_PROMO['bn'], self::PACKAGE_PROMO['en']);
             $p->PromoEnds = strtotime(self::PACKAGE_PROMO['to']);
         }

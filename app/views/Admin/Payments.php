@@ -152,6 +152,8 @@ $fmt = fn($d) => $d ? date('d M Y, h:i A', strtotime((string)$d)) : '';
             <label class="ap-ck" title="ডিলিট করতে বাছাই করুন"><input type="checkbox" class="ap-pick" value="<?= (int)$p->Id ?>" /></label>
             <?php if ((string)$p->ReceiptUrl === '' && (string)$p->MethodName === 'EPS'): ?>
                 <span class="ap-rc" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#F0FDF4;color:#166534;font-weight:700;font-size:12.5px;text-align:center;padding:8px;"><i class="fas fa-shield-halved" style="font-size:26px;color:#15803D;"></i>EPS-এ পরিশোধিত ও যাচাই করা — রিসিট লাগেনি<?php if (str_contains((string)$p->Note, 'SANDBOX')): ?><b style="color:#B45309;">SANDBOX টেস্ট</b><?php endif; ?></span>
+            <?php elseif ((string)$p->ReceiptUrl === '' && (int)$p->Amount === 0 && (string)$p->MethodName === Db::PACKAGE_PROMO['en']): ?>
+                <span class="ap-rc" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#F5F3FF;color:#5B21B6;font-weight:700;font-size:12.5px;text-align:center;padding:8px;"><?php partial('Package/_OfferIcon', ['size' => 28]); ?>New Year Offer — ফ্রি প্যাকেজ, টাকা লাগেনি</span>
             <?php elseif ((string)$p->ReceiptUrl === ''): ?>
                 <span class="ap-rc" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FFFBEB;color:#92400E;font-weight:700;font-size:12.5px;text-align:center;padding:8px;"><i class="fas fa-gift" style="font-size:26px;color:#F59E0B;"></i>রিসিট লাগেনি — পুরো দাম রেফারেল ব্যালেন্স থেকে</span>
             <?php elseif ($p->IsPdf): ?>

@@ -51,7 +51,10 @@ $fmtDate = fn($d) => $d ? date('d M Y', strtotime((string)$d)) : '';
         <a href="/Package"><i class="fas fa-tags"></i> প্যাকেজ দেখুন</a>
     </div>
 
-    <?php if ($newId): ?>
+    <?php $newFree = array_filter($list ?: [], fn($x) => $x->Id === $newId && $x->Status === 'Approved' && (int)$x->Amount === 0 && $x->MethodName === Db::PACKAGE_PROMO['en']); ?>
+    <?php if ($newFree): ?>
+        <div class="mp-ok"><i class="fas fa-circle-check"></i><div><b>New Year Offer এর ফ্রি প্যাকেজ চালু হয়ে গেছে!</b><br>কোনো টাকা লাগেনি, এখনই ব্যবহার করতে পারবেন।</div></div>
+    <?php elseif ($newId): ?>
         <div class="mp-ok"><i class="fas fa-circle-check"></i><div><b>পেমেন্টের তথ্য জমা হয়েছে!</b><br>অ্যাডমিন যাচাই করে Accept করলে আপনার প্যাকেজ চালু হবে এবং নোটিফিকেশন পাবেন।</div></div>
     <?php endif; ?>
 

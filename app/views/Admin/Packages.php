@@ -123,7 +123,7 @@ $pkb = package_banner();
     <div class="pa-head">
         <div>
             <h2><i class="fas fa-box-open me-2" style="color:#1A6FD8;"></i>Packages</h2>
-            <?php if (time() <= strtotime(Db::PACKAGE_PROMO['to'])): $pr = Db::PACKAGE_PROMO; ?><p style="background:#F5F3FF;color:#5B21B6;border-radius:10px;padding:8px 14px;font-size:14px;margin:8px 0;"><i class="fas fa-gift"></i> <b><?= e($pr['bn']) ?>:</b> টিচার ও শিক্ষার্থীর <?= e(bn_num($pr['months'])) ?> মাসের প্যাকেজ <?= e(taka($pr['price'])) ?> — <?= e(date('d M Y', strtotime($pr['from']))) ?> থেকে <?= e(date('d M Y', strtotime($pr['to']))) ?> পর্যন্ত। নিচে আসল দাম দেখানো হচ্ছে; অফার শেষে নিজে থেকেই এই দামে ফিরবে।</p><?php endif; ?>
+            <?php if (time() <= strtotime(Db::PACKAGE_PROMO['to'])): $pr = Db::PACKAGE_PROMO; ?><p style="background:#F5F3FF;color:#5B21B6;border-radius:10px;padding:8px 14px;font-size:14px;margin:8px 0;"><i class="fas fa-gift"></i> <b><?= e($pr['bn']) ?>:</b> <?= e(bn_num($pr['months'])) ?> মাসের প্যাকেজ টিচারের জন্য <?= e(taka($pr['price']['Teacher'])) ?>, শিক্ষার্থীর জন্য <?= $pr['price']['Student'] ? e(taka($pr['price']['Student'])) : 'ফ্রি' ?> — <?= e(date('d M Y', strtotime($pr['from']))) ?> থেকে <?= e(date('d M Y', strtotime($pr['to']))) ?> পর্যন্ত। নিচে আসল দাম দেখানো হচ্ছে; অফার শেষে নিজে থেকেই এই দামে ফিরবে।</p><?php endif; ?>
             <p>শিক্ষকের Subscription আর শিক্ষার্থীর Tuition Post প্যাকেজ — ইচ্ছামতো যোগ, এডিট, চালু/বন্ধ আর উপরে-নিচে সাজান। (পেমেন্ট সিস্টেম পরে যুক্ত হবে)</p>
         </div>
         <a class="pa-view" href="/Package" target="_blank"><i class="fas fa-external-link-alt"></i> প্যাকেজ পেজ দেখুন</a>

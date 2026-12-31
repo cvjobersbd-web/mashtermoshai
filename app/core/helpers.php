@@ -1432,7 +1432,7 @@ function package_price_hint(string $audience, bool $live = false, int $max = 4):
     try {
         foreach (db()->GetPackages($audience, true) as $p) {
             if ((bool)$p->IsLive !== $live) continue;
-            $parts[] = trim((string)$p->Name) . ' ৳' . (int)$p->Price;
+            $parts[] = trim((string)$p->Name) . (!empty($p->PromoFree) ? ' ফ্রি' : ' ৳' . (int)$p->Price);
             if (count($parts) >= $max) break;
         }
     } catch (Throwable $e) { }

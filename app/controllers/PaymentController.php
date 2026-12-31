@@ -34,6 +34,7 @@ class PaymentController extends Controller
         if ($pkg->Audience === 'Teacher' && $track === 'student') return ONE_ROLE_MSG_STUDENT;
         // শিক্ষার্থী প্যাকেজ — Student Verification ছাড়াও কেনা যায় (২৯ ডিসেম্বর ২০২৬ থেকে)
         if ($pkg->Audience === 'Student' && ($this->db->PaymentRules()['studentFree'] ?? false)) return 'এখন Tuition পোস্ট করা সম্পূর্ণ ফ্রি — কোনো প্যাকেজ বা পেমেন্ট লাগবে না। সরাসরি Tuition Circular-এ গিয়ে পোস্ট করুন।';
+        if (!empty($pkg->PromoFree) && $this->db->PromoClaimed((int)current_user_id())) return 'আপনি New Year Offer এর ফ্রি প্যাকেজ আগেই নিয়েছেন — একজন একবারই নিতে পারবেন।';
         if ($pkg->Audience === 'Teacher' && $role !== 'Teacher') {
             // টিচার হওয়ার ফর্ম জমা দিয়েছে (পেমেন্ট বাকি / যাচাই চলছে) — প্যাকেজ কিনতে পারবে
             $tr = $this->db->GetLatestTeacherRequest((int)current_user_id());
@@ -201,6 +202,7 @@ class PaymentController extends Controller
             $pkg = $this->db->GetPackage((int)input_int('packageId', 0));
             if (!$pkg || !$pkg->IsActive) $this->fail('প্যাকেজটি পাওয়া যায়নি।');
             if ($why = $this->packageBlockReason($pkg)) $this->fail($why);
+            if (!empty($pkg->PromoFree)) $this->fail('এই প্যাকেজ এখন ফ্রি, টাকা পাঠাতে হবে না — পেজটা রিফ্রেশ করে "ফ্রিতে চালু করুন" চাপুন।');
         }
         // কুপন কোড (স্পেশাল অফার) — ঠিক থাকলে প্যাকেজের দাম কুপনের দামে নামে
         $couponCode = strtoupper(preg_replace('/\s+/', '', (string)input_str('couponCode', '')));
@@ -275,6 +277,38 @@ class PaymentController extends Controller
         }
         return ['redirect' => '/Payment/My?new=' . $id,
             'message' => !empty($pkg->IsApply) ? 'পেমেন্টের তথ্য জমা হয়েছে! অ্যাডমিন যাচাই করে Accept করলে আপনি ১টা Apply করতে পারবেন।' : 'পেমেন্টের তথ্য জমা হয়েছে! অ্যাডমিন যাচাই করে Accept করলে আপনার প্যাকেজ চালু হবে।'];
+    }
+
+    /** POST /Payment/ClaimFree (packageId) — অফারে দাম শূন্য হলে টাকা / রিসিট / অ্যাডমিনের Accept ছাড়াই প্যাকেজ চালু; একজন একবার */
+    public function ClaimFree_POST(): void
+    {
+        $uid = current_user_id();
+        if ($uid === null) $this->fail('প্যাকেজ নিতে লগইন করুন।');
+        $uid = (int)$uid;
+        $pkg = $this->db->GetPackage((int)input_int('packageId', 0));
+        if (!$pkg || !$pkg->IsActive) $this->fail('প্যাকেজটি পাওয়া যায়নি।');
+        if (empty($pkg->PromoFree)) $this->fail('ফ্রি অফারটা এখন চালু নেই।');
+        if ($why = $this->packageBlockReason($pkg)) $this->fail($why);
+        $id = 0;
+        try {
+            $id = $this->db->CreatePaymentRequest(['UserId' => $uid, 'PackageId' => $pkg->Id, 'PackageName' => $pkg->Name, 'Audience' => $pkg->Audience, 'Amount' => 0,
+                'DurationMonths' => $pkg->DurationMonths, 'PostLimit' => $pkg->PostLimit, 'MethodId' => null, 'MethodName' => Db::PACKAGE_PROMO['en'],
+                'AccountId' => null, 'AccountInfo' => 'ফ্রি অফার', 'TxnId' => null, 'PayDate' => date('Y-m-d'), 'ReceiptUrl' => '', 'Note' => null]);
+            // একসাথে দুবার চাপলেও একটাই থাকে
+            if ($this->db->PromoClaimed($uid, $id)) {
+                $this->db->exec('DELETE FROM `PaymentRequests` WHERE `Id` = :i', ['i' => $id]);
+                $this->fail('আপনি New Year Offer এর ফ্রি প্যাকেজ আগেই নিয়েছেন — একজন একবারই নিতে পারবেন।');
+            }
+            $p = $this->db->ApprovePayment($id, 0, 'New Year Offer — ফ্রি প্যাকেজ, নিজে থেকেই চালু');
+        } catch (Throwable $e) {
+            error_log('[claim free] ' . $e->getMessage()); $p = null;
+            if ($id) { try { $this->db->exec("DELETE FROM `PaymentRequests` WHERE `Id` = :i AND `Status` = 'Pending'", ['i' => $id]); } catch (Throwable $x) { } }
+        }
+        if (!$p) $this->fail('প্যাকেজ চালু করা যায়নি। আবার চেষ্টা করুন।');
+        $end = $this->db->GetStudentPackageEnd($uid);
+        $msg = "আপনার “{$pkg->Name}” ফ্রি প্যাকেজ চালু হয়েছে" . ($end ? ' — ' . date('d M Y', strtotime($end)) . ' পর্যন্ত।' : '।');
+        try { $this->db->CreateNotification($uid, 'New Year Offer', $msg, 'success', '/Payment/My', 'fa-circle-check'); } catch (Throwable $e) { }
+        json_response(['success' => true, 'id' => $id, 'redirect' => '/Payment/My?new=' . $id, 'message' => $msg]);
     }
 
     /** POST /Payment/Submit — packageId, methodId, accountId, txnId, payDate, note, receipt(file) */
