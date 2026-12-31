@@ -122,7 +122,7 @@ class HomeController extends Controller
     /** /Home/DayPopupImg — বিশেষ দিনের পপআপ ছবি (app/data/popup থেকে; app ফোল্ডার deploy করলেই চলে) */
     public function DayPopupImg(): void
     {
-        $f = APP_ROOT . '/app/data/popup/victory-day-2026.webp';
+        $f = APP_ROOT . '/app/data/popup/new-year-2027.webp';
         if (!is_file($f)) { http_response_code(404); exit; }
         header('Content-Type: image/webp');
         header('Content-Length: ' . filesize($f));
