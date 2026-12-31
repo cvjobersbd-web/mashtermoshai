@@ -1,0 +1,2 @@
+<?php /** New Year Offer এর আইকন (SVG আতশবাজি) — @var int $size */ $size = (int)($size ?? 20); ?>
+<svg width="<?= $size ?>" height="<?= $size ?>" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:inline-block;flex-shrink:0;vertical-align:-0.2em;"><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" stroke="#7C3AED"/><path d="M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8" stroke="#F59E0B"/><circle cx="12" cy="12" r="2" fill="#DC2626"/></svg>

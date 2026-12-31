@@ -14,7 +14,7 @@ trait PackageData
 
     public const PACKAGE_AUDIENCES = ['Teacher', 'Student'];
     /** সীমিত সময়ের অফার — এই তারিখের মধ্যে টিচার ও শিক্ষার্থীর এই মেয়াদের প্যাকেজের দাম; সময় শেষে নিজে থেকেই আগের দাম */
-    public const PACKAGE_PROMO = ['from' => '2027-01-01 00:00:00', 'to' => '2027-01-15 23:59:59', 'months' => 6, 'price' => 300, 'bn' => 'নতুন বছরের অফার', 'en' => 'New Year offer'];
+    public const PACKAGE_PROMO = ['from' => '2027-01-01 00:00:00', 'to' => '2027-01-15 23:59:59', 'months' => 6, 'price' => 300, 'bn' => 'New Year Offer', 'en' => 'New Year Offer'];
     /** ৳২০ এর "১টা Apply" — প্যাকেজ ছাড়া একবার Apply (SApply = শিক্ষার্থী → টিচারের "পড়াতে চাই" পোস্টে, TApply = টিচার → Tuition Circular পোস্টে) */
     public const APPLY_AUDIENCES = ['SApply' => 'Student', 'TApply' => 'Teacher'];
     private const TEACHER_FEATURES_V1 = "প্রোফাইল সক্রিয় থাকবে — Find Tutor এ দেখাবে\nশিক্ষার্থীদের Tuition পোস্ট দেখতে ও যোগাযোগ করতে পারবেন\nTeacher Wanted পোস্ট করতে পারবেন\nনিজের স্টুডেন্ট, ক্লাস ও পেমেন্ট ম্যানেজ করতে পারবেন";

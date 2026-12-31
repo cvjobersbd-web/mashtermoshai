@@ -340,7 +340,7 @@ $jsMethods = array_map(function ($m) {
             </div>
             <?php if ($pkg->RegularPrice): ?>
                 <div class="co-line"><span>নিয়মিত মূল্য</span><s><?= e(taka($pkg->RegularPrice)) ?></s></div>
-                <div class="co-line"><span>ছাড় (<?= e(bn_num($pkg->Discount)) ?>%)</span><span style="color:#157347;">−<?= e(taka($pkg->RegularPrice - $pkg->Price)) ?></span></div>
+                <div class="co-line"><span><?php if (!empty($pkg->PromoEnds)): partial('Package/_OfferIcon', ['size' => 18]); ?> <b>New Year Offer</b> <?php endif; ?>ছাড় (<?= e(bn_num($pkg->Discount)) ?>%)</span><span style="color:#157347;">−<?= e(taka($pkg->RegularPrice - $pkg->Price)) ?></span></div>
             <?php endif; ?>
             <div class="co-line" id="coSumCp" hidden><span><i class="fas fa-ticket" style="color:#7C3AED;"></i> কুপন <b id="coSumCpC"></b></span><span style="color:#157347;" id="coSumCpV"></span></div>
             <div class="co-line" id="coSumDisc" hidden><span><i class="fas fa-gift" style="color:#F59E0B;"></i> রেফারেল ব্যালেন্স থেকে ছাড়</span><span style="color:#157347;" id="coSumDiscV"></span></div>
