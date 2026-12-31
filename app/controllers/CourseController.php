@@ -380,6 +380,7 @@ class CourseController extends Controller
         $this->me(true);
         $c = $this->manageable((int)input_int('id', 0));
         if ($this->db->CountCourseEnrollments($c->Id) > 0) $this->fail('এই কোর্সে শিক্ষার্থী আছে — মোছা যাবে না। চাইলে Draft করে রাখুন।');
+        if ($c->CreatorApp && (int)$this->db->scalar("SELECT COUNT(*) FROM `PaymentRequests` WHERE `CourseId` = :c AND `Status` = 'Pending'", ['c' => $c->Id]) > 0) $this->fail('এই কোর্সে একজনের পেমেন্ট যাচাই বাকি আছে — অ্যাডমিন সেটা দেখার পর মুছতে পারবেন।');
         if ($c->CreatorApp && !$this->isCourseAdmin()) foreach ($this->db->GetLessons($c->Id) as $l) if ($l->LiveStartedAt) $this->fail('এই কোর্সে নেওয়া ক্লাসের রেকর্ডিং আছে — মোছা যাবে না।');
         if ($c->Thumbnail) delete_upload($c->Thumbnail);
         $this->db->DeleteCourse($c->Id);

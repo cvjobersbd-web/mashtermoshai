@@ -37,7 +37,8 @@ $st = ['Pending' => ['অ্যাডমিন দেখছেন', 'warn'], 'Ap
                 <?php if ($next && strtotime((string)$l->StartsAt) < time() + 1800): ?><a class="cx-btn live sm" href="/Live/Lesson/<?= (int)$l->Id ?>" target="_blank" rel="noopener"><i class="fas fa-tower-broadcast"></i> ক্লাস শুরু করুন</a><?php endif; ?>
                 <a class="cx-btn pri sm" href="/Course/Build/<?= (int)$a->Id ?>"><i class="far fa-calendar-plus"></i> ক্লাসের তারিখ</a>
                 <a class="cx-btn ghost sm" href="/Course/Details/<?= (int)$a->Id ?>"><i class="fas fa-eye"></i> Course পেজে দেখুন</a>
-            <?php else: ?><a class="cx-btn ghost sm" href="/Creator/Live?id=<?= (int)$a->Id ?>#clForm"><i class="fas fa-pen"></i> <?= $a->AppStatus === 'Rejected' ? 'ঠিক করে আবার পাঠান' : 'বদলান' ?></a><?php endif; ?>
+            <?php else: ?><a class="cx-btn ghost sm" href="/Creator/Live?id=<?= (int)$a->Id ?>#clForm"><i class="fas fa-pen"></i> <?= $a->AppStatus === 'Rejected' ? 'ঠিক করে আবার পাঠান' : 'বদলান' ?></a>
+                <button type="button" class="cx-btn red sm" data-del="<?= (int)$a->Id ?>" data-name="<?= e($a->Title) ?>"><i class="fas fa-trash"></i> ডিলিট</button><?php endif; ?>
         </div></div>
         <?php endforeach; ?>
         <a href="/Course/Earnings" style="font-weight:700;font-size:14px;">আমার আয় দেখুন →</a>
@@ -59,6 +60,12 @@ $st = ['Pending' => ['অ্যাডমিন দেখছেন', 'warn'], 'Ap
     </form>
 </div></div>
 <script>
+document.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', async function () {
+    if (!confirm('“' + b.dataset.name + '” মুছে ফেলবেন? মুছলে আর ফেরত আনা যাবে না।')) return;
+    b.disabled = true;
+    var d = await cxPost('/Course/Delete', { id: b.dataset.del });
+    if (d.success) location.href = '/Creator/Live'; else { b.disabled = false; alert(d.message || 'মোছা যায়নি — আবার চেষ্টা করুন।'); }
+}); });
 document.getElementById('clForm').addEventListener('submit', async function (e) {
     e.preventDefault(); var f = this, b = document.getElementById('clGo'), m = document.getElementById('clMsg');
     f.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); });
