@@ -46,6 +46,8 @@ $taskJson = function ($t) use ($dtv) {
     .bd-o input[type=radio] { width: 18px; height: 18px; accent-color: #16A34A; }
     #lsDlg [data-only], #tkDlg [data-only] { display: none; }
     #lsDlg[data-kind="live"] [data-only="live"], #lsDlg[data-kind="recorded"] [data-only="recorded"], #tkDlg[data-kind="quiz"] [data-only="quiz"], #tkDlg[data-kind="assignment"] [data-only="assignment"] { display: block; }
+    .bd-lv { background: #FFF7F7; border: 1.5px solid #FECACA; border-radius: 14px; padding: 16px; margin-bottom: 14px; } .bd-lv .h { display: block; margin-bottom: 12px; font-size: 16px; color: #991B1B; }
+    .bd-lv .g { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, .6fr); gap: 0 14px; } @media (max-width: 760px) { .bd-lv .g { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 760px) { .bd-head { grid-template-columns: minmax(0, 1fr); } .bd-lh { grid-template-columns: 34px minmax(0, 1fr); } .bd-la { grid-column: 1 / -1; justify-content: flex-start; } .bd-tasks { padding-left: 14px; } .bd-kind { grid-template-columns: 1fr; } }
 </style>
 <?= csrf_field() ?>
@@ -78,12 +80,27 @@ $taskJson = function ($t) use ($dtv) {
 
         <div class="cx-card">
             <h3><i class="fas fa-circle-play"></i> ক্লাসগুলো <span class="cx-pill"><?= count($lessons) ?>টা</span>
+                <?php if (!$c->CreatorApp): ?>
                 <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
                     <button type="button" class="cx-btn pri sm" data-new-lesson="recorded"><i class="fas fa-circle-dot"></i> রেকর্ড ক্লাস</button>
                     <button type="button" class="cx-btn live sm" data-new-lesson="live"><i class="fas fa-tower-broadcast"></i> লাইভ ক্লাস</button>
-                </span></h3>
+                </span>
+                <?php endif; ?></h3>
+            <?php if ($c->CreatorApp): /* Creator এর লাইভ কোর্স — ক্লাসের তারিখ সরাসরি এখানেই; রেকর্ড নিজে থেকে হয় */ ?>
+            <form id="lvForm" class="bd-lv" autocomplete="off">
+                <b class="h"><i class="far fa-calendar-plus"></i> ক্লাস কখন হবে — তারিখ ও সময় দিন</b>
+                <input type="hidden" name="courseId" value="<?= (int)$c->Id ?>" /><input type="hidden" name="id" value="0" /><input type="hidden" name="kind" value="live" />
+                <div class="g">
+                    <div class="cx-f" data-f="startsAt"><label for="lvS">তারিখ ও সময় *</label><input type="datetime-local" id="lvS" name="startsAt" min="<?= date('Y-m-d\TH:i') ?>" required /></div>
+                    <div class="cx-f" data-f="title"><label for="lvT">ক্লাসের নাম *</label><input type="text" id="lvT" name="title" maxlength="200" required value="লাইভ ক্লাস <?= e(bn_num(count($lessons) + 1)) ?>" /></div>
+                    <div class="cx-f"><label for="lvD">কত মিনিট</label><input type="number" id="lvD" name="duration" min="15" max="300" value="<?= $c->ClassMin ?: 60 ?>" /></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><button type="submit" class="cx-btn live"><i class="fas fa-floppy-disk"></i> ক্লাসের তারিখ সেভ করুন</button><span class="cx-msg" data-msg></span></div>
+            </form>
+            <?php else: ?>
             <p class="cx-sub" style="margin:-6px 0 14px;font-size:13.5px;">রেকর্ড ক্লাস: "রেকর্ড করুন" চাপলে আপনার জন্য একটা রুম খুলবে — ক্লাস নিয়ে <b>End meeting</b> চাপুন, কিছুক্ষণ পর ভিডিও নিজে থেকে এখানে চলে আসবে। চাইলে আনলকের সময় দিন — তার আগে শিক্ষার্থী দেখতে পাবে না। প্রতিটা ক্লাসের পর অ্যাসাইনমেন্ট বা কুইজ যোগ করতে পারবেন।</p>
-            <?php if (!$lessons): ?><div class="cx-empty"><i class="fas fa-video"></i>এখনো কোনো ক্লাস নেই — উপরের বাটন দিয়ে প্রথম ক্লাস যোগ করুন।</div><?php endif; ?>
+            <?php endif; ?>
+            <?php if (!$lessons): ?><div class="cx-empty"><i class="fas fa-video"></i><?= $c->CreatorApp ? 'এখনো কোনো ক্লাসের তারিখ দেওয়া হয়নি।' : 'এখনো কোনো ক্লাস নেই — উপরের বাটন দিয়ে প্রথম ক্লাস যোগ করুন।' ?></div><?php endif; ?>
             <?php foreach ($lessons as $i => $l): $live = $l->Kind === 'live';
                 $lj = ['id' => $l->Id, 'kind' => $l->Kind, 'title' => $l->Title, 'description' => (string)$l->Description, 'unlockAt' => $dtv($l->UnlockAt), 'startsAt' => $dtv($l->StartsAt), 'duration' => $l->DurationMin]; ?>
                 <div class="bd-l" data-lesson="<?= (int)$l->Id ?>">
@@ -238,6 +255,12 @@ $taskJson = function ($t) use ($dtv) {
     }
     document.querySelectorAll('[data-new-lesson]').forEach(function (b) { b.addEventListener('click', function () { lessonDlg({ kind: b.dataset.newLesson }); }); });
     document.querySelectorAll('[data-edit-lesson]').forEach(function (b) { b.addEventListener('click', function () { lessonDlg(JSON.parse(b.dataset.editLesson)); }); });
+    var lv = document.getElementById('lvForm');
+    if (lv) lv.addEventListener('submit', async function (e) {
+        e.preventDefault(); var btn = lv.querySelector('button[type=submit]'); btn.disabled = true;
+        var d = await cxPost('/Course/SaveLesson', new FormData(lv)); showErr(lv, d);
+        if (d.success) setTimeout(reload, 900); else btn.disabled = false;
+    });
     lf.addEventListener('submit', async function (e) {
         e.preventDefault(); var btn = lf.querySelector('button[type=submit]'); btn.disabled = true;
         var d = await cxPost('/Course/SaveLesson', new FormData(lf)); btn.disabled = false; showErr(lf, d);
