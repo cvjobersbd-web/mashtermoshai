@@ -2602,6 +2602,7 @@ class AdminController extends Controller
     public function Packages(): void
     {
         $this->requireAdminPage();
+        $this->db->rawPackagePrice = true;
         $this->view(null, $this->db->GetPackages(), ['Benefits' => package_benefits(), 'StudentFree' => $this->db->PaymentRules()['studentFree'] ?? false]);
     }
 
@@ -2609,6 +2610,7 @@ class AdminController extends Controller
     public function SavePackage_POST(): void
     {
         $this->requireAdminJson();
+        $this->db->rawPackagePrice = true;
         $clean = fn($v, $max) => mb_substr(trim(preg_replace('/[ \t]+/u', ' ', strip_tags((string)$v))), 0, $max);
         $aud = input_str('audience', '');
         $isApply = isset(Db::APPLY_AUDIENCES[$aud]);   // ৳২০ এর "১টা Apply" (শুধু এডিট করা যায়)
@@ -2685,6 +2687,7 @@ class AdminController extends Controller
     public function TogglePackage_POST(): void
     {
         $this->requireAdminJson();
+        $this->db->rawPackagePrice = true;
         $id = (int)input_int('id', 0);
         if (!$this->db->GetPackage($id)) json_response(['success' => false, 'message' => 'প্যাকেজ পাওয়া যায়নি।']);
         $this->db->SetPackageFlag($id, input_str('flag') === 'featured' ? 'IsFeatured' : 'IsActive', input_bool('on'));

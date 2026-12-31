@@ -9,8 +9,12 @@
 trait PackageData
 {
     private bool $packagesReady = false;
+    /** true হলে অফার বাদে আসল দাম (অ্যাডমিনের প্যাকেজ এডিট — না হলে সেভ করলে অফারের দাম স্থায়ী হয়ে যেত) */
+    public bool $rawPackagePrice = false;
 
     public const PACKAGE_AUDIENCES = ['Teacher', 'Student'];
+    /** সীমিত সময়ের অফার — এই তারিখের মধ্যে টিচার ও শিক্ষার্থীর এই মেয়াদের প্যাকেজের দাম; সময় শেষে নিজে থেকেই আগের দাম */
+    public const PACKAGE_PROMO = ['from' => '2027-01-01 00:00:00', 'to' => '2027-01-15 23:59:59', 'months' => 6, 'price' => 300, 'bn' => 'নতুন বছরের অফার', 'en' => 'New Year offer'];
     /** ৳২০ এর "১টা Apply" — প্যাকেজ ছাড়া একবার Apply (SApply = শিক্ষার্থী → টিচারের "পড়াতে চাই" পোস্টে, TApply = টিচার → Tuition Circular পোস্টে) */
     public const APPLY_AUDIENCES = ['SApply' => 'Student', 'TApply' => 'Teacher'];
     private const TEACHER_FEATURES_V1 = "প্রোফাইল সক্রিয় থাকবে — Find Tutor এ দেখাবে\nশিক্ষার্থীদের Tuition পোস্ট দেখতে ও যোগাযোগ করতে পারবেন\nTeacher Wanted পোস্ট করতে পারবেন\nনিজের স্টুডেন্ট, ক্লাস ও পেমেন্ট ম্যানেজ করতে পারবেন";
@@ -365,9 +369,23 @@ trait PackageData
         ]);
     }
 
+    /** এই সময়ে এই প্যাকেজে অফার চলছে কিনা */
+    public static function PackagePromoOn(object $p, int $ts): bool
+    {
+        $o = self::PACKAGE_PROMO;
+        return $ts >= strtotime($o['from']) && $ts <= strtotime($o['to']) && in_array($p->Audience, self::PACKAGE_AUDIENCES, true)
+            && (int)$p->DurationMonths === $o['months'] && !(int)($p->IsLive ?? 0) && (int)$p->Price > $o['price'];
+    }
+
     /** প্যাকেজের দেখানোর তথ্য যোগ করে (মেয়াদ লেখা, ছাড় %, ফিচার লিস্ট) */
     private function decoratePackage(Obj $p): Obj
     {
+        $p->PromoEnds = null;
+        if (!$this->rawPackagePrice && self::PackagePromoOn($p, time())) {
+            $p->RegularPrice = (int)$p->Price; $p->Price = self::PACKAGE_PROMO['price'];   // আগের দাম কাটা দেখাবে
+            $p->Badge = t(self::PACKAGE_PROMO['bn'], self::PACKAGE_PROMO['en']);
+            $p->PromoEnds = strtotime(self::PACKAGE_PROMO['to']);
+        }
         $p->Id = (int)$p->Id; $p->Price = (int)$p->Price; $p->DurationMonths = (int)$p->DurationMonths; $p->PostLimit = (int)$p->PostLimit;
         $p->RegularPrice = $p->RegularPrice !== null && (int)$p->RegularPrice > (int)$p->Price ? (int)$p->RegularPrice : null;
         $p->IsActive = (bool)(int)$p->IsActive; $p->IsFeatured = (bool)(int)$p->IsFeatured; $p->IsLive = (bool)(int)($p->IsLive ?? 0);

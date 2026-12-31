@@ -103,6 +103,11 @@ $card = function (Obj $p, string $cta) use ($studentFree) { $free = $studentFree
         <?php elseif ($p->Audience === 'Teacher'): ?><span class="pk-pill green"><?= t('মাত্র', 'Only') ?> <?= e(taka($p->Price)) ?></span>
         <?php elseif ($p->PostLimit > 1 && $p->Price > 0): ?><span class="pk-pill"><?= t('প্রতি পোস্ট মাত্র', 'Only') ?> <?= e(taka((int)round($p->Price / $p->PostLimit))) ?><?= t('', ' per post') ?></span>
         <?php else: ?><span class="pk-pill green"><?= e($p->DurationLabel) ?></span><?php endif; ?>
+        <?php if ($p->PromoEnds && !$free): $pe = (int)$p->PromoEnds; ?>
+            <div class="pk-offer"><i class="fas fa-gift"></i><div><b><?= e($p->Badge) ?></b><?= t('৬ মাসের প্যাকেজ এখন মাত্র', '6-month package now only') ?> <b class="p"><?= e(taka($p->Price)) ?></b>
+                <span class="pk-until"><i class="far fa-calendar"></i> <?= t(bn_num((int)date('j', $pe)) . ' জানুয়ারি ' . bn_num((int)date('Y', $pe)) . ' পর্যন্ত', 'Until ' . date('j F Y', $pe)) ?></span>
+                <span class="pk-cd" data-end="<?= $pe * 1000 ?>" aria-label="<?= e(t('অফার শেষ হতে বাকি', 'Offer ends in')) ?>"><span><b>--</b><small><?= t('দিন', 'days') ?></small></span><span><b>--</b><small><?= t('ঘণ্টা', 'hrs') ?></small></span><span><b>--</b><small><?= t('মিনিট', 'min') ?></small></span><span><b>--</b><small><?= t('সেকেন্ড', 'sec') ?></small></span></span></div></div>
+        <?php endif; ?>
         <?php if ($cpo): ?>
             <?php $cpEnd = $cpo->EndsAt ? strtotime((string)$cpo->EndsAt) : 0; ?>
             <div class="pk-offer"><i class="fas fa-ticket"></i><div><b><?= t('স্পেশাল অফার · সীমিত সময়', 'Special offer · limited time') ?></b><?= t('কুপন কোড দিলে মাত্র', 'With a coupon code, only') ?> <b class="p"><?= e(taka((int)$cpo->Price)) ?></b>
