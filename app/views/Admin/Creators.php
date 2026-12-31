@@ -6,6 +6,8 @@ $S = (string)$ViewBag->S; $C = (array)$ViewBag->Counts;
 $types = CREATOR_TYPES; $freq = CREATOR_FREQ;
 $stBn = ['Pending' => 'অপেক্ষায়', 'Approved' => 'Approved', 'Rejected' => 'Rejected'];
 $roleBn = ['Teacher' => 'টিচার', 'User' => 'শিক্ষার্থী', 'Admin' => 'অ্যাডমিন'];
+// tel: লিংকে শুধু সংখ্যা আর + থাকবে (বাংলা সংখ্যাও চলে)
+$tel = fn(string $v): string => preg_replace('/[^\d+]/', '', strtr($v, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9']));
 ?>
 <style>
     .admin-main-content { margin-left: 250px; padding: 22px 22px 90px; min-height: calc(100vh - 80px); }
@@ -18,6 +20,8 @@ $roleBn = ['Teacher' => 'টিচার', 'User' => 'শিক্ষার্�
     .ca-c.Approved { border-left-color: #16A34A; } .ca-c.Rejected { border-left-color: #DC2626; }
     .ca-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: flex-start; }
     .ca-top a.nm { font-weight: 800; color: #08224A; font-size: 17px; text-decoration: none; } .ca-top small { color: #64748B; }
+    .ca-top a.ca-call { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 7px 14px; border-radius: 999px; background: #DCFCE7; border: 1px solid #86EFAC; color: #166534; font-weight: 700; font-size: 14px; text-decoration: none; }
+    .ca-top a.ca-call span { font-weight: 800; font-size: 15px; letter-spacing: .3px; } .ca-top a.ca-call:hover { background: #16A34A; border-color: #16A34A; color: #fff; }
     .ca-st { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; }
     .ca-st.Approved { background: #DCFCE7; color: #166534; } .ca-st.Rejected { background: #FEE2E2; color: #991B1B; }
     .ca-row { margin-top: 10px; display: grid; grid-template-columns: 170px 1fr; gap: 6px 12px; font-size: 14px; }
@@ -47,11 +51,12 @@ $roleBn = ['Teacher' => 'টিচার', 'User' => 'শিক্ষার্�
         <div class="ca-empty"><i class="fas fa-inbox" style="font-size:32px;color:#CBD5E1"></i><br>কোনো আবেদন নেই।</div>
     <?php else: ?>
     <div class="ca-list">
-        <?php foreach ($list as $a): $st = (string)$a->Status; ?>
+        <?php foreach ($list as $a): $st = (string)$a->Status; $mob = trim((string)$a->MobileNumber); ?>
         <div class="ca-c <?= e($st) ?>" data-id="<?= (int)$a->Id ?>">
             <div class="ca-top">
                 <div><a class="nm" href="/Admin/UserOverview?id=<?= (int)$a->UserId ?>"><?= e($a->FullName ?: ($a->UserName ?: ('User #' . $a->UserId))) ?></a><br>
-                    <small>ID <?= (int)$a->UserId ?> · <?= e($roleBn[(string)$a->Role] ?? (string)$a->Role) ?><?= $a->MobileNumber ? ' · ' . e($a->MobileNumber) : '' ?><?= $a->Email ? ' · ' . e($a->Email) : '' ?></small></div>
+                    <small>ID <?= (int)$a->UserId ?> · <?= e($roleBn[(string)$a->Role] ?? (string)$a->Role) ?><?= $a->Email ? ' · ' . e($a->Email) : '' ?></small>
+                    <?php if ($mob !== ''): ?><br><a class="ca-call" href="tel:<?= e($tel($mob)) ?>" title="কল করুন"><i class="fas fa-phone"></i> কল করুন <span><?= e($mob) ?></span></a><?php endif; ?></div>
                 <div style="text-align:right"><span class="ca-st <?= e($st) ?>"><?= e($stBn[$st] ?? $st) ?></span><br><small><?= e(date('d M Y, h:i A', strtotime((string)$a->CreatedAt))) ?></small></div>
             </div>
             <dl class="ca-row">
